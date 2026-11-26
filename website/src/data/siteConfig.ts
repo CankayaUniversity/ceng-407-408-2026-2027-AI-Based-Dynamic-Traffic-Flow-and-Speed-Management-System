@@ -1,0 +1,98 @@
+export interface NavItem {
+  label: string
+  to: string
+}
+
+export interface SiteConfig {
+  title: string
+  shortTitle: string
+  tagline: string
+  institution: string
+  department: string
+  courses: string
+  year: number
+  /** External URLs — leave as '' until published; the UI then renders a "pending" state instead of a dead link. */
+  githubUrl: string
+  githubWikiUrl: string
+  srsDocumentUrl: string
+  sddTestPlanUrl: string
+  userManualUrl: string
+  externalDashboardUrl: string
+  demoVideoUrl: string
+}
+
+export const siteConfig: SiteConfig = {
+  title: 'AI-Based Dynamic Traffic Flow and Speed Management System',
+  shortTitle: 'AI Traffic Flow',
+  tagline: 'Dynamic VSL · Eskişehir Yolu',
+  institution: 'Çankaya University',
+  department: 'Department of Computer Engineering',
+  courses: 'CENG 407 / CENG 408',
+  year: 2026,
+  githubUrl: '',
+  githubWikiUrl: '',
+  srsDocumentUrl: '',
+  sddTestPlanUrl: '',
+  userManualUrl: '',
+  externalDashboardUrl: '',
+  demoVideoUrl: '',
+}
+
+export const navItems: NavItem[] = [
+  { label: 'Home', to: '/' },
+  { label: 'Project', to: '/project' },
+  { label: 'Team', to: '/team' },
+  { label: 'Simulation', to: '/simulation' },
+]
+
+export interface DocumentationLink {
+  id: string
+  label: string
+  standard?: string
+  description: string
+  href: string
+  phase: string
+}
+
+export const documentationLinks: DocumentationLink[] = [
+  {
+    id: 'srs',
+    label: 'SRS Document',
+    standard: 'IEEE 830 / ISO 29148',
+    description: 'Software Requirements Specification covering functional, non-functional, interface and data requirements.',
+    href: siteConfig.srsDocumentUrl,
+    phase: 'CENG 407',
+  },
+  {
+    id: 'repo',
+    label: 'GitHub Repository',
+    description: 'Source code for the SUMO/TraCI simulation, VSL controllers and the web platform.',
+    href: siteConfig.githubUrl,
+    phase: 'CENG 407 · 408',
+  },
+  {
+    id: 'wiki',
+    label: 'GitHub Wiki',
+    description: 'Project documentation, design notes and environment setup guides.',
+    href: siteConfig.githubWikiUrl,
+    phase: 'CENG 407 · 408',
+  },
+  {
+    id: 'sdd',
+    label: 'SDD & Test Plan',
+    description: 'Software Design Description and the verification test plan for the full system.',
+    href: siteConfig.sddTestPlanUrl,
+    phase: 'CENG 408',
+  },
+  {
+    id: 'manual',
+    label: 'User Manual & API Docs',
+    description: 'Operator manual for the dashboard plus REST and WebSocket interface reference.',
+    href: siteConfig.userManualUrl,
+    phase: 'CENG 408',
+  },
+]
+
+export function isConfiguredUrl(url: string | undefined): url is string {
+  return typeof url === 'string' && url.trim().length > 0
+}
