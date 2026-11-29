@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- sumo-gui görünüm ayarı (kontrol.py --gui ile otomatik yüklenir).
+     vehicleQuality="3" = "raster images": araçlar gorsel/*.png kaplamalarıyla çizilir
+     (0 = üçgen, 1 = kutu, 2 = basit şekiller). vehicleMode="0" = tipin/aracın kendi rengi.
+     Hız renklendirmesi için View Settings -> Vehicles -> Color: "by speed" seçilebilir. -->
+<viewsettings>
+    <scheme name="sumo_eskisehir">
+        <background backgroundColor="0.93,0.93,0.90" showGrid="0"/>
+        <vehicles vehicleMode="0" vehicleQuality="3" vehicle_minSize="1" vehicle_exaggeration="1"
+                  showBlinker="1" drawMinGap="0" drawBrakeGap="0"/>
+        <pois poiDetail="16" poi_minSize="0" poi_exaggeration="1" poi_constantSize="0"
+              poiName_show="1" poiName_size="40" poiName_color="0.2,0.2,0.2"/>
+        <additionals addMode="0" add_minSize="1" add_exaggeration="1" addName_show="1" addName_size="30" addName_color="0.1,0.3,0.7"/>
+    </scheme>
+    <delay value="20"/>
+</viewsettings>

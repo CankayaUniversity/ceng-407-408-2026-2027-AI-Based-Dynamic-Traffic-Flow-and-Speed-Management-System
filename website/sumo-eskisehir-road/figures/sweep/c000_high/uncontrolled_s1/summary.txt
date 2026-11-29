@@ -1,0 +1,45 @@
+deney/d000_yuksek_kontrolsuz_s1 — Chaos sweep: chaos ratio 0.0, demand yuksek, sudden braking
+
+  vehicles departing in measurement window   9093
+  trips unfinished at end                    0
+  total travel time (veh·h)                  1168.596
+  mean travel time (s)                       462.657
+  mean trip speed (km/h)                     73.61
+  mean time loss (s)                         60.287
+  stops per vehicle                          0.017
+  share of vehicles that stopped             0.017
+  insertion delay (s)                        216.085
+  throughput (veh/h, both dirs)              9167.0
+  truck: vehicles                            563
+  truck: mean speed (km/h)                   70.246
+  truck: mean time loss (s)                  69.609
+  motorcycle: vehicles                       373
+  motorcycle: mean speed (km/h)              74.533
+  motorcycle: mean time loss (s)             62.477
+  bus: vehicles                              354
+  bus: mean speed (km/h)                     66.332
+  bus: mean time loss (s)                    25.365
+  car: vehicles                              7473
+  car: mean speed (km/h)                     74.447
+  car: mean time loss (s)                    60.98
+  semi-trailer: vehicles                     330
+  semi-trailer: mean speed (km/h)            67.168
+  semi-trailer: mean time loss (s)           63.664
+  speed std (space-time, km/h)               6.087
+  within-segment speed fluctuation           3.321
+  mean queue (<30 km/h, km)                  0.016
+  longest queue (km)                         0.2
+  congestion events (<50 km/h, >=30 s)       33
+  backward stop-and-go waves                 17
+  mean wave amplitude (km/h)                 43.939
+  TTC<1.5 s events / 100 veh                 2.529
+  collisions                                 3
+  emergency braking                          188
+  teleports (stuck vehicles)                 0
+  lane changes / 100 veh·km                  31.14
+  chaos ratio (input, aggressive share)      0.0
+  share above limit + 10%                    0.007
+  share of headways < 1 s                    0.009
+  left-lane share                            0.347
+  heavy vehicles in left lane (share)        0.117
+  passing on the right (share of lane changes) 0.266

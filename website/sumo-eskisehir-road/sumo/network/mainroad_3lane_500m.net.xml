@@ -1,0 +1,811 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2026-11-26T19:40:01.749680+03:00 by Eclipse SUMO netconvert 1.28.0
+<netconvertConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
+
+    <input>
+        <node-files value="/home/gokhanguler/SUMO_EskişehirYolu_Proje/sumo/ag/_ham/anayol_3serit_500m.nod.xml"/>
+        <edge-files value="/home/gokhanguler/SUMO_EskişehirYolu_Proje/sumo/ag/_ham/anayol_3serit_500m.edg.xml"/>
+    </input>
+
+    <output>
+        <output-file value="/home/gokhanguler/SUMO_EskişehirYolu_Proje/sumo/ag/anayol_3serit_500m.net.xml"/>
+    </output>
+
+    <processing>
+        <geometry.remove value="false"/>
+        <offset.disable-normalization value="true"/>
+    </processing>
+
+    <junctions>
+        <no-turnarounds value="true"/>
+        <junctions.limit-turn-speed value="-1"/>
+    </junctions>
+
+    <report>
+        <no-warnings value="true"/>
+    </report>
+
+</netconvertConfiguration>
+-->
+
+<net version="1.20" junctionCornerDetail="5" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/net_file.xsd">
+
+    <location netOffset="0.00,0.00" convBoundary="475006.37,4417302.65,484454.87,4418188.99" origBoundary="475006.37,4417302.65,484454.87,4418188.99" projParameter="!"/>
+
+    <edge id=":bati_N01_0" function="internal">
+        <lane id=":bati_N01_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.32" shape="483976.29,4418045.00 483976.08,4418044.94"/>
+        <lane id=":bati_N01_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.32" shape="483977.25,4418041.95 483976.94,4418041.86"/>
+        <lane id=":bati_N01_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.32" shape="483978.22,4418038.90 483977.81,4418038.78"/>
+    </edge>
+    <edge id=":bati_N02_0" function="internal">
+        <lane id=":bati_N02_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="483497.06,4417902.04 483497.06,4417902.04"/>
+        <lane id=":bati_N02_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="483497.98,4417898.98 483497.98,4417898.98"/>
+        <lane id=":bati_N02_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="483498.90,4417895.92 483498.90,4417895.92"/>
+    </edge>
+    <edge id=":bati_N03_0" function="internal">
+        <lane id=":bati_N03_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="483017.19,4417763.71 483016.89,4417763.66"/>
+        <lane id=":bati_N03_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="483017.78,4417760.57 483017.48,4417760.51"/>
+        <lane id=":bati_N03_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="483018.37,4417757.42 483018.08,4417757.37"/>
+    </edge>
+    <edge id=":bati_N04_0" function="internal">
+        <lane id=":bati_N04_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="482522.77,4417696.87 482522.47,4417696.85"/>
+        <lane id=":bati_N04_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="482522.99,4417693.68 482522.69,4417693.66"/>
+        <lane id=":bati_N04_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="482523.21,4417690.49 482522.91,4417690.47"/>
+    </edge>
+    <edge id=":bati_N05_0" function="internal">
+        <lane id=":bati_N05_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="482023.36,4417672.40 482023.06,4417672.38"/>
+        <lane id=":bati_N05_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="482023.60,4417669.21 482023.30,4417669.19"/>
+        <lane id=":bati_N05_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="482023.84,4417666.02 482023.55,4417666.00"/>
+    </edge>
+    <edge id=":bati_N06_0" function="internal">
+        <lane id=":bati_N06_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="481524.21,4417646.14 481523.91,4417646.13"/>
+        <lane id=":bati_N06_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="481524.33,4417642.95 481524.03,4417642.93"/>
+        <lane id=":bati_N06_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="481524.45,4417639.75 481524.15,4417639.74"/>
+    </edge>
+    <edge id=":bati_N07_0" function="internal">
+        <lane id=":bati_N07_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="481024.91,4417621.13 481024.61,4417621.12"/>
+        <lane id=":bati_N07_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="481025.08,4417617.94 481024.78,4417617.92"/>
+        <lane id=":bati_N07_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="481025.25,4417614.74 481024.95,4417614.73"/>
+    </edge>
+    <edge id=":bati_N08_0" function="internal">
+        <lane id=":bati_N08_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="480525.31,4417598.10 480525.31,4417598.10"/>
+        <lane id=":bati_N08_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="480525.47,4417594.90 480525.47,4417594.90"/>
+        <lane id=":bati_N08_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="480525.63,4417591.70 480525.63,4417591.70"/>
+    </edge>
+    <edge id=":bati_N09_0" function="internal">
+        <lane id=":bati_N09_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="480026.00,4417571.50 480026.00,4417571.50"/>
+        <lane id=":bati_N09_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="480026.18,4417568.30 480026.18,4417568.30"/>
+        <lane id=":bati_N09_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="480026.36,4417565.10 480026.36,4417565.10"/>
+    </edge>
+    <edge id=":bati_N10_0" function="internal">
+        <lane id=":bati_N10_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="479526.76,4417544.21 479526.76,4417544.21"/>
+        <lane id=":bati_N10_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="479526.93,4417541.01 479526.93,4417541.01"/>
+        <lane id=":bati_N10_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="479527.10,4417537.81 479527.10,4417537.81"/>
+    </edge>
+    <edge id=":bati_N11_0" function="internal">
+        <lane id=":bati_N11_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="479027.39,4417520.15 479027.39,4417520.15"/>
+        <lane id=":bati_N11_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="479027.52,4417516.95 479027.52,4417516.95"/>
+        <lane id=":bati_N11_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="479027.65,4417513.75 479027.65,4417513.75"/>
+    </edge>
+    <edge id=":bati_N12_0" function="internal">
+        <lane id=":bati_N12_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="478527.85,4417498.31 478527.85,4417498.31"/>
+        <lane id=":bati_N12_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="478528.00,4417495.11 478528.00,4417495.11"/>
+        <lane id=":bati_N12_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="478528.15,4417491.91 478528.15,4417491.91"/>
+    </edge>
+    <edge id=":bati_N13_0" function="internal">
+        <lane id=":bati_N13_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="478028.40,4417475.03 478028.40,4417475.03"/>
+        <lane id=":bati_N13_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="478028.54,4417471.83 478028.54,4417471.83"/>
+        <lane id=":bati_N13_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="478028.68,4417468.63 478028.68,4417468.63"/>
+    </edge>
+    <edge id=":bati_N14_0" function="internal">
+        <lane id=":bati_N14_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="477529.02,4417450.04 477529.02,4417450.04"/>
+        <lane id=":bati_N14_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="477529.18,4417446.84 477529.18,4417446.84"/>
+        <lane id=":bati_N14_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="477529.34,4417443.64 477529.34,4417443.64"/>
+    </edge>
+    <edge id=":bati_N15_0" function="internal">
+        <lane id=":bati_N15_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="477029.70,4417424.61 477029.70,4417424.61"/>
+        <lane id=":bati_N15_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="477029.83,4417421.41 477029.83,4417421.41"/>
+        <lane id=":bati_N15_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="477029.96,4417418.21 477029.96,4417418.21"/>
+    </edge>
+    <edge id=":bati_N16_0" function="internal">
+        <lane id=":bati_N16_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="476530.17,4417402.03 476530.17,4417402.03"/>
+        <lane id=":bati_N16_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="476530.34,4417398.83 476530.34,4417398.83"/>
+        <lane id=":bati_N16_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="476530.51,4417395.63 476530.51,4417395.63"/>
+    </edge>
+    <edge id=":bati_N17_0" function="internal">
+        <lane id=":bati_N17_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="476030.88,4417375.33 476030.88,4417375.33"/>
+        <lane id=":bati_N17_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="476031.06,4417372.13 476031.06,4417372.13"/>
+        <lane id=":bati_N17_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="476031.24,4417368.93 476031.24,4417368.93"/>
+    </edge>
+    <edge id=":bati_N18_0" function="internal">
+        <lane id=":bati_N18_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="475531.65,4417349.25 475531.65,4417349.25"/>
+        <lane id=":bati_N18_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="475531.76,4417346.05 475531.76,4417346.05"/>
+        <lane id=":bati_N18_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="475531.87,4417342.85 475531.87,4417342.85"/>
+    </edge>
+    <edge id=":dogu_N01_0" function="internal">
+        <lane id=":dogu_N01_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="475543.97,4417323.98 475544.27,4417323.99"/>
+        <lane id=":dogu_N01_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="475543.83,4417327.17 475544.13,4417327.19"/>
+        <lane id=":dogu_N01_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="475543.69,4417330.37 475543.99,4417330.38"/>
+    </edge>
+    <edge id=":dogu_N02_0" function="internal">
+        <lane id=":dogu_N02_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="476043.64,4417346.05 476043.64,4417346.05"/>
+        <lane id=":dogu_N02_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="476043.49,4417349.25 476043.49,4417349.25"/>
+        <lane id=":dogu_N02_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="476043.34,4417352.45 476043.34,4417352.45"/>
+    </edge>
+    <edge id=":dogu_N03_0" function="internal">
+        <lane id=":dogu_N03_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="476543.03,4417370.92 476543.03,4417370.92"/>
+        <lane id=":dogu_N03_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="476542.87,4417374.12 476542.87,4417374.12"/>
+        <lane id=":dogu_N03_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="476542.71,4417377.32 476542.71,4417377.32"/>
+    </edge>
+    <edge id=":dogu_N04_0" function="internal">
+        <lane id=":dogu_N04_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="477042.18,4417401.03 477042.18,4417401.03"/>
+        <lane id=":dogu_N04_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="477041.95,4417404.22 477041.95,4417404.22"/>
+        <lane id=":dogu_N04_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="477041.72,4417407.41 477041.72,4417407.41"/>
+    </edge>
+    <edge id=":dogu_N05_0" function="internal">
+        <lane id=":dogu_N05_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="477541.52,4417424.45 477541.52,4417424.45"/>
+        <lane id=":dogu_N05_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="477541.38,4417427.65 477541.38,4417427.65"/>
+        <lane id=":dogu_N05_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="477541.24,4417430.85 477541.24,4417430.85"/>
+    </edge>
+    <edge id=":dogu_N06_0" function="internal">
+        <lane id=":dogu_N06_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="478040.86,4417450.27 478040.86,4417450.27"/>
+        <lane id=":dogu_N06_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="478040.70,4417453.47 478040.70,4417453.47"/>
+        <lane id=":dogu_N06_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="478040.54,4417456.67 478040.54,4417456.67"/>
+    </edge>
+    <edge id=":dogu_N07_0" function="internal">
+        <lane id=":dogu_N07_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="478539.76,4417473.27 478539.76,4417473.27"/>
+        <lane id=":dogu_N07_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="478539.58,4417476.46 478539.58,4417476.46"/>
+        <lane id=":dogu_N07_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="478539.40,4417479.65 478539.40,4417479.65"/>
+    </edge>
+    <edge id=":dogu_N08_0" function="internal">
+        <lane id=":dogu_N08_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="479039.05,4417498.89 479039.05,4417498.89"/>
+        <lane id=":dogu_N08_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="479038.91,4417502.09 479038.91,4417502.09"/>
+        <lane id=":dogu_N08_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="479038.77,4417505.29 479038.77,4417505.29"/>
+    </edge>
+    <edge id=":dogu_N09_0" function="internal">
+        <lane id=":dogu_N09_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="479538.34,4417521.94 479538.64,4417521.95"/>
+        <lane id=":dogu_N09_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="479538.18,4417525.13 479538.48,4417525.15"/>
+        <lane id=":dogu_N09_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="479538.02,4417528.33 479538.32,4417528.34"/>
+    </edge>
+    <edge id=":dogu_N10_0" function="internal">
+        <lane id=":dogu_N10_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="480037.82,4417546.73 480037.82,4417546.73"/>
+        <lane id=":dogu_N10_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="480037.67,4417549.93 480037.67,4417549.93"/>
+        <lane id=":dogu_N10_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="480037.52,4417553.13 480037.52,4417553.13"/>
+    </edge>
+    <edge id=":dogu_N11_0" function="internal">
+        <lane id=":dogu_N11_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="480537.22,4417571.18 480537.22,4417571.18"/>
+        <lane id=":dogu_N11_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="480537.06,4417574.38 480537.06,4417574.38"/>
+        <lane id=":dogu_N11_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="480536.90,4417577.58 480536.90,4417577.58"/>
+    </edge>
+    <edge id=":dogu_N12_0" function="internal">
+        <lane id=":dogu_N12_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="481036.57,4417596.56 481036.57,4417596.56"/>
+        <lane id=":dogu_N12_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="481036.41,4417599.76 481036.41,4417599.76"/>
+        <lane id=":dogu_N12_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="481036.25,4417602.96 481036.25,4417602.96"/>
+    </edge>
+    <edge id=":dogu_N13_0" function="internal">
+        <lane id=":dogu_N13_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="481535.74,4417621.83 481536.04,4417621.85"/>
+        <lane id=":dogu_N13_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="481535.51,4417625.02 481535.81,4417625.04"/>
+        <lane id=":dogu_N13_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="481535.28,4417628.21 481535.58,4417628.23"/>
+    </edge>
+    <edge id=":dogu_N14_0" function="internal">
+        <lane id=":dogu_N14_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="482034.91,4417647.99 482035.20,4417648.00"/>
+        <lane id=":dogu_N14_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="482034.78,4417651.18 482035.08,4417651.20"/>
+        <lane id=":dogu_N14_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="482034.65,4417654.38 482034.96,4417654.39"/>
+    </edge>
+    <edge id=":dogu_N15_0" function="internal">
+        <lane id=":dogu_N15_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="482534.30,4417673.23 482534.60,4417673.24"/>
+        <lane id=":dogu_N15_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="482534.14,4417676.42 482534.44,4417676.44"/>
+        <lane id=":dogu_N15_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="482533.98,4417679.62 482534.28,4417679.63"/>
+    </edge>
+    <edge id=":dogu_N16_0" function="internal">
+        <lane id=":dogu_N16_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="483028.69,4417741.62 483028.98,4417741.69"/>
+        <lane id=":dogu_N16_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="483027.95,4417744.74 483028.25,4417744.80"/>
+        <lane id=":dogu_N16_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="483027.22,4417747.85 483027.51,4417747.92"/>
+    </edge>
+    <edge id=":dogu_N17_0" function="internal">
+        <lane id=":dogu_N17_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="483509.07,4417880.57 483509.36,4417880.66"/>
+        <lane id=":dogu_N17_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="483508.12,4417883.63 483508.40,4417883.71"/>
+        <lane id=":dogu_N17_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.30" shape="483507.16,4417886.68 483507.45,4417886.77"/>
+    </edge>
+    <edge id=":dogu_N18_0" function="internal">
+        <lane id=":dogu_N18_0_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="483987.03,4418027.83 483987.03,4418027.83"/>
+        <lane id=":dogu_N18_0_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="483986.08,4418030.88 483986.08,4418030.88"/>
+        <lane id=":dogu_N18_0_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="0.10" shape="483985.13,4418033.93 483985.13,4418033.93"/>
+    </edge>
+
+    <edge id="bati_S01" from="bati_N00" to="bati_N01" priority="10" spreadType="center" shape="484454.87,4418188.99 484405.52,4418171.76 484284.56,4418133.57 484172.31,4418102.97 484010.42,4418052.40 483977.10,4418041.90">
+        <lane id="bati_S01_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.84" shape="484453.82,4418192.01 484404.51,4418174.80 484283.66,4418136.64 484171.41,4418106.04 484009.46,4418055.45 483976.29,4418045.00"/>
+        <lane id="bati_S01_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.84" shape="484454.87,4418188.99 484405.52,4418171.76 484284.56,4418133.57 484172.31,4418102.97 484010.42,4418052.40 483977.25,4418041.95"/>
+        <lane id="bati_S01_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.84" shape="484455.92,4418185.97 484406.53,4418168.72 484285.46,4418130.50 484173.21,4418099.90 484011.38,4418049.35 483978.22,4418038.90"/>
+    </edge>
+    <edge id="bati_S02" from="bati_N01" to="bati_N02" priority="10" spreadType="center" shape="483977.10,4418041.90 483946.57,4418033.31 483916.13,4418024.60 483868.91,4418011.11 483566.61,4417919.73 483548.42,4417914.16 483497.98,4417898.98">
+        <lane id="bati_S02_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.83" shape="483976.08,4418044.94 483945.70,4418036.39 483915.25,4418027.68 483868.01,4418014.18 483565.68,4417922.79 483547.49,4417917.22 483497.06,4417902.04"/>
+        <lane id="bati_S02_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.83" shape="483976.94,4418041.86 483946.57,4418033.31 483916.13,4418024.60 483868.91,4418011.11 483566.61,4417919.73 483548.42,4417914.16 483497.98,4417898.98"/>
+        <lane id="bati_S02_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.83" shape="483977.81,4418038.78 483947.44,4418030.23 483917.01,4418021.52 483869.81,4418008.04 483567.54,4417916.67 483549.35,4417911.10 483498.90,4417895.92"/>
+    </edge>
+    <edge id="bati_S03" from="bati_N02" to="bati_N03" priority="10" spreadType="center" shape="483497.98,4417898.98 483145.60,4417792.93 483021.68,4417761.32 483021.19,4417761.21 483017.63,4417760.54">
+        <lane id="bati_S03_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="483497.06,4417902.04 483144.74,4417796.01 483020.89,4417764.42 483020.54,4417764.34 483017.19,4417763.71"/>
+        <lane id="bati_S03_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="483497.98,4417898.98 483145.60,4417792.93 483021.68,4417761.32 483021.19,4417761.21 483017.78,4417760.57"/>
+        <lane id="bati_S03_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="483498.90,4417895.92 483146.46,4417789.85 483022.47,4417758.22 483021.84,4417758.08 483018.37,4417757.42"/>
+    </edge>
+    <edge id="bati_S04" from="bati_N03" to="bati_N04" priority="10" spreadType="center" shape="483017.63,4417760.54 482944.11,4417746.63 482928.45,4417743.47 482892.04,4417738.58 482887.32,4417737.19 482835.66,4417727.33 482771.42,4417715.20 482770.85,4417715.12 482672.64,4417703.85 482671.80,4417703.77 482612.31,4417699.79 482538.96,4417694.89 482525.34,4417693.84 482522.84,4417693.67">
+        <lane id="bati_S04_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="483016.89,4417763.66 482943.50,4417749.77 482927.92,4417746.63 482891.37,4417741.72 482886.57,4417740.30 482835.06,4417730.47 482770.83,4417718.34 482770.45,4417718.29 482672.28,4417707.03 482671.54,4417706.96 482612.10,4417702.98 482538.73,4417698.08 482525.10,4417697.03 482522.77,4417696.87"/>
+        <lane id="bati_S04_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="483017.48,4417760.51 482944.11,4417746.63 482928.45,4417743.47 482892.04,4417738.58 482887.32,4417737.19 482835.66,4417727.33 482771.42,4417715.20 482770.85,4417715.12 482672.64,4417703.85 482671.80,4417703.77 482612.31,4417699.79 482538.96,4417694.89 482525.34,4417693.84 482522.99,4417693.68"/>
+        <lane id="bati_S04_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="483018.08,4417757.37 482944.72,4417743.49 482928.98,4417740.31 482892.71,4417735.44 482888.07,4417734.08 482836.26,4417724.19 482772.01,4417712.06 482771.25,4417711.95 482673.00,4417700.67 482672.06,4417700.58 482612.52,4417696.60 482539.19,4417691.70 482525.58,4417690.65 482523.21,4417690.49"/>
+    </edge>
+    <edge id="bati_S05" from="bati_N04" to="bati_N05" priority="10" spreadType="center" shape="482522.84,4417693.67 482509.97,4417692.78 482047.77,4417670.68 482039.79,4417670.26 482030.53,4417669.74 482023.45,4417669.20">
+        <lane id="bati_S05_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="482522.47,4417696.85 482509.78,4417695.97 482047.62,4417673.88 482039.62,4417673.46 482030.32,4417672.93 482023.36,4417672.40"/>
+        <lane id="bati_S05_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="482522.69,4417693.66 482509.97,4417692.78 482047.77,4417670.68 482039.79,4417670.26 482030.53,4417669.74 482023.60,4417669.21"/>
+        <lane id="bati_S05_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="482522.91,4417690.47 482510.16,4417689.59 482047.92,4417667.48 482039.96,4417667.06 482030.74,4417666.55 482023.84,4417666.02"/>
+    </edge>
+    <edge id="bati_S06" from="bati_N05" to="bati_N06" priority="10" spreadType="center" shape="482023.45,4417669.20 481958.78,4417664.23 481912.54,4417662.37 481789.68,4417655.89 481766.49,4417654.95 481738.37,4417652.86 481688.10,4417650.23 481674.18,4417649.74 481662.76,4417649.13 481637.94,4417647.94 481578.08,4417645.21 481557.37,4417644.22 481524.18,4417642.94">
+        <lane id="bati_S06_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="482023.06,4417672.38 481958.59,4417667.43 481912.39,4417665.57 481789.53,4417659.09 481766.31,4417658.15 481738.17,4417656.05 481687.96,4417653.43 481674.04,4417652.94 481662.60,4417652.33 481637.79,4417651.14 481577.93,4417648.41 481557.23,4417647.42 481524.21,4417646.14"/>
+        <lane id="bati_S06_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="482023.30,4417669.19 481958.78,4417664.23 481912.54,4417662.37 481789.68,4417655.89 481766.49,4417654.95 481738.37,4417652.86 481688.10,4417650.23 481674.18,4417649.74 481662.76,4417649.13 481637.94,4417647.94 481578.08,4417645.21 481557.37,4417644.22 481524.33,4417642.95"/>
+        <lane id="bati_S06_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="482023.55,4417666.00 481958.97,4417661.03 481912.69,4417659.17 481789.83,4417652.69 481766.67,4417651.75 481738.57,4417649.67 481688.24,4417647.03 481674.32,4417646.54 481662.92,4417645.93 481638.09,4417644.74 481578.23,4417642.01 481557.51,4417641.02 481524.45,4417639.75"/>
+    </edge>
+    <edge id="bati_S07" from="bati_N06" to="bati_N07" priority="10" spreadType="center" shape="481524.18,4417642.94 481450.18,4417640.10 481354.79,4417635.67 481288.66,4417633.71 481232.21,4417631.61 481138.50,4417626.18 481137.84,4417626.13 481061.06,4417618.88 481044.07,4417618.96 481024.93,4417617.93">
+        <lane id="bati_S07_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="481523.91,4417646.13 481450.04,4417643.30 481354.67,4417638.87 481288.55,4417636.91 481232.06,4417634.81 481138.31,4417629.37 481137.57,4417629.32 481060.92,4417622.08 481043.99,4417622.16 481024.91,4417621.13"/>
+        <lane id="bati_S07_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="481524.03,4417642.93 481450.18,4417640.10 481354.79,4417635.67 481288.66,4417633.71 481232.21,4417631.61 481138.50,4417626.18 481137.84,4417626.13 481061.06,4417618.88 481044.07,4417618.96 481025.08,4417617.94"/>
+        <lane id="bati_S07_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="481524.15,4417639.74 481450.32,4417636.90 481354.91,4417632.47 481288.77,4417630.51 481232.36,4417628.41 481138.69,4417622.99 481138.11,4417622.94 481061.20,4417615.68 481044.15,4417615.76 481025.25,4417614.74"/>
+    </edge>
+    <edge id="bati_S08" from="bati_N07" to="bati_N08" priority="10" spreadType="center" shape="481024.93,4417617.93 480947.79,4417613.76 480877.81,4417610.33 480801.70,4417606.94 480666.39,4417601.55 480658.39,4417601.23 480613.63,4417599.40 480525.47,4417594.90">
+        <lane id="bati_S08_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="481024.61,4417621.12 480947.63,4417616.96 480877.66,4417613.53 480801.57,4417610.14 480666.26,4417604.75 480658.26,4417604.43 480613.48,4417602.60 480525.31,4417598.10"/>
+        <lane id="bati_S08_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="481024.78,4417617.92 480947.79,4417613.76 480877.81,4417610.33 480801.70,4417606.94 480666.39,4417601.55 480658.39,4417601.23 480613.63,4417599.40 480525.47,4417594.90"/>
+        <lane id="bati_S08_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="481024.95,4417614.73 480947.95,4417610.56 480877.96,4417607.13 480801.83,4417603.74 480666.52,4417598.35 480658.52,4417598.03 480613.78,4417596.20 480525.63,4417591.70"/>
+    </edge>
+    <edge id="bati_S09" from="bati_N08" to="bati_N09" priority="10" spreadType="center" shape="480525.47,4417594.90 480472.39,4417592.19 480381.55,4417587.46 480326.87,4417585.00 480219.12,4417579.17 480211.37,4417578.73 480104.02,4417572.62 480026.18,4417568.30">
+        <lane id="bati_S09_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="480525.31,4417598.10 480472.22,4417595.39 480381.39,4417590.66 480326.71,4417588.20 480218.95,4417582.37 480211.19,4417581.92 480103.84,4417575.81 480026.00,4417571.50"/>
+        <lane id="bati_S09_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="480525.47,4417594.90 480472.39,4417592.19 480381.55,4417587.46 480326.87,4417585.00 480219.12,4417579.17 480211.37,4417578.73 480104.02,4417572.62 480026.18,4417568.30"/>
+        <lane id="bati_S09_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="480525.63,4417591.70 480472.56,4417588.99 480381.71,4417584.26 480327.03,4417581.80 480219.29,4417575.97 480211.55,4417575.54 480104.20,4417569.43 480026.36,4417565.10"/>
+    </edge>
+    <edge id="bati_S10" from="bati_N09" to="bati_N10" priority="10" spreadType="center" shape="480026.18,4417568.30 479961.48,4417564.71 479922.43,4417562.92 479901.09,4417561.96 479823.69,4417557.68 479781.30,4417555.04 479700.91,4417549.88 479562.64,4417542.90 479526.93,4417541.01">
+        <lane id="bati_S10_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="480026.00,4417571.50 479961.32,4417567.91 479922.28,4417566.12 479900.93,4417565.16 479823.50,4417560.87 479781.10,4417558.23 479700.73,4417553.07 479562.48,4417546.10 479526.76,4417544.21"/>
+        <lane id="bati_S10_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="480026.18,4417568.30 479961.48,4417564.71 479922.43,4417562.92 479901.09,4417561.96 479823.69,4417557.68 479781.30,4417555.04 479700.91,4417549.88 479562.64,4417542.90 479526.93,4417541.01"/>
+        <lane id="bati_S10_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="480026.36,4417565.10 479961.64,4417561.51 479922.58,4417559.72 479901.25,4417558.76 479823.88,4417554.49 479781.50,4417551.85 479701.09,4417546.69 479562.80,4417539.70 479527.10,4417537.81"/>
+    </edge>
+    <edge id="bati_S11" from="bati_N10" to="bati_N11" priority="10" spreadType="center" shape="479526.93,4417541.01 479486.65,4417538.88 479472.22,4417538.20 479470.56,4417538.13 479350.52,4417531.65 479327.80,4417530.50 479258.57,4417526.96 479216.77,4417525.12 479173.39,4417522.90 479027.52,4417516.95">
+        <lane id="bati_S11_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="479526.76,4417544.21 479486.49,4417542.08 479472.07,4417541.40 479470.41,4417541.33 479350.35,4417534.85 479327.64,4417533.70 479258.42,4417530.16 479216.62,4417528.32 479173.24,4417526.10 479027.39,4417520.15"/>
+        <lane id="bati_S11_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="479526.93,4417541.01 479486.65,4417538.88 479472.22,4417538.20 479470.56,4417538.13 479350.52,4417531.65 479327.80,4417530.50 479258.57,4417526.96 479216.77,4417525.12 479173.39,4417522.90 479027.52,4417516.95"/>
+        <lane id="bati_S11_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="479527.10,4417537.81 479486.81,4417535.68 479472.37,4417535.00 479470.71,4417534.93 479350.69,4417528.45 479327.96,4417527.30 479258.72,4417523.76 479216.92,4417521.92 479173.54,4417519.70 479027.65,4417513.75"/>
+    </edge>
+    <edge id="bati_S12" from="bati_N11" to="bati_N12" priority="10" spreadType="center" shape="479027.52,4417516.95 478764.02,4417506.20 478732.20,4417504.91 478706.45,4417503.68 478528.00,4417495.11">
+        <lane id="bati_S12_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="479027.39,4417520.15 478763.89,4417509.40 478732.06,4417508.11 478706.30,4417506.88 478527.85,4417498.31"/>
+        <lane id="bati_S12_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="479027.52,4417516.95 478764.02,4417506.20 478732.20,4417504.91 478706.45,4417503.68 478528.00,4417495.11"/>
+        <lane id="bati_S12_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="479027.65,4417513.75 478764.15,4417503.00 478732.34,4417501.71 478706.60,4417500.48 478528.15,4417491.91"/>
+    </edge>
+    <edge id="bati_S13" from="bati_N12" to="bati_N13" priority="10" spreadType="center" shape="478528.00,4417495.11 478341.03,4417486.13 478219.32,4417480.29 478076.03,4417473.94 478028.54,4417471.83">
+        <lane id="bati_S13_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="478527.85,4417498.31 478340.88,4417489.33 478219.17,4417483.49 478075.89,4417477.14 478028.40,4417475.03"/>
+        <lane id="bati_S13_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="478528.00,4417495.11 478341.03,4417486.13 478219.32,4417480.29 478076.03,4417473.94 478028.54,4417471.83"/>
+        <lane id="bati_S13_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="478528.15,4417491.91 478341.18,4417482.93 478219.47,4417477.09 478076.17,4417470.74 478028.68,4417468.63"/>
+    </edge>
+    <edge id="bati_S14" from="bati_N13" to="bati_N14" priority="10" spreadType="center" shape="478028.54,4417471.83 477791.88,4417461.34 477714.77,4417456.67 477667.05,4417453.77 477659.07,4417453.33 477529.18,4417446.84">
+        <lane id="bati_S14_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="478028.40,4417475.03 477791.71,4417464.54 477714.58,4417459.86 477666.86,4417456.96 477658.90,4417456.53 477529.02,4417450.04"/>
+        <lane id="bati_S14_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="478028.54,4417471.83 477791.88,4417461.34 477714.77,4417456.67 477667.05,4417453.77 477659.07,4417453.33 477529.18,4417446.84"/>
+        <lane id="bati_S14_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="478028.68,4417468.63 477792.05,4417458.14 477714.96,4417453.48 477667.24,4417450.58 477659.24,4417450.13 477529.34,4417443.64"/>
+    </edge>
+    <edge id="bati_S15" from="bati_N14" to="bati_N15" priority="10" spreadType="center" shape="477529.18,4417446.84 477357.29,4417438.25 477326.08,4417436.57 477246.85,4417432.36 477226.94,4417431.30 477175.09,4417428.55 477148.51,4417427.25 477140.73,4417426.91 477043.58,4417421.95 477029.83,4417421.41">
+        <lane id="bati_S15_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="477529.02,4417450.04 477357.12,4417441.45 477325.91,4417439.77 477246.68,4417435.56 477226.77,4417434.50 477174.93,4417431.75 477148.36,4417430.45 477140.58,4417430.11 477043.44,4417425.15 477029.70,4417424.61"/>
+        <lane id="bati_S15_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="477529.18,4417446.84 477357.29,4417438.25 477326.08,4417436.57 477246.85,4417432.36 477226.94,4417431.30 477175.09,4417428.55 477148.51,4417427.25 477140.73,4417426.91 477043.58,4417421.95 477029.83,4417421.41"/>
+        <lane id="bati_S15_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="477529.34,4417443.64 477357.46,4417435.05 477326.25,4417433.37 477247.02,4417429.16 477227.11,4417428.10 477175.25,4417425.35 477148.66,4417424.05 477140.88,4417423.71 477043.72,4417418.75 477029.96,4417418.21"/>
+    </edge>
+    <edge id="bati_S16" from="bati_N15" to="bati_N16" priority="10" spreadType="center" shape="477029.83,4417421.41 477015.33,4417420.84 476915.57,4417416.60 476900.15,4417415.96 476702.03,4417407.33 476694.03,4417406.99 476641.26,4417404.69 476530.34,4417398.83">
+        <lane id="bati_S16_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="477029.70,4417424.61 477015.20,4417424.04 476915.43,4417419.80 476900.01,4417419.16 476701.89,4417410.53 476693.89,4417410.19 476641.11,4417407.89 476530.17,4417402.03"/>
+        <lane id="bati_S16_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="477029.83,4417421.41 477015.33,4417420.84 476915.57,4417416.60 476900.15,4417415.96 476702.03,4417407.33 476694.03,4417406.99 476641.26,4417404.69 476530.34,4417398.83"/>
+        <lane id="bati_S16_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="477029.96,4417418.21 477015.46,4417417.64 476915.71,4417413.40 476900.29,4417412.76 476702.17,4417404.13 476694.17,4417403.79 476641.41,4417401.49 476530.51,4417395.63"/>
+    </edge>
+    <edge id="bati_S17" from="bati_N16" to="bati_N17" priority="10" spreadType="center" shape="476530.34,4417398.83 476160.77,4417379.30 476031.06,4417372.13">
+        <lane id="bati_S17_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.99" shape="476530.17,4417402.03 476160.60,4417382.50 476030.88,4417375.33"/>
+        <lane id="bati_S17_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.99" shape="476530.34,4417398.83 476160.77,4417379.30 476031.06,4417372.13"/>
+        <lane id="bati_S17_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.99" shape="476530.51,4417395.63 476160.94,4417376.10 476031.24,4417368.93"/>
+    </edge>
+    <edge id="bati_S18" from="bati_N17" to="bati_N18" priority="10" spreadType="center" shape="476031.06,4417372.13 475878.28,4417363.68 475701.22,4417354.11 475693.24,4417353.67 475575.38,4417347.14 475563.64,4417347.17 475531.76,4417346.05">
+        <lane id="bati_S18_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="476030.88,4417375.33 475878.11,4417366.88 475701.05,4417357.31 475693.06,4417356.87 475575.30,4417350.34 475563.59,4417350.37 475531.65,4417349.25"/>
+        <lane id="bati_S18_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="476031.06,4417372.13 475878.28,4417363.68 475701.22,4417354.11 475693.24,4417353.67 475575.38,4417347.14 475563.64,4417347.17 475531.76,4417346.05"/>
+        <lane id="bati_S18_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="476031.24,4417368.93 475878.45,4417360.48 475701.39,4417350.91 475693.42,4417350.47 475575.46,4417343.94 475563.69,4417343.97 475531.87,4417342.85"/>
+    </edge>
+    <edge id="bati_S19" from="bati_N18" to="bati_N19" priority="10" spreadType="center" shape="475531.76,4417346.05 475399.73,4417341.39 475390.71,4417341.10 475237.12,4417335.46 475230.64,4417334.44 475006.37,4417320.19">
+        <lane id="bati_S19_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="526.11" shape="475531.65,4417349.25 475399.62,4417344.59 475390.60,4417344.30 475236.81,4417338.65 475230.29,4417337.62 475006.17,4417323.38"/>
+        <lane id="bati_S19_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="526.11" shape="475531.76,4417346.05 475399.73,4417341.39 475390.71,4417341.10 475237.12,4417335.46 475230.64,4417334.44 475006.37,4417320.19"/>
+        <lane id="bati_S19_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="526.11" shape="475531.87,4417342.85 475399.84,4417338.19 475390.82,4417337.90 475237.43,4417332.27 475230.99,4417331.26 475006.57,4417317.00"/>
+    </edge>
+    <edge id="dogu_S01" from="dogu_N00" to="dogu_N01" priority="10" spreadType="center" shape="475044.58,4417302.65 475216.57,4417311.61 475223.17,4417311.97 475409.47,4417321.24 475416.40,4417321.50 475543.98,4417327.18">
+        <lane id="dogu_S01_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="475044.75,4417299.45 475216.74,4417308.41 475223.34,4417308.77 475409.63,4417318.04 475416.53,4417318.30 475543.97,4417323.98"/>
+        <lane id="dogu_S01_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="475044.58,4417302.65 475216.57,4417311.61 475223.17,4417311.97 475409.47,4417321.24 475416.40,4417321.50 475543.83,4417327.17"/>
+        <lane id="dogu_S01_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="475044.41,4417305.85 475216.40,4417314.81 475223.00,4417315.17 475409.31,4417324.44 475416.27,4417324.70 475543.69,4417330.37"/>
+    </edge>
+    <edge id="dogu_S02" from="dogu_N01" to="dogu_N02" priority="10" spreadType="center" shape="475543.98,4417327.18 475550.68,4417327.48 475588.26,4417329.16 475675.08,4417332.97 475751.77,4417336.33 476010.61,4417347.70 476043.49,4417349.25">
+        <lane id="dogu_S02_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="475544.27,4417323.99 475550.82,4417324.28 475588.40,4417325.96 475675.22,4417329.77 475751.91,4417333.13 476010.76,4417344.50 476043.64,4417346.05"/>
+        <lane id="dogu_S02_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="475544.13,4417327.19 475550.68,4417327.48 475588.26,4417329.16 475675.08,4417332.97 475751.77,4417336.33 476010.61,4417347.70 476043.49,4417349.25"/>
+        <lane id="dogu_S02_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="475543.99,4417330.38 475550.54,4417330.68 475588.12,4417332.36 475674.94,4417336.17 475751.63,4417339.53 476010.46,4417350.90 476043.34,4417352.45"/>
+    </edge>
+    <edge id="dogu_S03" from="dogu_N02" to="dogu_N03" priority="10" spreadType="center" shape="476043.49,4417349.25 476189.90,4417356.16 476542.87,4417374.12">
+        <lane id="dogu_S03_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="476043.64,4417346.05 476190.06,4417352.96 476543.03,4417370.92"/>
+        <lane id="dogu_S03_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="476043.49,4417349.25 476189.90,4417356.16 476542.87,4417374.12"/>
+        <lane id="dogu_S03_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="476043.34,4417352.45 476189.74,4417359.36 476542.71,4417377.32"/>
+    </edge>
+    <edge id="dogu_S04" from="dogu_N03" to="dogu_N04" priority="10" spreadType="center" shape="476542.87,4417374.12 476682.88,4417381.25 476852.62,4417392.37 476888.68,4417394.57 477011.27,4417402.21 477028.60,4417403.24 477041.95,4417404.22">
+        <lane id="dogu_S04_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="476543.03,4417370.92 476683.07,4417378.06 476852.82,4417389.18 476888.88,4417391.38 477011.47,4417399.02 477028.81,4417400.05 477042.18,4417401.03"/>
+        <lane id="dogu_S04_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="476542.87,4417374.12 476682.88,4417381.25 476852.62,4417392.37 476888.68,4417394.57 477011.27,4417402.21 477028.60,4417403.24 477041.95,4417404.22"/>
+        <lane id="dogu_S04_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="476542.71,4417377.32 476682.69,4417384.44 476852.42,4417395.56 476888.48,4417397.76 477011.07,4417405.40 477028.39,4417406.43 477041.72,4417407.41"/>
+    </edge>
+    <edge id="dogu_S05" from="dogu_N04" to="dogu_N05" priority="10" spreadType="center" shape="477041.95,4417404.22 477058.74,4417405.45 477066.65,4417405.88 477166.54,4417409.40 477186.49,4417410.57 477280.13,4417415.86 477319.26,4417418.20 477541.38,4417427.65">
+        <lane id="dogu_S05_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="477042.18,4417401.03 477058.94,4417402.26 477066.79,4417402.68 477166.69,4417406.20 477186.67,4417407.38 477280.32,4417412.67 477319.42,4417415.00 477541.52,4417424.45"/>
+        <lane id="dogu_S05_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="477041.95,4417404.22 477058.74,4417405.45 477066.65,4417405.88 477166.54,4417409.40 477186.49,4417410.57 477280.13,4417415.86 477319.26,4417418.20 477541.38,4417427.65"/>
+        <lane id="dogu_S05_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="477041.72,4417407.41 477058.54,4417408.64 477066.51,4417409.08 477166.39,4417412.60 477186.31,4417413.76 477279.94,4417419.05 477319.10,4417421.40 477541.24,4417430.85"/>
+    </edge>
+    <edge id="dogu_S06" from="dogu_N05" to="dogu_N06" priority="10" spreadType="center" shape="477541.38,4417427.65 477617.75,4417430.90 477626.49,4417431.70 477667.13,4417434.21 477715.55,4417436.81 477871.87,4417445.22 478040.70,4417453.47">
+        <lane id="dogu_S06_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="477541.52,4417424.45 477617.96,4417427.71 477626.73,4417428.51 477667.31,4417431.02 477715.72,4417433.61 477872.03,4417442.02 478040.86,4417450.27"/>
+        <lane id="dogu_S06_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="477541.38,4417427.65 477617.75,4417430.90 477626.49,4417431.70 477667.13,4417434.21 477715.55,4417436.81 477871.87,4417445.22 478040.70,4417453.47"/>
+        <lane id="dogu_S06_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="477541.24,4417430.85 477617.54,4417434.09 477626.25,4417434.89 477666.95,4417437.40 477715.38,4417440.01 477871.71,4417448.42 478040.54,4417456.67"/>
+    </edge>
+    <edge id="dogu_S07" from="dogu_N06" to="dogu_N07" priority="10" spreadType="center" shape="478040.70,4417453.47 478290.91,4417465.70 478301.54,4417463.32 478480.09,4417471.54 478486.73,4417473.50 478539.58,4417476.46">
+        <lane id="dogu_S07_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="478040.86,4417450.27 478290.63,4417462.48 478301.26,4417460.10 478480.62,4417468.36 478487.28,4417470.33 478539.76,4417473.27"/>
+        <lane id="dogu_S07_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="478040.70,4417453.47 478290.91,4417465.70 478301.54,4417463.32 478480.09,4417471.54 478486.73,4417473.50 478539.58,4417476.46"/>
+        <lane id="dogu_S07_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="478040.54,4417456.67 478291.19,4417468.92 478301.82,4417466.54 478479.56,4417474.72 478486.18,4417476.67 478539.40,4417479.65"/>
+    </edge>
+    <edge id="dogu_S08" from="dogu_N07" to="dogu_N08" priority="10" spreadType="center" shape="478539.58,4417476.46 478861.56,4417494.51 479038.91,4417502.09">
+        <lane id="dogu_S08_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="478539.76,4417473.27 478861.72,4417491.31 479039.05,4417498.89"/>
+        <lane id="dogu_S08_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="478539.58,4417476.46 478861.56,4417494.51 479038.91,4417502.09"/>
+        <lane id="dogu_S08_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="478539.40,4417479.65 478861.40,4417497.71 479038.77,4417505.29"/>
+    </edge>
+    <edge id="dogu_S09" from="dogu_N08" to="dogu_N09" priority="10" spreadType="center" shape="479038.91,4417502.09 479126.76,4417505.84 479144.56,4417506.60 479176.83,4417507.97 479193.84,4417508.65 479219.19,4417508.30 479269.87,4417511.27 479298.79,4417512.79 479411.63,4417518.73 479451.93,4417520.76 479495.38,4417522.96 479499.35,4417523.16 479538.33,4417525.14">
+        <lane id="dogu_S09_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.86" shape="479039.05,4417498.89 479126.90,4417502.64 479144.70,4417503.40 479176.96,4417504.77 479193.88,4417505.45 479219.26,4417505.10 479270.05,4417508.07 479298.96,4417509.59 479411.80,4417515.53 479452.09,4417517.56 479495.54,4417519.76 479499.51,4417519.96 479538.34,4417521.94"/>
+        <lane id="dogu_S09_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.86" shape="479038.91,4417502.09 479126.76,4417505.84 479144.56,4417506.60 479176.83,4417507.97 479193.84,4417508.65 479219.19,4417508.30 479269.87,4417511.27 479298.79,4417512.79 479411.63,4417518.73 479451.93,4417520.76 479495.38,4417522.96 479499.35,4417523.16 479538.18,4417525.13"/>
+        <lane id="dogu_S09_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.86" shape="479038.77,4417505.29 479126.62,4417509.04 479144.42,4417509.80 479176.70,4417511.17 479193.80,4417511.85 479219.12,4417511.50 479269.69,4417514.47 479298.62,4417515.99 479411.46,4417521.93 479451.77,4417523.96 479495.22,4417526.16 479499.19,4417526.36 479538.02,4417528.33"/>
+    </edge>
+    <edge id="dogu_S10" from="dogu_N09" to="dogu_N10" priority="10" spreadType="center" shape="479538.33,4417525.14 479553.00,4417525.88 479553.50,4417525.90 479599.70,4417526.98 479600.30,4417527.01 479770.53,4417536.58 479777.16,4417536.38 479794.28,4417537.09 479802.18,4417537.41 479875.92,4417541.55 479909.40,4417543.49 479924.36,4417544.25 479961.78,4417546.33 480037.67,4417549.93">
+        <lane id="dogu_S10_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="479538.64,4417521.95 479553.16,4417522.68 479553.60,4417522.70 479599.78,4417523.78 479600.47,4417523.81 479770.57,4417533.38 479777.18,4417533.18 479794.41,4417533.89 479802.33,4417534.21 479876.10,4417538.36 479909.57,4417540.29 479924.53,4417541.05 479961.94,4417543.13 480037.82,4417546.73"/>
+        <lane id="dogu_S10_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="479538.48,4417525.15 479553.00,4417525.88 479553.50,4417525.90 479599.70,4417526.98 479600.30,4417527.01 479770.53,4417536.58 479777.16,4417536.38 479794.28,4417537.09 479802.18,4417537.41 479875.92,4417541.55 479909.40,4417543.49 479924.36,4417544.25 479961.78,4417546.33 480037.67,4417549.93"/>
+        <lane id="dogu_S10_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="479538.32,4417528.34 479552.84,4417529.08 479553.40,4417529.10 479599.62,4417530.18 479600.13,4417530.21 479770.49,4417539.78 479777.14,4417539.58 479794.15,4417540.29 479802.03,4417540.61 479875.74,4417544.74 479909.23,4417546.69 479924.19,4417547.45 479961.62,4417549.53 480037.52,4417553.13"/>
+    </edge>
+    <edge id="dogu_S11" from="dogu_N10" to="dogu_N11" priority="10" spreadType="center" shape="480037.67,4417549.93 480075.74,4417551.74 480128.57,4417553.71 480177.73,4417555.97 480235.49,4417558.38 480328.53,4417562.85 480408.49,4417567.84 480416.47,4417568.29 480537.06,4417574.38">
+        <lane id="dogu_S11_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="480037.82,4417546.73 480075.88,4417548.54 480128.70,4417550.51 480177.87,4417552.77 480235.63,4417555.18 480328.71,4417559.65 480408.69,4417564.65 480416.64,4417565.09 480537.22,4417571.18"/>
+        <lane id="dogu_S11_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="480037.67,4417549.93 480075.74,4417551.74 480128.57,4417553.71 480177.73,4417555.97 480235.49,4417558.38 480328.53,4417562.85 480408.49,4417567.84 480416.47,4417568.29 480537.06,4417574.38"/>
+        <lane id="dogu_S11_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="500.00" shape="480037.52,4417553.13 480075.60,4417554.94 480128.44,4417556.91 480177.59,4417559.17 480235.35,4417561.58 480328.35,4417566.05 480408.29,4417571.03 480416.30,4417571.49 480536.90,4417577.58"/>
+    </edge>
+    <edge id="dogu_S12" from="dogu_N11" to="dogu_N12" priority="10" spreadType="center" shape="480537.06,4417574.38 480635.18,4417579.34 480742.23,4417584.75 480820.37,4417588.71 481036.41,4417599.76">
+        <lane id="dogu_S12_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.99" shape="480537.22,4417571.18 480635.34,4417576.14 480742.39,4417581.55 480820.53,4417585.51 481036.57,4417596.56"/>
+        <lane id="dogu_S12_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.99" shape="480537.06,4417574.38 480635.18,4417579.34 480742.23,4417584.75 480820.37,4417588.71 481036.41,4417599.76"/>
+        <lane id="dogu_S12_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.99" shape="480536.90,4417577.58 480635.02,4417582.54 480742.07,4417587.95 480820.21,4417591.91 481036.25,4417602.96"/>
+    </edge>
+    <edge id="dogu_S13" from="dogu_N12" to="dogu_N13" priority="10" spreadType="center" shape="481036.41,4417599.76 481180.22,4417607.11 481194.43,4417607.84 481202.41,4417608.24 481389.70,4417616.94 481434.92,4417619.04 481463.48,4417620.50 481491.05,4417621.26 481506.50,4417622.03 481511.72,4417623.29 481535.66,4417625.03">
+        <lane id="dogu_S13_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="481036.57,4417596.56 481180.38,4417603.91 481194.59,4417604.64 481202.56,4417605.04 481389.85,4417613.74 481435.08,4417615.84 481463.61,4417617.30 481491.17,4417618.06 481506.96,4417618.85 481512.21,4417620.12 481535.74,4417621.83"/>
+        <lane id="dogu_S13_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="481036.41,4417599.76 481180.22,4417607.11 481194.43,4417607.84 481202.41,4417608.24 481389.70,4417616.94 481434.92,4417619.04 481463.48,4417620.50 481491.05,4417621.26 481506.50,4417622.03 481511.72,4417623.29 481535.51,4417625.02"/>
+        <lane id="dogu_S13_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="481036.25,4417602.96 481180.06,4417610.31 481194.27,4417611.04 481202.26,4417611.44 481389.55,4417620.14 481434.76,4417622.24 481463.35,4417623.70 481490.93,4417624.46 481506.04,4417625.21 481511.23,4417626.46 481535.28,4417628.21"/>
+    </edge>
+    <edge id="dogu_S14" from="dogu_N13" to="dogu_N14" priority="10" spreadType="center" shape="481535.66,4417625.03 481554.29,4417626.38 481562.23,4417626.84 481688.13,4417632.24 481739.19,4417634.74 481773.76,4417636.29 481780.80,4417636.60 481879.08,4417640.92 481905.37,4417642.12 481913.35,4417642.54 481915.80,4417642.68 481957.66,4417645.22 482028.41,4417650.93 482034.93,4417651.19">
+        <lane id="dogu_S14_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="481536.04,4417621.85 481554.50,4417623.19 481562.39,4417623.64 481688.28,4417629.04 481739.34,4417631.54 481773.90,4417633.09 481780.94,4417633.40 481879.22,4417637.72 481905.52,4417638.92 481913.52,4417639.34 481915.99,4417639.49 481957.89,4417642.03 482028.60,4417647.74 482034.91,4417647.99"/>
+        <lane id="dogu_S14_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="481535.81,4417625.04 481554.29,4417626.38 481562.23,4417626.84 481688.13,4417632.24 481739.19,4417634.74 481773.76,4417636.29 481780.80,4417636.60 481879.08,4417640.92 481905.37,4417642.12 481913.35,4417642.54 481915.80,4417642.68 481957.66,4417645.22 482028.41,4417650.93 482034.78,4417651.18"/>
+        <lane id="dogu_S14_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="481535.58,4417628.23 481554.08,4417629.57 481562.07,4417630.04 481687.98,4417635.44 481739.04,4417637.94 481773.62,4417639.49 481780.66,4417639.80 481878.94,4417644.12 481905.22,4417645.32 481913.18,4417645.74 481915.61,4417645.87 481957.43,4417648.41 482028.22,4417654.12 482034.65,4417654.38"/>
+    </edge>
+    <edge id="dogu_S15" from="dogu_N14" to="dogu_N15" priority="10" spreadType="center" shape="482034.93,4417651.19 482044.22,4417651.55 482097.55,4417654.99 482421.65,4417670.55 482490.82,4417674.27 482534.29,4417676.43">
+        <lane id="dogu_S15_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="482035.20,4417648.00 482044.38,4417648.35 482097.73,4417651.79 482421.81,4417667.35 482490.99,4417671.07 482534.30,4417673.23"/>
+        <lane id="dogu_S15_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="482035.08,4417651.20 482044.22,4417651.55 482097.55,4417654.99 482421.65,4417670.55 482490.82,4417674.27 482534.14,4417676.42"/>
+        <lane id="dogu_S15_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="482034.96,4417654.39 482044.06,4417654.75 482097.37,4417658.19 482421.49,4417673.75 482490.65,4417677.47 482533.98,4417679.62"/>
+    </edge>
+    <edge id="dogu_S16" from="dogu_N15" to="dogu_N16" priority="10" spreadType="center" shape="482534.29,4417676.43 482553.28,4417677.38 482588.33,4417679.12 482623.16,4417680.85 482631.15,4417681.25 482686.77,4417684.02 482716.14,4417686.43 482733.46,4417688.74 482851.02,4417703.29 482866.87,4417708.32 483022.70,4417743.50 483028.10,4417744.77">
+        <lane id="dogu_S16_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="482534.60,4417673.24 482553.44,4417674.18 482588.49,4417675.92 482623.32,4417677.65 482631.31,4417678.05 482686.98,4417680.83 482716.48,4417683.25 482733.87,4417685.57 482851.71,4417700.15 482867.71,4417705.23 483023.41,4417740.38 483028.69,4417741.62"/>
+        <lane id="dogu_S16_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="482534.44,4417676.44 482553.28,4417677.38 482588.33,4417679.12 482623.16,4417680.85 482631.15,4417681.25 482686.77,4417684.02 482716.14,4417686.43 482733.46,4417688.74 482851.02,4417703.29 482866.87,4417708.32 483022.70,4417743.50 483027.95,4417744.74"/>
+        <lane id="dogu_S16_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="482534.28,4417679.63 482553.12,4417680.58 482588.17,4417682.32 482623.00,4417684.05 482630.99,4417684.45 482686.56,4417687.21 482715.80,4417689.61 482733.05,4417691.91 482850.33,4417706.43 482866.03,4417711.41 483021.99,4417746.62 483027.22,4417747.85"/>
+    </edge>
+    <edge id="dogu_S17" from="dogu_N16" to="dogu_N17" priority="10" spreadType="center" shape="483028.10,4417744.77 483030.47,4417745.33 483160.79,4417777.44 483432.20,4417860.01 483439.84,4417862.36 483463.04,4417869.57 483482.33,4417875.56 483501.30,4417881.50 483508.26,4417883.67">
+        <lane id="dogu_S17_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="483028.98,4417741.69 483031.22,4417742.22 483161.64,4417774.35 483433.13,4417856.95 483440.79,4417859.30 483463.99,4417866.51 483483.28,4417872.51 483502.26,4417878.45 483509.07,4417880.57"/>
+        <lane id="dogu_S17_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="483028.25,4417744.80 483030.47,4417745.33 483160.79,4417777.44 483432.20,4417860.01 483439.84,4417862.36 483463.04,4417869.57 483482.33,4417875.56 483501.30,4417881.50 483508.12,4417883.63"/>
+        <lane id="dogu_S17_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.70" shape="483027.51,4417747.92 483029.72,4417748.44 483159.94,4417780.53 483431.27,4417863.07 483438.89,4417865.42 483462.09,4417872.63 483481.38,4417878.61 483500.34,4417884.55 483507.16,4417886.68"/>
+    </edge>
+    <edge id="dogu_S18" from="dogu_N17" to="dogu_N18" priority="10" spreadType="center" shape="483508.26,4417883.67 483537.32,4417892.75 483615.10,4417917.05 483620.77,4417918.65 483640.12,4417924.72 483685.21,4417938.39 483718.44,4417948.47 483726.10,4417950.79 483774.14,4417965.37 483823.55,4417980.36 483884.35,4417999.85 483909.25,4418007.04 483950.10,4418019.34 483957.65,4418022.00 483986.08,4418030.88">
+        <lane id="dogu_S18_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="483509.36,4417880.66 483538.27,4417889.70 483616.01,4417913.98 483621.68,4417915.58 483641.06,4417921.66 483686.14,4417935.33 483719.37,4417945.41 483727.03,4417947.73 483775.07,4417962.31 483824.50,4417977.31 483885.28,4417996.79 483910.16,4418003.97 483951.09,4418016.30 483958.66,4418018.96 483987.03,4418027.83"/>
+        <lane id="dogu_S18_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="483508.40,4417883.71 483537.32,4417892.75 483615.10,4417917.05 483620.77,4417918.65 483640.12,4417924.72 483685.21,4417938.39 483718.44,4417948.47 483726.10,4417950.79 483774.14,4417965.37 483823.55,4417980.36 483884.35,4417999.85 483909.25,4418007.04 483950.10,4418019.34 483957.65,4418022.00 483986.08,4418030.88"/>
+        <lane id="dogu_S18_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="499.85" shape="483507.45,4417886.77 483536.37,4417895.80 483614.19,4417920.12 483619.86,4417921.72 483639.18,4417927.78 483684.28,4417941.45 483717.51,4417951.53 483725.17,4417953.85 483773.21,4417968.43 483822.60,4417983.41 483883.42,4418002.91 483908.34,4418010.11 483949.11,4418022.38 483956.64,4418025.04 483985.13,4418033.93"/>
+    </edge>
+    <edge id="dogu_S19" from="dogu_N18" to="dogu_N19" priority="10" spreadType="center" shape="483986.08,4418030.88 484024.18,4418042.78 484174.67,4418089.97 484285.74,4418120.77 484299.60,4418125.14">
+        <lane id="dogu_S19_0" index="0" disallow="pedestrian bicycle" speed="22.78" length="327.42" shape="483987.03,4418027.83 484025.14,4418039.73 484175.58,4418086.90 484286.65,4418117.70 484300.56,4418122.09"/>
+        <lane id="dogu_S19_1" index="1" disallow="pedestrian bicycle" speed="22.78" length="327.42" shape="483986.08,4418030.88 484024.18,4418042.78 484174.67,4418089.97 484285.74,4418120.77 484299.60,4418125.14"/>
+        <lane id="dogu_S19_2" index="2" disallow="pedestrian bicycle" speed="22.78" length="327.42" shape="483985.13,4418033.93 484023.22,4418045.83 484173.76,4418093.04 484284.83,4418123.84 484298.64,4418128.19"/>
+    </edge>
+
+    <junction id="bati_N00" type="dead_end" x="484454.87" y="4418188.99" incLanes="" intLanes="" shape="484456.45,4418184.46 484453.29,4418193.52"/>
+    <junction id="bati_N01" type="priority" x="483977.10" y="4418041.90" incLanes="bati_S01_0 bati_S01_1 bati_S01_2" intLanes=":bati_N01_0_0 :bati_N01_0_1 :bati_N01_0_2" shape="483975.81,4418046.53 483978.70,4418037.37 483978.24,4418037.24 483975.64,4418046.48">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="bati_N02" type="priority" x="483497.98" y="4417898.98" incLanes="bati_S02_0 bati_S02_1 bati_S02_2" intLanes=":bati_N02_0_0 :bati_N02_0_1 :bati_N02_0_2" shape="483496.60,4417903.58 483499.36,4417894.38 483496.60,4417903.58">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="bati_N03" type="priority" x="483017.63" y="4417760.54" incLanes="bati_S03_0 bati_S03_1 bati_S03_2" intLanes=":bati_N03_0_0 :bati_N03_0_1 :bati_N03_0_2" shape="483016.89,4417765.28 483018.67,4417755.85 483018.37,4417755.80 483016.59,4417765.23">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="bati_N04" type="priority" x="482522.84" y="4417693.67" incLanes="bati_S04_0 bati_S04_1 bati_S04_2" intLanes=":bati_N04_0_0 :bati_N04_0_1 :bati_N04_0_2" shape="482522.66,4417698.47 482523.32,4417688.89 482523.02,4417688.87 482522.36,4417698.45">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="bati_N05" type="priority" x="482023.45" y="4417669.20" incLanes="bati_S05_0 bati_S05_1 bati_S05_2" intLanes=":bati_N05_0_0 :bati_N05_0_1 :bati_N05_0_2" shape="482023.23,4417674.00 482023.96,4417664.43 482023.67,4417664.40 482022.93,4417673.97">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="bati_N06" type="priority" x="481524.18" y="4417642.94" incLanes="bati_S06_0 bati_S06_1 bati_S06_2" intLanes=":bati_N06_0_0 :bati_N06_0_1 :bati_N06_0_2" shape="481524.14,4417647.74 481524.51,4417638.15 481524.21,4417638.14 481523.85,4417647.73">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="bati_N07" type="priority" x="481024.93" y="4417617.93" incLanes="bati_S07_0 bati_S07_1 bati_S07_2" intLanes=":bati_N07_0_0 :bati_N07_0_1 :bati_N07_0_2" shape="481024.82,4417622.73 481025.34,4417613.14 481025.04,4417613.13 481024.52,4417622.71">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="bati_N08" type="priority" x="480525.47" y="4417594.90" incLanes="bati_S08_0 bati_S08_1 bati_S08_2" intLanes=":bati_N08_0_0 :bati_N08_0_1 :bati_N08_0_2" shape="480525.23,4417599.69 480525.71,4417590.11 480525.23,4417599.69">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="bati_N09" type="priority" x="480026.18" y="4417568.30" incLanes="bati_S09_0 bati_S09_1 bati_S09_2" intLanes=":bati_N09_0_0 :bati_N09_0_1 :bati_N09_0_2" shape="480025.91,4417573.09 480026.45,4417563.51 480025.91,4417573.09">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="bati_N10" type="priority" x="479526.93" y="4417541.01" incLanes="bati_S10_0 bati_S10_1 bati_S10_2" intLanes=":bati_N10_0_0 :bati_N10_0_1 :bati_N10_0_2" shape="479526.68,4417545.80 479527.18,4417536.22 479526.68,4417545.80">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="bati_N11" type="priority" x="479027.52" y="4417516.95" incLanes="bati_S11_0 bati_S11_1 bati_S11_2" intLanes=":bati_N11_0_0 :bati_N11_0_1 :bati_N11_0_2" shape="479027.32,4417521.75 479027.72,4417512.15 479027.32,4417521.75">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="bati_N12" type="priority" x="478528.00" y="4417495.11" incLanes="bati_S12_0 bati_S12_1 bati_S12_2" intLanes=":bati_N12_0_0 :bati_N12_0_1 :bati_N12_0_2" shape="478527.77,4417499.90 478528.23,4417490.32 478527.77,4417499.90">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="bati_N13" type="priority" x="478028.54" y="4417471.83" incLanes="bati_S13_0 bati_S13_1 bati_S13_2" intLanes=":bati_N13_0_0 :bati_N13_0_1 :bati_N13_0_2" shape="478028.33,4417476.63 478028.75,4417467.03 478028.33,4417476.63">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="bati_N14" type="priority" x="477529.18" y="4417446.84" incLanes="bati_S14_0 bati_S14_1 bati_S14_2" intLanes=":bati_N14_0_0 :bati_N14_0_1 :bati_N14_0_2" shape="477528.94,4417451.63 477529.42,4417442.05 477528.94,4417451.63">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="bati_N15" type="priority" x="477029.83" y="4417421.41" incLanes="bati_S15_0 bati_S15_1 bati_S15_2" intLanes=":bati_N15_0_0 :bati_N15_0_1 :bati_N15_0_2" shape="477029.64,4417426.21 477030.02,4417416.61 477029.64,4417426.21">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="bati_N16" type="priority" x="476530.34" y="4417398.83" incLanes="bati_S16_0 bati_S16_1 bati_S16_2" intLanes=":bati_N16_0_0 :bati_N16_0_1 :bati_N16_0_2" shape="476530.09,4417403.62 476530.59,4417394.04 476530.09,4417403.62">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="bati_N17" type="priority" x="476031.06" y="4417372.13" incLanes="bati_S17_0 bati_S17_1 bati_S17_2" intLanes=":bati_N17_0_0 :bati_N17_0_1 :bati_N17_0_2" shape="476030.80,4417376.92 476031.33,4417367.34 476030.79,4417376.92">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="bati_N18" type="priority" x="475531.76" y="4417346.05" incLanes="bati_S18_0 bati_S18_1 bati_S18_2" intLanes=":bati_N18_0_0 :bati_N18_0_1 :bati_N18_0_2" shape="475531.59,4417350.85 475531.93,4417341.25 475531.59,4417350.85">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="bati_N19" type="dead_end" x="475006.37" y="4417320.19" incLanes="bati_S19_0 bati_S19_1 bati_S19_2" intLanes="" shape="475006.07,4417324.98 475006.67,4417315.40"/>
+    <junction id="dogu_N00" type="dead_end" x="475044.58" y="4417302.65" incLanes="" intLanes="" shape="475044.33,4417307.44 475044.83,4417297.86"/>
+    <junction id="dogu_N01" type="priority" x="475543.98" y="4417327.18" incLanes="dogu_S01_0 dogu_S01_1 dogu_S01_2" intLanes=":dogu_N01_0_0 :dogu_N01_0_1 :dogu_N01_0_2" shape="475543.92,4417331.98 475544.34,4417322.39 475544.04,4417322.38 475543.62,4417331.97">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="dogu_N02" type="priority" x="476043.49" y="4417349.25" incLanes="dogu_S02_0 dogu_S02_1 dogu_S02_2" intLanes=":dogu_N02_0_0 :dogu_N02_0_1 :dogu_N02_0_2" shape="476043.26,4417354.04 476043.72,4417344.46 476043.26,4417354.04">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="dogu_N03" type="priority" x="476542.87" y="4417374.12" incLanes="dogu_S03_0 dogu_S03_1 dogu_S03_2" intLanes=":dogu_N03_0_0 :dogu_N03_0_1 :dogu_N03_0_2" shape="476542.63,4417378.91 476543.11,4417369.33 476542.63,4417378.91">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="dogu_N04" type="priority" x="477041.95" y="4417404.22" incLanes="dogu_S04_0 dogu_S04_1 dogu_S04_2" intLanes=":dogu_N04_0_0 :dogu_N04_0_1 :dogu_N04_0_2" shape="477041.60,4417409.01 477042.30,4417399.43 477041.60,4417409.01">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="dogu_N05" type="priority" x="477541.38" y="4417427.65" incLanes="dogu_S05_0 dogu_S05_1 dogu_S05_2" intLanes=":dogu_N05_0_0 :dogu_N05_0_1 :dogu_N05_0_2" shape="477541.18,4417432.45 477541.58,4417422.85 477541.18,4417432.45">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="dogu_N06" type="priority" x="478040.70" y="4417453.47" incLanes="dogu_S06_0 dogu_S06_1 dogu_S06_2" intLanes=":dogu_N06_0_0 :dogu_N06_0_1 :dogu_N06_0_2" shape="478040.47,4417458.26 478040.93,4417448.68 478040.47,4417458.26">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="dogu_N07" type="priority" x="478539.58" y="4417476.46" incLanes="dogu_S07_0 dogu_S07_1 dogu_S07_2" intLanes=":dogu_N07_0_0 :dogu_N07_0_1 :dogu_N07_0_2" shape="478539.31,4417481.25 478539.85,4417471.67 478539.31,4417481.25">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="dogu_N08" type="priority" x="479038.91" y="4417502.09" incLanes="dogu_S08_0 dogu_S08_1 dogu_S08_2" intLanes=":dogu_N08_0_0 :dogu_N08_0_1 :dogu_N08_0_2" shape="479038.71,4417506.89 479039.12,4417497.29 479038.70,4417506.89">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="dogu_N09" type="priority" x="479538.33" y="4417525.14" incLanes="dogu_S09_0 dogu_S09_1 dogu_S09_2" intLanes=":dogu_N09_0_0 :dogu_N09_0_1 :dogu_N09_0_2" shape="479538.24,4417529.94 479538.72,4417520.35 479538.42,4417520.34 479537.94,4417529.93">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="dogu_N10" type="priority" x="480037.67" y="4417549.93" incLanes="dogu_S10_0 dogu_S10_1 dogu_S10_2" intLanes=":dogu_N10_0_0 :dogu_N10_0_1 :dogu_N10_0_2" shape="480037.44,4417554.72 480037.90,4417545.14 480037.44,4417554.72">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="dogu_N11" type="priority" x="480537.06" y="4417574.38" incLanes="dogu_S11_0 dogu_S11_1 dogu_S11_2" intLanes=":dogu_N11_0_0 :dogu_N11_0_1 :dogu_N11_0_2" shape="480536.82,4417579.17 480537.30,4417569.59 480536.82,4417579.17">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="dogu_N12" type="priority" x="481036.41" y="4417599.76" incLanes="dogu_S12_0 dogu_S12_1 dogu_S12_2" intLanes=":dogu_N12_0_0 :dogu_N12_0_1 :dogu_N12_0_2" shape="481036.17,4417604.55 481036.66,4417594.97 481036.16,4417604.55">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="dogu_N13" type="priority" x="481535.66" y="4417625.03" incLanes="dogu_S13_0 dogu_S13_1 dogu_S13_2" intLanes=":dogu_N13_0_0 :dogu_N13_0_1 :dogu_N13_0_2" shape="481535.46,4417629.83 481536.16,4417620.25 481535.86,4417620.23 481535.16,4417629.81">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="dogu_N14" type="priority" x="482034.93" y="4417651.19" incLanes="dogu_S14_0 dogu_S14_1 dogu_S14_2" intLanes=":dogu_N14_0_0 :dogu_N14_0_1 :dogu_N14_0_2" shape="482034.89,4417655.99 482035.27,4417646.40 482034.97,4417646.39 482034.59,4417655.98">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="dogu_N15" type="priority" x="482534.29" y="4417676.43" incLanes="dogu_S15_0 dogu_S15_1 dogu_S15_2" intLanes=":dogu_N15_0_0 :dogu_N15_0_1 :dogu_N15_0_2" shape="482534.20,4417681.23 482534.68,4417671.64 482534.38,4417671.63 482533.90,4417681.22">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="dogu_N16" type="priority" x="483028.10" y="4417744.77" incLanes="dogu_S16_0 dogu_S16_1 dogu_S16_2" intLanes=":dogu_N16_0_0 :dogu_N16_0_1 :dogu_N16_0_2" shape="483027.14,4417749.48 483029.35,4417740.13 483029.05,4417740.06 483026.85,4417749.41">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="dogu_N17" type="priority" x="483508.26" y="4417883.67" incLanes="dogu_S17_0 dogu_S17_1 dogu_S17_2" intLanes=":dogu_N17_0_0 :dogu_N17_0_1 :dogu_N17_0_2" shape="483506.97,4417888.30 483509.83,4417879.13 483509.55,4417879.04 483506.69,4417888.21">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="dogu_N18" type="priority" x="483986.08" y="4418030.88" incLanes="dogu_S18_0 dogu_S18_1 dogu_S18_2" intLanes=":dogu_N18_0_0 :dogu_N18_0_1 :dogu_N18_0_2" shape="483984.65,4418035.46 483987.51,4418026.30 483984.65,4418035.46">
+        <request index="0" response="000" foes="000" cont="0"/>
+        <request index="1" response="000" foes="000" cont="0"/>
+        <request index="2" response="000" foes="000" cont="0"/>
+    </junction>
+    <junction id="dogu_N19" type="dead_end" x="484299.60" y="4418125.14" incLanes="dogu_S19_0 dogu_S19_1 dogu_S19_2" intLanes="" shape="484301.04,4418120.56 484298.16,4418129.72"/>
+
+    <connection from="bati_S01" to="bati_S02" fromLane="0" toLane="0" via=":bati_N01_0_0" dir="s" state="M"/>
+    <connection from="bati_S01" to="bati_S02" fromLane="1" toLane="1" via=":bati_N01_0_1" dir="s" state="M"/>
+    <connection from="bati_S01" to="bati_S02" fromLane="2" toLane="2" via=":bati_N01_0_2" dir="s" state="M"/>
+    <connection from="bati_S02" to="bati_S03" fromLane="0" toLane="0" via=":bati_N02_0_0" dir="s" state="M"/>
+    <connection from="bati_S02" to="bati_S03" fromLane="1" toLane="1" via=":bati_N02_0_1" dir="s" state="M"/>
+    <connection from="bati_S02" to="bati_S03" fromLane="2" toLane="2" via=":bati_N02_0_2" dir="s" state="M"/>
+    <connection from="bati_S03" to="bati_S04" fromLane="0" toLane="0" via=":bati_N03_0_0" dir="s" state="M"/>
+    <connection from="bati_S03" to="bati_S04" fromLane="1" toLane="1" via=":bati_N03_0_1" dir="s" state="M"/>
+    <connection from="bati_S03" to="bati_S04" fromLane="2" toLane="2" via=":bati_N03_0_2" dir="s" state="M"/>
+    <connection from="bati_S04" to="bati_S05" fromLane="0" toLane="0" via=":bati_N04_0_0" dir="s" state="M"/>
+    <connection from="bati_S04" to="bati_S05" fromLane="1" toLane="1" via=":bati_N04_0_1" dir="s" state="M"/>
+    <connection from="bati_S04" to="bati_S05" fromLane="2" toLane="2" via=":bati_N04_0_2" dir="s" state="M"/>
+    <connection from="bati_S05" to="bati_S06" fromLane="0" toLane="0" via=":bati_N05_0_0" dir="s" state="M"/>
+    <connection from="bati_S05" to="bati_S06" fromLane="1" toLane="1" via=":bati_N05_0_1" dir="s" state="M"/>
+    <connection from="bati_S05" to="bati_S06" fromLane="2" toLane="2" via=":bati_N05_0_2" dir="s" state="M"/>
+    <connection from="bati_S06" to="bati_S07" fromLane="0" toLane="0" via=":bati_N06_0_0" dir="s" state="M"/>
+    <connection from="bati_S06" to="bati_S07" fromLane="1" toLane="1" via=":bati_N06_0_1" dir="s" state="M"/>
+    <connection from="bati_S06" to="bati_S07" fromLane="2" toLane="2" via=":bati_N06_0_2" dir="s" state="M"/>
+    <connection from="bati_S07" to="bati_S08" fromLane="0" toLane="0" via=":bati_N07_0_0" dir="s" state="M"/>
+    <connection from="bati_S07" to="bati_S08" fromLane="1" toLane="1" via=":bati_N07_0_1" dir="s" state="M"/>
+    <connection from="bati_S07" to="bati_S08" fromLane="2" toLane="2" via=":bati_N07_0_2" dir="s" state="M"/>
+    <connection from="bati_S08" to="bati_S09" fromLane="0" toLane="0" via=":bati_N08_0_0" dir="s" state="M"/>
+    <connection from="bati_S08" to="bati_S09" fromLane="1" toLane="1" via=":bati_N08_0_1" dir="s" state="M"/>
+    <connection from="bati_S08" to="bati_S09" fromLane="2" toLane="2" via=":bati_N08_0_2" dir="s" state="M"/>
+    <connection from="bati_S09" to="bati_S10" fromLane="0" toLane="0" via=":bati_N09_0_0" dir="s" state="M"/>
+    <connection from="bati_S09" to="bati_S10" fromLane="1" toLane="1" via=":bati_N09_0_1" dir="s" state="M"/>
+    <connection from="bati_S09" to="bati_S10" fromLane="2" toLane="2" via=":bati_N09_0_2" dir="s" state="M"/>
+    <connection from="bati_S10" to="bati_S11" fromLane="0" toLane="0" via=":bati_N10_0_0" dir="s" state="M"/>
+    <connection from="bati_S10" to="bati_S11" fromLane="1" toLane="1" via=":bati_N10_0_1" dir="s" state="M"/>
+    <connection from="bati_S10" to="bati_S11" fromLane="2" toLane="2" via=":bati_N10_0_2" dir="s" state="M"/>
+    <connection from="bati_S11" to="bati_S12" fromLane="0" toLane="0" via=":bati_N11_0_0" dir="s" state="M"/>
+    <connection from="bati_S11" to="bati_S12" fromLane="1" toLane="1" via=":bati_N11_0_1" dir="s" state="M"/>
+    <connection from="bati_S11" to="bati_S12" fromLane="2" toLane="2" via=":bati_N11_0_2" dir="s" state="M"/>
+    <connection from="bati_S12" to="bati_S13" fromLane="0" toLane="0" via=":bati_N12_0_0" dir="s" state="M"/>
+    <connection from="bati_S12" to="bati_S13" fromLane="1" toLane="1" via=":bati_N12_0_1" dir="s" state="M"/>
+    <connection from="bati_S12" to="bati_S13" fromLane="2" toLane="2" via=":bati_N12_0_2" dir="s" state="M"/>
+    <connection from="bati_S13" to="bati_S14" fromLane="0" toLane="0" via=":bati_N13_0_0" dir="s" state="M"/>
+    <connection from="bati_S13" to="bati_S14" fromLane="1" toLane="1" via=":bati_N13_0_1" dir="s" state="M"/>
+    <connection from="bati_S13" to="bati_S14" fromLane="2" toLane="2" via=":bati_N13_0_2" dir="s" state="M"/>
+    <connection from="bati_S14" to="bati_S15" fromLane="0" toLane="0" via=":bati_N14_0_0" dir="s" state="M"/>
+    <connection from="bati_S14" to="bati_S15" fromLane="1" toLane="1" via=":bati_N14_0_1" dir="s" state="M"/>
+    <connection from="bati_S14" to="bati_S15" fromLane="2" toLane="2" via=":bati_N14_0_2" dir="s" state="M"/>
+    <connection from="bati_S15" to="bati_S16" fromLane="0" toLane="0" via=":bati_N15_0_0" dir="s" state="M"/>
+    <connection from="bati_S15" to="bati_S16" fromLane="1" toLane="1" via=":bati_N15_0_1" dir="s" state="M"/>
+    <connection from="bati_S15" to="bati_S16" fromLane="2" toLane="2" via=":bati_N15_0_2" dir="s" state="M"/>
+    <connection from="bati_S16" to="bati_S17" fromLane="0" toLane="0" via=":bati_N16_0_0" dir="s" state="M"/>
+    <connection from="bati_S16" to="bati_S17" fromLane="1" toLane="1" via=":bati_N16_0_1" dir="s" state="M"/>
+    <connection from="bati_S16" to="bati_S17" fromLane="2" toLane="2" via=":bati_N16_0_2" dir="s" state="M"/>
+    <connection from="bati_S17" to="bati_S18" fromLane="0" toLane="0" via=":bati_N17_0_0" dir="s" state="M"/>
+    <connection from="bati_S17" to="bati_S18" fromLane="1" toLane="1" via=":bati_N17_0_1" dir="s" state="M"/>
+    <connection from="bati_S17" to="bati_S18" fromLane="2" toLane="2" via=":bati_N17_0_2" dir="s" state="M"/>
+    <connection from="bati_S18" to="bati_S19" fromLane="0" toLane="0" via=":bati_N18_0_0" dir="s" state="M"/>
+    <connection from="bati_S18" to="bati_S19" fromLane="1" toLane="1" via=":bati_N18_0_1" dir="s" state="M"/>
+    <connection from="bati_S18" to="bati_S19" fromLane="2" toLane="2" via=":bati_N18_0_2" dir="s" state="M"/>
+    <connection from="dogu_S01" to="dogu_S02" fromLane="0" toLane="0" via=":dogu_N01_0_0" dir="s" state="M"/>
+    <connection from="dogu_S01" to="dogu_S02" fromLane="1" toLane="1" via=":dogu_N01_0_1" dir="s" state="M"/>
+    <connection from="dogu_S01" to="dogu_S02" fromLane="2" toLane="2" via=":dogu_N01_0_2" dir="s" state="M"/>
+    <connection from="dogu_S02" to="dogu_S03" fromLane="0" toLane="0" via=":dogu_N02_0_0" dir="s" state="M"/>
+    <connection from="dogu_S02" to="dogu_S03" fromLane="1" toLane="1" via=":dogu_N02_0_1" dir="s" state="M"/>
+    <connection from="dogu_S02" to="dogu_S03" fromLane="2" toLane="2" via=":dogu_N02_0_2" dir="s" state="M"/>
+    <connection from="dogu_S03" to="dogu_S04" fromLane="0" toLane="0" via=":dogu_N03_0_0" dir="s" state="M"/>
+    <connection from="dogu_S03" to="dogu_S04" fromLane="1" toLane="1" via=":dogu_N03_0_1" dir="s" state="M"/>
+    <connection from="dogu_S03" to="dogu_S04" fromLane="2" toLane="2" via=":dogu_N03_0_2" dir="s" state="M"/>
+    <connection from="dogu_S04" to="dogu_S05" fromLane="0" toLane="0" via=":dogu_N04_0_0" dir="s" state="M"/>
+    <connection from="dogu_S04" to="dogu_S05" fromLane="1" toLane="1" via=":dogu_N04_0_1" dir="s" state="M"/>
+    <connection from="dogu_S04" to="dogu_S05" fromLane="2" toLane="2" via=":dogu_N04_0_2" dir="s" state="M"/>
+    <connection from="dogu_S05" to="dogu_S06" fromLane="0" toLane="0" via=":dogu_N05_0_0" dir="s" state="M"/>
+    <connection from="dogu_S05" to="dogu_S06" fromLane="1" toLane="1" via=":dogu_N05_0_1" dir="s" state="M"/>
+    <connection from="dogu_S05" to="dogu_S06" fromLane="2" toLane="2" via=":dogu_N05_0_2" dir="s" state="M"/>
+    <connection from="dogu_S06" to="dogu_S07" fromLane="0" toLane="0" via=":dogu_N06_0_0" dir="s" state="M"/>
+    <connection from="dogu_S06" to="dogu_S07" fromLane="1" toLane="1" via=":dogu_N06_0_1" dir="s" state="M"/>
+    <connection from="dogu_S06" to="dogu_S07" fromLane="2" toLane="2" via=":dogu_N06_0_2" dir="s" state="M"/>
+    <connection from="dogu_S07" to="dogu_S08" fromLane="0" toLane="0" via=":dogu_N07_0_0" dir="s" state="M"/>
+    <connection from="dogu_S07" to="dogu_S08" fromLane="1" toLane="1" via=":dogu_N07_0_1" dir="s" state="M"/>
+    <connection from="dogu_S07" to="dogu_S08" fromLane="2" toLane="2" via=":dogu_N07_0_2" dir="s" state="M"/>
+    <connection from="dogu_S08" to="dogu_S09" fromLane="0" toLane="0" via=":dogu_N08_0_0" dir="s" state="M"/>
+    <connection from="dogu_S08" to="dogu_S09" fromLane="1" toLane="1" via=":dogu_N08_0_1" dir="s" state="M"/>
+    <connection from="dogu_S08" to="dogu_S09" fromLane="2" toLane="2" via=":dogu_N08_0_2" dir="s" state="M"/>
+    <connection from="dogu_S09" to="dogu_S10" fromLane="0" toLane="0" via=":dogu_N09_0_0" dir="s" state="M"/>
+    <connection from="dogu_S09" to="dogu_S10" fromLane="1" toLane="1" via=":dogu_N09_0_1" dir="s" state="M"/>
+    <connection from="dogu_S09" to="dogu_S10" fromLane="2" toLane="2" via=":dogu_N09_0_2" dir="s" state="M"/>
+    <connection from="dogu_S10" to="dogu_S11" fromLane="0" toLane="0" via=":dogu_N10_0_0" dir="s" state="M"/>
+    <connection from="dogu_S10" to="dogu_S11" fromLane="1" toLane="1" via=":dogu_N10_0_1" dir="s" state="M"/>
+    <connection from="dogu_S10" to="dogu_S11" fromLane="2" toLane="2" via=":dogu_N10_0_2" dir="s" state="M"/>
+    <connection from="dogu_S11" to="dogu_S12" fromLane="0" toLane="0" via=":dogu_N11_0_0" dir="s" state="M"/>
+    <connection from="dogu_S11" to="dogu_S12" fromLane="1" toLane="1" via=":dogu_N11_0_1" dir="s" state="M"/>
+    <connection from="dogu_S11" to="dogu_S12" fromLane="2" toLane="2" via=":dogu_N11_0_2" dir="s" state="M"/>
+    <connection from="dogu_S12" to="dogu_S13" fromLane="0" toLane="0" via=":dogu_N12_0_0" dir="s" state="M"/>
+    <connection from="dogu_S12" to="dogu_S13" fromLane="1" toLane="1" via=":dogu_N12_0_1" dir="s" state="M"/>
+    <connection from="dogu_S12" to="dogu_S13" fromLane="2" toLane="2" via=":dogu_N12_0_2" dir="s" state="M"/>
+    <connection from="dogu_S13" to="dogu_S14" fromLane="0" toLane="0" via=":dogu_N13_0_0" dir="s" state="M"/>
+    <connection from="dogu_S13" to="dogu_S14" fromLane="1" toLane="1" via=":dogu_N13_0_1" dir="s" state="M"/>
+    <connection from="dogu_S13" to="dogu_S14" fromLane="2" toLane="2" via=":dogu_N13_0_2" dir="s" state="M"/>
+    <connection from="dogu_S14" to="dogu_S15" fromLane="0" toLane="0" via=":dogu_N14_0_0" dir="s" state="M"/>
+    <connection from="dogu_S14" to="dogu_S15" fromLane="1" toLane="1" via=":dogu_N14_0_1" dir="s" state="M"/>
+    <connection from="dogu_S14" to="dogu_S15" fromLane="2" toLane="2" via=":dogu_N14_0_2" dir="s" state="M"/>
+    <connection from="dogu_S15" to="dogu_S16" fromLane="0" toLane="0" via=":dogu_N15_0_0" dir="s" state="M"/>
+    <connection from="dogu_S15" to="dogu_S16" fromLane="1" toLane="1" via=":dogu_N15_0_1" dir="s" state="M"/>
+    <connection from="dogu_S15" to="dogu_S16" fromLane="2" toLane="2" via=":dogu_N15_0_2" dir="s" state="M"/>
+    <connection from="dogu_S16" to="dogu_S17" fromLane="0" toLane="0" via=":dogu_N16_0_0" dir="s" state="M"/>
+    <connection from="dogu_S16" to="dogu_S17" fromLane="1" toLane="1" via=":dogu_N16_0_1" dir="s" state="M"/>
+    <connection from="dogu_S16" to="dogu_S17" fromLane="2" toLane="2" via=":dogu_N16_0_2" dir="s" state="M"/>
+    <connection from="dogu_S17" to="dogu_S18" fromLane="0" toLane="0" via=":dogu_N17_0_0" dir="s" state="M"/>
+    <connection from="dogu_S17" to="dogu_S18" fromLane="1" toLane="1" via=":dogu_N17_0_1" dir="s" state="M"/>
+    <connection from="dogu_S17" to="dogu_S18" fromLane="2" toLane="2" via=":dogu_N17_0_2" dir="s" state="M"/>
+    <connection from="dogu_S18" to="dogu_S19" fromLane="0" toLane="0" via=":dogu_N18_0_0" dir="s" state="M"/>
+    <connection from="dogu_S18" to="dogu_S19" fromLane="1" toLane="1" via=":dogu_N18_0_1" dir="s" state="M"/>
+    <connection from="dogu_S18" to="dogu_S19" fromLane="2" toLane="2" via=":dogu_N18_0_2" dir="s" state="M"/>
+
+    <connection from=":bati_N01_0" to="bati_S02" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":bati_N01_0" to="bati_S02" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":bati_N01_0" to="bati_S02" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":bati_N02_0" to="bati_S03" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":bati_N02_0" to="bati_S03" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":bati_N02_0" to="bati_S03" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":bati_N03_0" to="bati_S04" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":bati_N03_0" to="bati_S04" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":bati_N03_0" to="bati_S04" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":bati_N04_0" to="bati_S05" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":bati_N04_0" to="bati_S05" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":bati_N04_0" to="bati_S05" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":bati_N05_0" to="bati_S06" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":bati_N05_0" to="bati_S06" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":bati_N05_0" to="bati_S06" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":bati_N06_0" to="bati_S07" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":bati_N06_0" to="bati_S07" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":bati_N06_0" to="bati_S07" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":bati_N07_0" to="bati_S08" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":bati_N07_0" to="bati_S08" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":bati_N07_0" to="bati_S08" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":bati_N08_0" to="bati_S09" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":bati_N08_0" to="bati_S09" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":bati_N08_0" to="bati_S09" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":bati_N09_0" to="bati_S10" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":bati_N09_0" to="bati_S10" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":bati_N09_0" to="bati_S10" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":bati_N10_0" to="bati_S11" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":bati_N10_0" to="bati_S11" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":bati_N10_0" to="bati_S11" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":bati_N11_0" to="bati_S12" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":bati_N11_0" to="bati_S12" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":bati_N11_0" to="bati_S12" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":bati_N12_0" to="bati_S13" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":bati_N12_0" to="bati_S13" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":bati_N12_0" to="bati_S13" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":bati_N13_0" to="bati_S14" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":bati_N13_0" to="bati_S14" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":bati_N13_0" to="bati_S14" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":bati_N14_0" to="bati_S15" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":bati_N14_0" to="bati_S15" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":bati_N14_0" to="bati_S15" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":bati_N15_0" to="bati_S16" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":bati_N15_0" to="bati_S16" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":bati_N15_0" to="bati_S16" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":bati_N16_0" to="bati_S17" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":bati_N16_0" to="bati_S17" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":bati_N16_0" to="bati_S17" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":bati_N17_0" to="bati_S18" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":bati_N17_0" to="bati_S18" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":bati_N17_0" to="bati_S18" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":bati_N18_0" to="bati_S19" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":bati_N18_0" to="bati_S19" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":bati_N18_0" to="bati_S19" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":dogu_N01_0" to="dogu_S02" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":dogu_N01_0" to="dogu_S02" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":dogu_N01_0" to="dogu_S02" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":dogu_N02_0" to="dogu_S03" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":dogu_N02_0" to="dogu_S03" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":dogu_N02_0" to="dogu_S03" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":dogu_N03_0" to="dogu_S04" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":dogu_N03_0" to="dogu_S04" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":dogu_N03_0" to="dogu_S04" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":dogu_N04_0" to="dogu_S05" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":dogu_N04_0" to="dogu_S05" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":dogu_N04_0" to="dogu_S05" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":dogu_N05_0" to="dogu_S06" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":dogu_N05_0" to="dogu_S06" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":dogu_N05_0" to="dogu_S06" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":dogu_N06_0" to="dogu_S07" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":dogu_N06_0" to="dogu_S07" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":dogu_N06_0" to="dogu_S07" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":dogu_N07_0" to="dogu_S08" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":dogu_N07_0" to="dogu_S08" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":dogu_N07_0" to="dogu_S08" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":dogu_N08_0" to="dogu_S09" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":dogu_N08_0" to="dogu_S09" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":dogu_N08_0" to="dogu_S09" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":dogu_N09_0" to="dogu_S10" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":dogu_N09_0" to="dogu_S10" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":dogu_N09_0" to="dogu_S10" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":dogu_N10_0" to="dogu_S11" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":dogu_N10_0" to="dogu_S11" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":dogu_N10_0" to="dogu_S11" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":dogu_N11_0" to="dogu_S12" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":dogu_N11_0" to="dogu_S12" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":dogu_N11_0" to="dogu_S12" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":dogu_N12_0" to="dogu_S13" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":dogu_N12_0" to="dogu_S13" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":dogu_N12_0" to="dogu_S13" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":dogu_N13_0" to="dogu_S14" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":dogu_N13_0" to="dogu_S14" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":dogu_N13_0" to="dogu_S14" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":dogu_N14_0" to="dogu_S15" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":dogu_N14_0" to="dogu_S15" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":dogu_N14_0" to="dogu_S15" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":dogu_N15_0" to="dogu_S16" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":dogu_N15_0" to="dogu_S16" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":dogu_N15_0" to="dogu_S16" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":dogu_N16_0" to="dogu_S17" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":dogu_N16_0" to="dogu_S17" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":dogu_N16_0" to="dogu_S17" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":dogu_N17_0" to="dogu_S18" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":dogu_N17_0" to="dogu_S18" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":dogu_N17_0" to="dogu_S18" fromLane="2" toLane="2" dir="s" state="M"/>
+    <connection from=":dogu_N18_0" to="dogu_S19" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":dogu_N18_0" to="dogu_S19" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":dogu_N18_0" to="dogu_S19" fromLane="2" toLane="2" dir="s" state="M"/>
+
+</net>

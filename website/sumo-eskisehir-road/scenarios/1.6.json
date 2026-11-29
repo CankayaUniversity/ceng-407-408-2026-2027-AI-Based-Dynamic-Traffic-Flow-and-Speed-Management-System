@@ -1,0 +1,13 @@
+{
+  "kod": "1.6",
+  "ad": "Yoğun trafik, agresif sürücüler",
+  "kategori": 1,
+  "kategori_adi": "Sadece ana yol – Normal trafik",
+  "oncelik": "P0",
+  "test_amaci": "Hız farkı ve şerit değiştirmenin riski",
+  "talep": {
+    "dogu": "yuksek",
+    "bati": "yuksek"
+  },
+  "suruculer": "agresif"
+}
