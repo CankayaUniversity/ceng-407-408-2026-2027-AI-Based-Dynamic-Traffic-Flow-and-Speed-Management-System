@@ -1,0 +1,37 @@
+{
+  "kod": "sweep/c020_medium_high",
+  "ad": "Delilik 0.2, talep orta_yuksek, ani fren",
+  "kategori": "deney",
+  "test_amaci": "Delilik oranının trafiğe etkisi (tarama)",
+  "talep": {
+    "dogu": "orta_yuksek",
+    "bati": "orta_yuksek"
+  },
+  "suruculer": {
+    "sakin": 0.3,
+    "normal": 0.5,
+    "agresif": 0.2
+  },
+  "olaylar": [
+    {
+      "tip": "ani_fren",
+      "_aciklama": "VARSAYIM: yolun ortasında (8-12. segment) rastgele bir noktada HER ŞERİTTE birer araç aniden 10 km/sa'e kadar frenler (2.5 sn), 4 sn yavaş gider, sonra normale döner (yola düşen cisim, radar, kaza merakı gibi). Tek araçlık fren 3 şeritte etrafından dolaşılıp hiç dalga üretmediği için kesit freni seçildi. Her yönde 1.5-2.5 dakikada bir.",
+      "yonler": [
+        "dogu",
+        "bati"
+      ],
+      "segmentler": [
+        8,
+        12
+      ],
+      "aralik_s": [
+        90,
+        150
+      ],
+      "hedef_hiz_kmh": 10,
+      "fren_suresi_s": 2.5,
+      "yavas_kalma_s": 4,
+      "tum_seritler": true
+    }
+  ]
+}

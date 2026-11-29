@@ -1,0 +1,13 @@
+{
+  "kod": "1.4",
+  "ad": "Normal trafik, karışık sürücüler",
+  "kategori": 1,
+  "kategori_adi": "Sadece ana yol – Normal trafik",
+  "oncelik": "P0",
+  "test_amaci": "Heterojen sürücü profili karşılaştırması",
+  "talep": {
+    "dogu": "orta",
+    "bati": "orta"
+  },
+  "suruculer": "karma"
+}

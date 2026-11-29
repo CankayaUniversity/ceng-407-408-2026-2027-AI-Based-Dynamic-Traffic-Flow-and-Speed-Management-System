@@ -1,0 +1,45 @@
+1.7_kontrolsuz_s1 — Sudden braking and traffic waves
+
+  vehicles departing in measurement window   8804
+  trips unfinished at end                    0
+  total travel time (veh·h)                  1081.072
+  mean travel time (s)                       442.056
+  mean trip speed (km/h)                     77.103
+  mean time loss (s)                         48.705
+  stops per vehicle                          0.001
+  share of vehicles that stopped             0.001
+  insertion delay (s)                        0.249
+  throughput (veh/h, both dirs)              8773.0
+  truck: vehicles                            558
+  truck: mean speed (km/h)                   72.983
+  truck: mean time loss (s)                  56.86
+  motorcycle: vehicles                       364
+  motorcycle: mean speed (km/h)              78.343
+  motorcycle: mean time loss (s)             50.176
+  bus: vehicles                              344
+  bus: mean speed (km/h)                     67.525
+  bus: mean time loss (s)                    16.445
+  car: vehicles                              7220
+  car: mean speed (km/h)                     78.108
+  car: mean time loss (s)                    49.734
+  semi-trailer: vehicles                     318
+  semi-trailer: mean speed (km/h)            70.468
+  semi-trailer: mean time loss (s)           44.25
+  speed std (space-time, km/h)               3.805
+  within-segment speed fluctuation           3.521
+  mean queue (<30 km/h, km)                  0.004
+  longest queue (km)                         0.1
+  congestion events (<50 km/h, >=30 s)       27
+  backward stop-and-go waves                 5
+  mean wave amplitude (km/h)                 43.9
+  TTC<1.5 s events / 100 veh                 2.612
+  collisions                                 0
+  emergency braking                          831
+  teleports (stuck vehicles)                 0
+  lane changes / 100 veh·km                  51.05
+  chaos ratio (input, aggressive share)      0.2
+  share above limit + 10%                    0.042
+  share of headways < 1 s                    0.11
+  left-lane share                            0.344
+  heavy vehicles in left lane (share)        0.1
+  passing on the right (share of lane changes) 0.328
