@@ -1,0 +1,20 @@
+# Same-origin Caddy reverse-proxy configuration for production.
+# Replace `:80` with your domain name (e.g. traffic.example.edu.tr) for automatic HTTPS.
+
+:80 {
+    # Canonicalize bare /simulation -> /simulation/ on the same origin
+    redir /simulation /simulation/ permanent
+
+    # Route /simulation/* (including Streamlit WebSocket /simulation/_stcore/stream)
+    # to Streamlit BEFORE serving the React SPA.
+    handle /simulation/* {
+        reverse_proxy 127.0.0.1:8503
+    }
+
+    # Serve the built React application (`npm run build` -> dist/)
+    handle {
+        root * ./dist
+        try_files {path} /index.html
+        file_server
+    }
+}

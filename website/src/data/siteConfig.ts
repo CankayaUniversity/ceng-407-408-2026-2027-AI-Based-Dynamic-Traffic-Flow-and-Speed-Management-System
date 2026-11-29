@@ -1,6 +1,8 @@
 export interface NavItem {
   label: string
   to: string
+  /** When true, render a standard <a href> link so reverse-proxied routes bypass React Router. */
+  documentNavigation?: boolean
 }
 
 export interface SiteConfig {
@@ -42,7 +44,7 @@ export const navItems: NavItem[] = [
   { label: 'Home', to: '/' },
   { label: 'Project', to: '/project' },
   { label: 'Team', to: '/team' },
-  { label: 'Simulation', to: '/simulation' },
+  { label: 'Simulation', to: '/simulation/', documentNavigation: true },
 ]
 
 export interface DocumentationLink {

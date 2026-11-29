@@ -49,27 +49,36 @@ export function Navbar() {
             <ul className="flex items-center gap-1">
               {navItems.map((item) => (
                 <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    end={item.to === '/'}
-                    className={({ isActive }) =>
-                      `relative flex h-16 items-center px-3.5 text-sm font-semibold transition-colors ${
-                        isActive ? 'text-ink' : 'text-muted hover:text-ink'
-                      }`
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        {item.label}
-                        <span
-                          aria-hidden="true"
-                          className={`absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-brand transition-opacity ${
-                            isActive ? 'opacity-100' : 'opacity-0'
-                          }`}
-                        />
-                      </>
-                    )}
-                  </NavLink>
+                  {item.documentNavigation ? (
+                    <a
+                      href={item.to}
+                      className="relative flex h-16 items-center px-3.5 text-sm font-semibold text-muted transition-colors hover:text-ink"
+                    >
+                      {item.label}
+                    </a>
+                  ) : (
+                    <NavLink
+                      to={item.to}
+                      end={item.to === '/'}
+                      className={({ isActive }) =>
+                        `relative flex h-16 items-center px-3.5 text-sm font-semibold transition-colors ${
+                          isActive ? 'text-ink' : 'text-muted hover:text-ink'
+                        }`
+                      }
+                    >
+                      {({ isActive }) => (
+                        <>
+                          {item.label}
+                          <span
+                            aria-hidden="true"
+                            className={`absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-brand transition-opacity ${
+                              isActive ? 'opacity-100' : 'opacity-0'
+                            }`}
+                          />
+                        </>
+                      )}
+                    </NavLink>
+                  )}
                 </li>
               ))}
             </ul>
@@ -109,19 +118,30 @@ export function Navbar() {
             <ul className="flex flex-col gap-1">
               {navItems.map((item) => (
                 <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    end={item.to === '/'}
-                    onClick={close}
-                    className={({ isActive }) =>
-                      `flex items-center justify-between rounded-xl px-4 py-3 text-base font-semibold transition-colors ${
-                        isActive ? 'bg-brand-soft text-brand-strong' : 'text-ink hover:bg-slate-50'
-                      }`
-                    }
-                  >
-                    {item.label}
-                    <ChevronRight className="size-4 opacity-60" aria-hidden="true" />
-                  </NavLink>
+                  {item.documentNavigation ? (
+                    <a
+                      href={item.to}
+                      onClick={close}
+                      className="flex items-center justify-between rounded-xl px-4 py-3 text-base font-semibold text-ink transition-colors hover:bg-slate-50"
+                    >
+                      {item.label}
+                      <ChevronRight className="size-4 opacity-60" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <NavLink
+                      to={item.to}
+                      end={item.to === '/'}
+                      onClick={close}
+                      className={({ isActive }) =>
+                        `flex items-center justify-between rounded-xl px-4 py-3 text-base font-semibold transition-colors ${
+                          isActive ? 'bg-brand-soft text-brand-strong' : 'text-ink hover:bg-slate-50'
+                        }`
+                      }
+                    >
+                      {item.label}
+                      <ChevronRight className="size-4 opacity-60" aria-hidden="true" />
+                    </NavLink>
+                  )}
                 </li>
               ))}
             </ul>

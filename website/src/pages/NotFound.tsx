@@ -24,12 +24,21 @@ export function NotFound() {
           <ul className="mt-8 flex flex-wrap justify-center gap-2">
             {navItems.map((item) => (
               <li key={item.to}>
-                <Link
-                  to={item.to}
-                  className="inline-flex items-center rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-slate-300 hover:bg-slate-50"
-                >
-                  {item.label}
-                </Link>
+                {item.documentNavigation ? (
+                  <a
+                    href={item.to}
+                    className="inline-flex items-center rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-slate-300 hover:bg-slate-50"
+                  >
+                    {item.label}
+                  </a>
+                ) : (
+                  <Link
+                    to={item.to}
+                    className="inline-flex items-center rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-slate-300 hover:bg-slate-50"
+                  >
+                    {item.label}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

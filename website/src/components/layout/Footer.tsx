@@ -25,9 +25,15 @@ export function Footer() {
           <ul className="mt-4 space-y-2.5">
             {navItems.map((item) => (
               <li key={item.to}>
-                <Link to={item.to} className="text-sm font-medium text-ink transition-colors hover:text-brand">
-                  {item.label}
-                </Link>
+                {item.documentNavigation ? (
+                  <a href={item.to} className="text-sm font-medium text-ink transition-colors hover:text-brand">
+                    {item.label}
+                  </a>
+                ) : (
+                  <Link to={item.to} className="text-sm font-medium text-ink transition-colors hover:text-brand">
+                    {item.label}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>
