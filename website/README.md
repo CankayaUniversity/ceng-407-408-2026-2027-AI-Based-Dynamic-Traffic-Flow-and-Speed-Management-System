@@ -1,158 +1,143 @@
-# AI-Based Dynamic Traffic Flow & Speed Management Website + Eskişehir Road Simulation Dashboard
+# AI Traffic Flow — website + Eskişehir Road Simulation dashboard
 
-Project website (React + TypeScript + Vite + Tailwind CSS) integrated on a single origin with the English-language **Eskişehir Road Simulation** dashboard (Python + Streamlit + Plotly + PyDeck + Pandas/NumPy) mounted at **`/simulation/`**.
+Two apps share one origin:
 
-All traffic data is read strictly from `./sumo-eskisehir-road/` (read-only; original simulation inputs and outputs are never overwritten and SUMO is never launched automatically when opening the site).
+| Path | App | Stack |
+|---|---|---|
+| `/`, `/project`, `/team`, … | Project website | React 19 + TypeScript + Vite + Tailwind (`src/`) |
+| `/simulation/` | **Eskişehir Road Simulation** dashboard | Python + Streamlit + Plotly + PyDeck + Pandas/NumPy (`traffic_dashboard/`) |
 
----
+The dashboard only reads the SUMO results in `sumo-eskisehir-road/` (never writes there, never starts SUMO).
+Users always open it through the website URL, e.g. `http://localhost:5173/simulation/` in development. Streamlit
+listens on `127.0.0.1:8503` internally and the browser never gets a redirect to that port.
 
-## Architecture & Repository Layout
+## Requirements
 
-```text
-.
-├── src/                        React + TypeScript + Tailwind website (/, /project, /team)
-│   ├── components/layout/      Navbar & Footer (Simulation uses <a href="/simulation/">)
-│   ├── pages/                  Home, Project, Team, static-host Simulation fallback
-│   └── router.tsx              Client-side routes (/dashboard redirects to /simulation/)
-├── vite.config.ts              Same-origin dev/preview proxy: /simulation/ -> 127.0.0.1:8503 (HTTP + WS)
-├── traffic_dashboard/          Python + Streamlit simulation dashboard
-│   ├── .streamlit/config.toml  server.baseUrlPath = "simulation", port = 8503
-│   ├── app.py                  Streamlit shell, sidebar controls, navigation (+ disabled Forecast)
-│   ├── config.py               Repo-relative path resolution, English metadata, color scales
-│   ├── data_loader.py          Read-only SUMO XML/CSV/gzip adapter & UTM 36N -> WGS84 projection
-│   ├── metrics.py              KPIs (planned/inserted/active/arrived), bottlenecks, comparisons
-│   ├── maps.py                 PyDeck CARTO basemap + road/cell/vehicle/junction layers + local fallback
-│   ├── charts.py               Plotly time-series, space-time heatmap, and comparison charts
-│   ├── views/                  Overview, Replay, Traffic Heatmap, Time Analysis, Roads & Junctions, Comparison
-│   ├── tests/                  Pytest unit, cross-check, and Streamlit AppTest verification suite
-│   └── requirements.txt        Minimal Python dependencies (streamlit, plotly, pydeck, pandas, numpy)
-├── deploy/                     Same-origin production reverse-proxy configurations
-│   ├── nginx.conf              Nginx config serving dist/ + proxying /simulation/ (HTTP + WebSocket)
-│   ├── Caddyfile               Caddy config serving dist/ + proxying /simulation/
-│   ├── docker-compose.yml      Containerized Nginx + Streamlit same-origin deployment
-│   ├── nginx.docker.conf       Nginx upstream config for Docker Compose
-│   └── Dockerfile.dashboard    Python container image for traffic_dashboard/
-└── sumo-eskisehir-road/        Read-only SUMO network, scenarios, docs, and 94 recorded runs
-```
+- Node.js + npm (tested with Node 26.1.0 / npm 11.13.0)
+- Python ≥ 3.10 (tested with 3.14.3; Streamlit 1.67.0, Plotly 7.2.0, PyDeck 0.9.3, pandas 3.0.6, NumPy 2.5.4)
+- Internet access in the browser for the CARTO basemap tiles and Google fonts (the map still draws the roads without it)
 
-> **Note on existing website routes:** This repository contains `/`, `/project`, `/team`, and the integrated `/simulation/` dashboard. It does not contain a separate `src/pages/dashboard/DashboardLayout.tsx`, `/dashboard/replay`, or `/dashboard/compare` route; the `/dashboard` alias redirects via full browser navigation to `/simulation/`.
+## Install
 
----
-
-## Install & Run (Local Development)
-
-### Prerequisites
-- **Node.js 20+** and `npm`
-- **Python 3.11+** (verified on Python 3.14.3)
-- Running SUMO is **not** required to view recorded results.
-
-### 1. Install dependencies
+From the repository root:
 
 ```bash
-# React frontend (independent of Python)
 npm install
-
-# Python dashboard
 python -m pip install -r traffic_dashboard/requirements.txt
 ```
 
-### 2. Start both services
+A virtual environment is optional, e.g. `python -m venv .venv`, then `.venv\Scripts\activate` (Windows) or `source .venv/bin/activate` (Linux/macOS) before the pip command.
 
-Option A — **Single command** (starts Streamlit on `127.0.0.1:8503` and Vite on `http://localhost:5173`):
-
-```bash
-npm run dev:all
-```
-
-Option B — **Two terminals**:
-
-Terminal 1 (Streamlit dashboard on internal port `8503`, configured with `server.baseUrlPath = "simulation"` in `.streamlit/config.toml` and `traffic_dashboard/.streamlit/config.toml`):
+## Run in development (two terminals, both from the repository root)
 
 ```bash
-npm run dev:simulation
-# or directly:
-python -m streamlit run traffic_dashboard/app.py --server.port 8503 --server.baseUrlPath simulation
-```
+# Terminal 1 — dashboard (reads traffic_dashboard/.streamlit/config.toml: baseUrlPath "simulation", 127.0.0.1:8503)
+python -m streamlit run traffic_dashboard/app.py
 
-Terminal 2 (Vite dev server):
-
-```bash
+# Terminal 2 — website with the /simulation proxy
 npm run dev
 ```
 
-### 3. Open the integrated website
+Open **http://localhost:5173/** and click **Simulation** (or go straight to http://localhost:5173/simulation/).
 
-- Website homepage: `http://localhost:5173/`
-- **Eskişehir Road Simulation dashboard (public same-origin URL):** `http://localhost:5173/simulation/`
-  - Visiting `http://localhost:5173/simulation` (without trailing slash) issues a same-origin `301` redirect to `/simulation/`.
-  - Clicking **Simulation** in the top navigation bar, footer, or homepage CTA uses `<a href="/simulation/">` so the browser stays on the same origin and never redirects to `:8503`.
-  - Clicking **← Back to website** inside the dashboard returns to `/` on the same origin.
+- `vite.config.ts` proxies `/simulation` and everything under it (pages, `/simulation/static/…`, `/simulation/_stcore/…`, and the WebSocket `/simulation/_stcore/stream`) to Streamlit. The path is kept and `ws: true` is set. The same proxy is used by `npm run preview`.
+- If port 8503 is already taken, start Streamlit with `--server.port 8513` and set `STREAMLIT_URL=http://127.0.0.1:8513` in the environment of `npm run dev` (PowerShell: `$env:STREAMLIT_URL = 'http://127.0.0.1:8513'; npm run dev`).
+- Python edits need a Streamlit restart: the config sets `fileWatcherType = "none"`, so the server does not reload on save.
 
-### Frontend-only build & typecheck (independent of Python)
+## Production build
 
 ```bash
-npm run typecheck
-npm run build
+npm run build      # tsc -b && vite build → dist/   (no Python involved)
 ```
 
----
+`dist/` is only the website. **Uploading `dist/` to a static host does not run the dashboard.** The dashboard is a
+long-running Python process that needs WebSocket support, so production needs:
 
-## Production Routing & Hosting Requirements
+1. **Streamlit running as a service** on the server: `python -m streamlit run traffic_dashboard/app.py` from the repository root (it needs `traffic_dashboard/` and `sumo-eskisehir-road/`). Example systemd unit: [`deploy/eskisehir-simulation.service`](deploy/eskisehir-simulation.service).
+2. **A reverse proxy that sends `/simulation` to Streamlit before the SPA fallback.** Example: [`deploy/nginx.conf`](deploy/nginx.conf). It contains:
+   - `location = /simulation` → relative 301 to `/simulation/` (stays on the same host)
+   - `location ^~ /simulation/` → `proxy_pass http://127.0.0.1:8503;` (no URI, so the prefix is kept), `proxy_http_version 1.1`, `Upgrade`/`Connection` headers for the WebSocket, `Host`, `proxy_buffering off`, long read timeout
+   - `location / { try_files $uri $uri/ /index.html; }` → React SPA fallback for every other path
 
-**Important:** Static-only hosts (such as GitHub Pages, Netlify static upload, or serving `dist/` alone) **cannot** run the Python/Streamlit service. Uploading `dist/` alone will only serve the React site and display a static fallback message at `/simulation`.
+   On other platforms, use the equivalent rule: forward `/simulation` and `/simulation/*` (with WebSocket upgrade) to the Streamlit process, and send everything else to `dist/` with an `index.html` fallback.
 
-To deploy both apps on the same origin in production, build the React frontend (`npm run build` → `dist/`), run the Streamlit process internally on port `8503`, and place a reverse proxy in front of both that routes `/simulation` and `/simulation/*` (including WebSocket upgrades on `/simulation/_stcore/stream`) to Streamlit **before** the React SPA fallback (`index.html`).
+**Static-only hosting** (GitHub Pages, Netlify/Vercel static, plain file hosting) cannot serve the dashboard. On such a host, `/simulation/` returns the React app, which shows "Eskişehir Road Simulation is not reachable" with a short explanation instead of redirecting in a loop. The rest of the site works normally.
 
-Three ready-to-use configurations are provided under `deploy/`:
+## How the website links to the dashboard
 
-1. **Nginx** (`deploy/nginx.conf`): serves `dist/` at `/`, returns `301 /simulation/` for bare `/simulation`, proxies `/simulation/` with `Upgrade`/`Connection` WebSocket headers to `127.0.0.1:8503`, and falls back to `/index.html` only for non-simulation routes.
-2. **Caddy** (`deploy/Caddyfile`): canonicalizes `/simulation` → `/simulation/`, reverse-proxies `/simulation/*` to `127.0.0.1:8503` (WebSockets handled automatically), and serves `dist/` with SPA fallback.
-3. **Docker Compose** (`deploy/docker-compose.yml`): run `npm run build`, then `docker compose -f deploy/docker-compose.yml up --build` to expose the combined site on port `8080`.
+- `src/data/siteConfig.ts`: `simulationDashboardPath = '/simulation/'`; the "Simulation" nav item has `fullPageLoad: true`.
+- `src/components/AppLink.tsx`: renders such items as a plain `<a href="/simulation/">` (full page load, not a React Router `Link`). Used by `Navbar.tsx` (desktop + mobile), `Footer.tsx`, `NotFound.tsx` and the Home hero button ("Simulation Dashboard").
+- `src/router.tsx`: `simulation/*` and the old alias `dashboard` render `src/components/FullPageRedirect.tsx`. React only renders those paths when routing to Streamlit is missing. `/dashboard` then does one `window.location.replace('/simulation/')`; on `/simulation/` itself it shows the "not reachable" explanation, so it cannot loop.
+- The old placeholder page `src/pages/Simulation.tsx` (+ `src/data/simulationContent.ts`) is no longer routed. It was left in place (unused) and can be deleted.
+- The dashboard links back with a relative `<a href="/">` "← Back to website" in the sidebar and in every page header.
+- `DashboardLayout.tsx`, `/dashboard/replay` and `/dashboard/compare` **do not exist in this repository**, so no "Simulation" link could be added next to Replay/Compare. When they are added, link with `<a href="/simulation/">` (or `AppLink` with `fullPageLoad`).
 
----
+## Dashboard sections → source files
 
-## Dashboard Sections & Source Data Mapping
+All files are under `traffic_dashboard/`.
 
-All paths are resolved relative to the repository root (`traffic_dashboard/config.py`), independent of the terminal working directory. The repository currently contains **94 completed SUMO runs** across **19 scenarios** (Core Category 1 `1.1–1.7` × 10 seeds = 70 runs; Driver Chaos Sweep × 2 seeds = 24 runs; 6 worst-case runs also include 1-second vehicle trajectory recordings).
-
-| Dashboard Section | Source Files under `sumo-eskisehir-road/` | Notes & Units |
+| Section (URL) | File | Data sources (`sumo-eskisehir-road/SUMO_outputs_full/outputs/<run>/`) |
 |---|---|---|
-| **Overview** | `sumo/network/mainroad_3lane_500m.net.xml`, `mainroad_3lane_500m.segments.json`, `<run>/edgedata.xml`, `<run>/statistics.xml`, `<run>/demand.rou.xml`, `<run>/run_summary.json`, `<run>/events.csv`, `<run>/collisions.xml` | Distinguishes planned demand (`demand.rou.xml`), inserted & arrived trips (`statistics.xml`), and interval entered/active vehicles (`edgedata.xml`). Every KPI card is labeled **Selected interval** or **Entire run**. |
-| **Simulation Replay** | `<run>/trajectories.csv.gz` (when present, 6 runs at **1.0 s**), `<run>/edgedata.xml` & `<run>/cell_metrics.csv` (**10.0 s**), `<run>/fcd.xml.gz` metadata, `<run>/events.csv`, `<run>/waves.csv`, `<run>/collisions.xml` | Displays vehicle sampling frequency (`1.0 s`) separately from road aggregation frequency (`10.0 s`). When a run lacks `trajectories.csv.gz` (`fcd.xml.gz` omits `x`/`y`/`pos`), animates road colors honestly without inventing vehicle positions. |
-| **Traffic Heatmap** | `mainroad_3lane_500m.net.xml`, `<run>/edgedata.xml`, `<run>/cell_metrics.csv`, `<run>/cells.json` | Supports Mean speed (`km/h`), Flow (`veh/h`), Lane density (`veh/km/lane`), Occupancy (`%`), Time loss (`s`), and Waiting time (`s`). Missing observations (`sampledSeconds == 0`) render in gray as **No observation**, distinct from valid `0.0 km/h`. Map click and searchable dropdown open the same road details + CSV download. |
-| **Time Analysis** | `<run>/edgedata.xml`, `<run>/cell_metrics.csv`, `<run>/events.csv`, `<run>/waves.csv`, `<run>/collisions.xml`, `<run>/run_summary.json` | Labeled in elapsed simulation time (`0` to `~4,698 s`, covering `600 s` warm-up + `3,600 s` measurement + drain; not a 24-hour day). Supports Eastbound (`Ümitköy → Söğütözü`) and Westbound (`Söğütözü → Ümitköy`) direction filters derived from `segments.json`. |
-| **Roads & Junctions** | `mainroad_3lane_500m.net.xml`, `mainroad_3lane_500m.segments.json`, `<run>/edgedata.xml`, `<run>/events.csv`, `<run>/collisions.xml` | Inspects actual SUMO edge IDs (`dogu_S01..S19`, `bati_S01..S19`) and junction IDs (`dogu_N00..N19`, `bati_N00..N19`), highlights selection and connected edges, and checks `<tlLogic>` dynamically (all 40 Category 1 nodes are unsignalized). |
-| **Scenario Comparison** | `<run>/manifest.json`, `<run>/run_summary.json`, `<run>/edgedata.xml` across all discovered runs | Seed-aligned run comparison, 1.1–1.7 multi-seed Mean ± SD summary, and Driver Chaos Sweep (`0.0–1.0`), each with CSV export. All 94 currently recorded runs are fixed-limit `uncontrolled` baselines (82 km/h); paired VSL comparisons activate automatically if controlled runs are added. |
-| **Forecast — Temporarily unavailable** | None (disabled navigation item) | Visibly disabled in sidebar; cannot open a page; no forecasting models, ML libraries, or mock predictions. |
+| Entry point, sidebar (run, time, dark map), navigation, disabled Forecast | `app.py` | `manifest.json`, `segment_metrics.csv` |
+| 1. Overview (`/simulation/overview`, default) | `sections/overview.py` | `segment_metrics.csv`, `tripinfo.xml`, `demand.rou.xml`, `run_summary.json`, `statistics.xml` |
+| 2. Simulation Replay (`/simulation/replay`) | `sections/replay.py` | `trajectories.csv.gz` (vehicles), `segment_metrics.csv` (road colours), `fcd.xml.gz` (lane counts) |
+| 3. Traffic Heatmap (`/simulation/heatmap`) | `sections/heatmap.py` (incl. shared road `details()`) | `segment_metrics.csv`, `cell_metrics.csv` + `cells.json` |
+| 4. Time Analysis (`/simulation/time-analysis`) | `sections/time_analysis.py` | `segment_metrics.csv`, `manifest.json` |
+| 5. Roads & Junctions (`/simulation/roads`) | `sections/roads.py` | `sumo/network/*.net.xml`, segment table JSON, `segment_metrics.csv` |
+| 6. Scenario Comparison (`/simulation/comparison`) | `sections/comparison.py` | `run_summary.json` + `manifest.json` of every run |
+| 7. Forecast — Temporarily unavailable | `app.py` (disabled button, no page, no model) | — |
+| Data loading (XML via stdlib `xml.etree`, CSV, JSON) | `data_loading.py` | all of the above |
+| Metrics (network speed, vehicle counts, bottlenecks, seed pairing, …) | `metrics.py` | — |
+| Map layers, view fitting, vehicle positioning | `map_layers.py` | — |
+| Coordinates (UTM 36N → lon/lat, local fallback) | `geo.py` | `.net.xml` `<location>` |
+| Shared UI (header, notice, KPI cards, legend, charts) | `ui_common.py` | — |
+| English labels / units | `labels.py` | — |
+| Paths (relative to `traffic_dashboard/`) | `paths.py` | — |
+| Streamlit settings + theme | `.streamlit/config.toml` | — |
 
-### Coordinate Reference Note
-`mainroad_3lane_500m.net.xml` was generated by `sumo-eskisehir-road/src/build_network.py` with `--offset.disable-normalization true`, preserving the original **WGS84 UTM Zone 36N (EPSG:32636)** coordinates of Ankara's Eskişehir Yolu (`convBoundary="475006.37,4417302.65,484454.87,4418188.99"`), as documented in `sumo-eskisehir-road/src/build_network.py` (line 129) and `sumo-eskisehir-road/docs/dataset_and_preprocessing_TR.md` (lines 35 and 106). `data_loader.py` converts these UTM 36N coordinates to WGS84 longitude/latitude for CARTO basemap rendering, and automatically falls back to a local-coordinate view without a geographic basemap if a non-georeferenced network is loaded.
+Environment variables: `ESKISEHIR_SIM_ROOT` (alternative location of `sumo-eskisehir-road/`), `ESKISEHIR_NET_CRS=local`
+(skip the UTM assumption and draw in local network coordinates without a basemap).
 
-### Recording Additional SUMO Outputs (Optional)
-If you want to record additional runs or 1-second vehicle trajectories for another scenario without overwriting existing archived runs in `SUMO_outputs_full/`, run SUMO from `sumo-eskisehir-road/` (which writes to `sumo-eskisehir-road/outputs/`):
+## Data notes and assumptions
 
-```bash
-cd sumo-eskisehir-road
-./run.sh sim 1.7 --seed 4 --yorunge   # records edgedata.xml, statistics.xml, trajectories.csv.gz, etc.
-```
+- **Runs.** Every `outputs/**/uncontrolled_s<seed>/manifest.json` is one run (94 found). The run ID shown is its folder path, e.g. `1.7/uncontrolled_s4`. There is no `.sumocfg`; run parameters come from `manifest.json` (`senaryo`, `komut`). The default run is `1.7/uncontrolled_s4`, and the default time is the interval with the lowest network speed in the measurement window.
+- **Time** is elapsed simulation time in seconds (runs cover about 0–4,700 s, i.e. ~1.3 h, not a day). The page is therefore titled "Time Analysis", not "24-Hour Analysis", and no peak-hour comparison is shown. Road values are 10 s interval averages labelled by interval end.
+- **No observation ≠ 0.** An empty speed in `segment_metrics.csv` (no vehicle in the interval) is drawn gray and labelled "No observation". A measured 0 km/h is a normal value at the red end of the scale.
+- **Vehicles.** Planned (demand flows), inserted, active and arrived are counted separately from `demand.rou.xml` and `tripinfo.xml`.
+- **Coordinates (assumption).** The `.net.xml` has no projection string (`projParameter="!"`). `sumo-eskisehir-road/src/build_network.py` builds it in UTM zone 36N, so coordinates are converted with EPSG:32636 (pure-Python inverse, after a check that the result lies in Türkiye). If that check fails, or with `ESKISEHIR_NET_CRS=local`, maps use local coordinates without a basemap. The map starts fitted to the network bounds.
+- **Replay.** Vehicle positions exist only where `trajectories.csv.gz` was recorded: 1.3/s7, 1.5/s4, 1.6/s10, 1.7/s4, sweep c000_high/s1 and c020_high/s1 (1 s, 600–4,200 s). Positions are interpolated along the lane shape from km + lane. Other runs replay road colours only, and their `fcd.xml.gz` has no x/y, so only per-lane vehicle counts are shown. Loading a trajectory file takes about 4–5 s the first time.
+  - Playback updates the map every 0.5 s and adds playback speed × 0.5 s of simulated time per update (×10 = 5 s per update). The map keeps the user's zoom and pan while playing and is not dimmed while the next frame is built.
+  - On runs with trajectories, road bands follow each carriageway (its median-side edge, lane count × lane spacing from the lane shapes, about 9.6 m), so vehicle dots stay on their band at every zoom level. Other maps keep a fixed-width band beside the centre line.
+  - Vehicle tooltips are only sent while paused. While playing, each update carries positions and vehicle classes only (about 0.1 MB instead of 0.5 MB at 1,590 s).
+  - The Run list marks the 6 runs that have positions with "with vehicles", and the sidebar says under the list whether the selected run has them. On a run without positions, Replay shows a warning and "Show vehicles: …" buttons for the runs of the same scenario that have positions (or for all 6 when the scenario has none).
+  - Switching runs while on the Replay page keeps the replay time, so the same moment can be compared across seeds. Switching on another page starts the replay at the sidebar's selected time.
+- **Traffic lights.** The network has no `<tlLogic>` (all junctions are `priority` or `dead_end`), so no signal information is shown.
 
----
+## Verification
 
-## Verification Summary
+Done on Windows (PowerShell), 30 Nov 2026, with the versions listed above.
 
 ### Verified
-- **React typecheck & independent production build:** `npm run typecheck` and `npm run build` succeeded cleanly (`tsc -b && vite build`, no Python dependency required).
-- **Automated Python test suite (`pytest -v traffic_dashboard/tests/`):** 6/6 tests passed:
-  - Repo-relative path resolution independent of terminal CWD (`38` edges, `40` junctions, `0` traffic lights, valid Ankara WGS84 bounds `39.905°–39.914° N, 32.708°–32.818° E`).
-  - Discovery of all `94` recorded runs (`6` with 1 s trajectories, `fcd_has_positions=False`, `road_agg_period_s=10.0`).
-  - Distinct handling of missing observations (`No observation`, gray `#94A3B8`) vs valid measured `0.0 km/h` (deep congested red `#CC3311`).
-  - **Source record cross-check (`1.7/uncontrolled_s4`, road `bati_S08`, interval `2270–2280 s`):** Raw `edgedata.xml` (`speed = 14.19 m/s → 51.08 km/h`, `occupancy = 10.50%`, `timeLoss = 123.31 s`, `flow = 3,960.0 veh/h`), raw `segment_metrics.csv`, PyDeck tooltip (`51.1 km/h`), Plotly road time-series trace (`51.08 km/h`), bottleneck table Rank #1 (`51.1 km/h`), and CSV export all match. Vehicle lifecycle counts cross-checked against `demand.rou.xml` (`10,267` planned) and `statistics.xml` (`10,270` loaded/inserted/completed, `0` waiting).
-  - Headless Streamlit `AppTest` rendering all 6 active sections, verifying `"Forecast — Temporarily unavailable"` is disabled, and confirming sidebar selections (`selected_run_key`, `selected_time_s`, `map_theme="Dark"`) persist across section switches.
-- **End-to-end same-origin proxy & live browser verification (`http://127.0.0.1:5173/simulation/`):**
-  - Verified `GET /`, `/project`, `/team` (`200`), `GET /simulation` (`301 → /simulation/`, no `:8503` redirect), `GET /simulation/` direct visit and hard refresh (`200`), `/simulation/_stcore/health`, and live WebSocket interaction on `ws://127.0.0.1:5173/simulation/_stcore/stream`.
-  - Verified live in a browser at `http://127.0.0.1:5173/`: clicked **Simulation** in the top navigation bar, confirmed same-origin URL `/simulation/`, verified CARTO basemap + road/vehicle layers, KPIs, bottleneck table (`bati_S08` at `51.1 km/h`), hard refresh, Traffic Heatmap road details + CSV download (`1.7_s4_dogu_S01_metrics.csv`), Simulation Replay Play/Pause preserving elapsed time (`2280 s → 2385 s`), Time Analysis, Roads & Junctions, Scenario Comparison, disabled Forecast button, and **← Back to website** returning to `/`.
 
-### Not Tested in This Environment
-- **Production reverse-proxy deployment (Nginx / Caddy / Docker Compose):** Configuration files (`deploy/nginx.conf`, `deploy/Caddyfile`, `deploy/docker-compose.yml`) were authored and reviewed against the same proxy/WebSocket rules verified through Vite, but Nginx, Caddy, and Docker daemons were not executed on this Windows machine.
-- **Paired baseline vs VSL-controlled comparison:** All `94` recorded runs in `sumo-eskisehir-road/` are fixed-limit `uncontrolled` runs, so live paired VSL-controller runs could not be tested against real controlled outputs yet.
-- **React unit test runner:** The existing repository `package.json` defines `typecheck` and `build` (no Jest/Vitest test suite is configured); frontend verification covered `npm run typecheck`, `npm run build`, and live browser navigation checks.
+- `npm run build` (`tsc -b && vite build`) succeeds without Python. There are no React tests in the repository, so none were run.
+- The exact commands from "Run in development" (`python -m streamlit run traffic_dashboard/app.py` on the default port 8503, plain `npm run dev`) serve the dashboard at `http://localhost:5173/simulation/`. Most browser checks below were done the same way with Streamlit on port 8513 and `STREAMLIT_URL` set.
+- Through the Vite dev server (`http://localhost:5173`, proxying Streamlit) and `vite preview` (`http://localhost:4173`):
+  - `/`, `/project`, `/team` → React; `/simulation` → 307 to `http://localhost:5173/simulation/` (same host); `/simulation/`, `/simulation/overview`, `/simulation/heatmap` → Streamlit; `/simulation/_stcore/health` → `ok`; Streamlit JS assets under `/simulation/static/…` → 200; no `localhost:8503` in the served HTML; WebSocket `/simulation/_stcore/stream` → `101 Switching Protocols`.
+  - In a browser: the Navbar "Simulation" link (`href="/simulation/"`) opens the dashboard; direct navigation and hard refresh of `/simulation/roads` work; `/dashboard` lands on `/simulation/`; "Back to website" returns to `/`.
+  - Widget interaction over the proxied WebSocket: moving the sidebar time from 1,590 s to 2,910 s updates the page and persists when switching to Traffic Heatmap. Replay Play advanced 1,590 → 1,630 s and Pause kept 1,630 s. A map click on a road selects it (same details as the ID search).
+  - Replay map while playing at ×10 (map 458 px wide): it redraws every 500 ± 30 ms, opacity stays at 1 throughout, a wheel-zoomed view is kept across updates and after Pause, and the whole corridor is visible at the initial zoom. When paused, hovering a vehicle shows its type, speed, direction, km and lane.
+- Static-only behaviour (plain file server with SPA fallback, no proxy): "Simulation" shows the "not reachable" page; `/dashboard` redirects once and stops.
+- **Metric cross-check** (run `1.7/uncontrolled_s4`, road `bati_S09`, interval 1,580–1,590 s):
+  - Source `edgedata.xml`: `speed="14.83"` m/s × 3.6 = 53.388 km/h, `laneDensity="27.25"`, `occupancy="17.16"`
+  - `segment_metrics.csv`: `mean_speed_kmh 53.39`, `flow_veh_h 2520.0`, `density_veh_km_lane 27.25`, `occupancy_pct 17.16`
+  - Dashboard: details line "53.39 km/h · flow 2,520.0 veh/h · density 27.25 veh/km/lane · occupancy 17.16 %"; chart tooltip "1,590 s: 53.39 km/h"; map tooltip "Mean speed: 53.4 km/h"; bottleneck table 53.4; downloaded CSV row `1580.0,1590.0,…,53.39,2520.0,27.25,17.16,measured`.
+- Headless Streamlit `AppTest` runs of all six sections without exceptions for `1.7/uncontrolled_s4` (trajectories), `1.1/uncontrolled_s1` (no trajectories → road colours + FCD lane counts) and `sweep/c020_high/uncontrolled_s1`. A temporary single-run copy (via `ESKISEHIR_SIM_ROOT`, original data untouched) shows "One recorded run is available; scenario comparison requires at least two."
+
+### Not tested
+
+- nginx and the systemd unit in `deploy/` were written but **not run** (no nginx on the test machine). The same routing was verified only through the Vite proxy.
+- HTTPS / `wss://`, a non-root deployment prefix, and hosting platforms other than nginx.
+- Many concurrent users, memory use on a small server, and long-running sessions.
+- Browsers other than the Chromium-based in-app browser; mobile layouts were only partly checked (narrow window).
+- The local-coordinate map mode (`ESKISEHIR_NET_CRS=local`) in a real browser (headless only).
+- The accuracy of the UTM 36N assumption beyond the visual check that the roads line up with Eskişehir Road on the basemap.

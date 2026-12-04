@@ -12,10 +12,9 @@ dist
 dist-ssr
 *.local
 
-# Python
+# Python (traffic_dashboard/)
 __pycache__/
 *.py[cod]
-.pytest_cache/
 .venv/
 
 # Editor directories and files

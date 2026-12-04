@@ -49,7 +49,7 @@ export function Navbar() {
             <ul className="flex items-center gap-1">
               {navItems.map((item) => (
                 <li key={item.to}>
-                  {item.documentNavigation ? (
+                  {item.fullPageLoad ? (
                     <a
                       href={item.to}
                       className="relative flex h-16 items-center px-3.5 text-sm font-semibold text-muted transition-colors hover:text-ink"
@@ -118,10 +118,9 @@ export function Navbar() {
             <ul className="flex flex-col gap-1">
               {navItems.map((item) => (
                 <li key={item.to}>
-                  {item.documentNavigation ? (
+                  {item.fullPageLoad ? (
                     <a
                       href={item.to}
-                      onClick={close}
                       className="flex items-center justify-between rounded-xl px-4 py-3 text-base font-semibold text-ink transition-colors hover:bg-slate-50"
                     >
                       {item.label}

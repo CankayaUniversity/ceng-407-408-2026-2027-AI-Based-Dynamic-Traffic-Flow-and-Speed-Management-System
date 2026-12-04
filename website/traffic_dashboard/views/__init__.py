@@ -1,1 +1,0 @@
-"""Dashboard section view modules."""

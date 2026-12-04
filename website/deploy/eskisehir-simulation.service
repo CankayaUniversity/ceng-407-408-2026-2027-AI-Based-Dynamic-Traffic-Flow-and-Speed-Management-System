@@ -1,0 +1,18 @@
+# systemd unit for the Streamlit dashboard behind deploy/nginx.conf.
+# Adjust User, WorkingDirectory and the Python path, then:
+#   sudo cp deploy/eskisehir-simulation.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now eskisehir-simulation
+[Unit]
+Description=Eskişehir Road Simulation (Streamlit, /simulation/)
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=/var/www/ai-traffic-flow
+# traffic_dashboard/.streamlit/config.toml sets baseUrlPath=simulation, port 8503, address 127.0.0.1
+ExecStart=/var/www/ai-traffic-flow/.venv/bin/python -m streamlit run traffic_dashboard/app.py
+Restart=on-failure
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

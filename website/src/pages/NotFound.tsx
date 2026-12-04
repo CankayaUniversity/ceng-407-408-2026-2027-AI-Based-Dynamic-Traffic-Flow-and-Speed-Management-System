@@ -1,5 +1,6 @@
 import { ArrowLeft, Signpost } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
+import { AppLink } from '../components/AppLink'
 import { Container } from '../components/Container'
 import { DocumentTitle } from '../components/layout/DocumentTitle'
 import { navItems } from '../data/siteConfig'
@@ -24,21 +25,13 @@ export function NotFound() {
           <ul className="mt-8 flex flex-wrap justify-center gap-2">
             {navItems.map((item) => (
               <li key={item.to}>
-                {item.documentNavigation ? (
-                  <a
-                    href={item.to}
-                    className="inline-flex items-center rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-slate-300 hover:bg-slate-50"
-                  >
-                    {item.label}
-                  </a>
-                ) : (
-                  <Link
-                    to={item.to}
-                    className="inline-flex items-center rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-slate-300 hover:bg-slate-50"
-                  >
-                    {item.label}
-                  </Link>
-                )}
+                <AppLink
+                  to={item.to}
+                  fullPageLoad={item.fullPageLoad}
+                  className="inline-flex items-center rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-slate-300 hover:bg-slate-50"
+                >
+                  {item.label}
+                </AppLink>
               </li>
             ))}
           </ul>

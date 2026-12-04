@@ -15,4 +15,6 @@ export interface SectionCopy {
 export interface LinkAction {
   label: string
   to: string
+  /** Target is served outside the React app (e.g. /simulation/): use a full page load. */
+  fullPageLoad?: boolean
 }

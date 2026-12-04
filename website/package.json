@@ -5,8 +5,6 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:simulation": "node scripts/dev-simulation.mjs simulation",
-    "dev:all": "node scripts/dev-simulation.mjs all",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "preview": "vite preview"

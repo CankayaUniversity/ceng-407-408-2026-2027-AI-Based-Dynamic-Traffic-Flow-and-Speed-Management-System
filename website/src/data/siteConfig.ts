@@ -1,9 +1,12 @@
 export interface NavItem {
   label: string
   to: string
-  /** When true, render a standard <a href> link so reverse-proxied routes bypass React Router. */
-  documentNavigation?: boolean
+  /** Served by another app on the same origin: render a plain <a> (full page load), never a client-side route. */
+  fullPageLoad?: boolean
 }
+
+/** Streamlit simulation dashboard, served on this origin by the dev proxy / reverse proxy (see README). */
+export const simulationDashboardPath = '/simulation/'
 
 export interface SiteConfig {
   title: string
@@ -44,7 +47,7 @@ export const navItems: NavItem[] = [
   { label: 'Home', to: '/' },
   { label: 'Project', to: '/project' },
   { label: 'Team', to: '/team' },
-  { label: 'Simulation', to: '/simulation/', documentNavigation: true },
+  { label: 'Simulation', to: simulationDashboardPath, fullPageLoad: true },
 ]
 
 export interface DocumentationLink {
