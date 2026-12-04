@@ -28,6 +28,24 @@ python -m pip install -r traffic_dashboard/requirements.txt
 
 A virtual environment is optional, e.g. `python -m venv .venv`, then `.venv\Scripts\activate` (Windows) or `source .venv/bin/activate` (Linux/macOS) before the pip command.
 
+## Simulation data (Google Drive)
+
+The raw SUMO outputs (`sumo-eskisehir-road/SUMO_outputs_full/outputs/`, about 3.1 GB, 94 runs) are too large for
+GitHub and are **not in this repository**. The dashboard needs them; the website works without them.
+
+1. Open the **[SUMO_outputs_full folder on Google Drive](https://drive.google.com/drive/folders/1tJfF_eIN7EHKHXyfps8OqQ1LhF8jT09R?usp=sharing)** and download it. For large folders, Drive may create several zip files.
+2. Extract all of them into `sumo-eskisehir-road/` so that this file exists:
+
+   ```
+   sumo-eskisehir-road/SUMO_outputs_full/outputs/1.7/uncontrolled_s4/manifest.json
+   ```
+
+   Check that the folder is not nested twice (`SUMO_outputs_full/SUMO_outputs_full/…`), which some unzip tools do.
+
+Without the data, `/simulation/` shows "No simulation runs were found in …". The folder is listed in `.gitignore`, so
+it is not committed again. The files in each run folder are described in
+[`sumo-eskisehir-road/SUMO_outputs_full/OUTPUTS_README.txt`](sumo-eskisehir-road/SUMO_outputs_full/OUTPUTS_README.txt).
+
 ## Run in development (two terminals, both from the repository root)
 
 ```bash
