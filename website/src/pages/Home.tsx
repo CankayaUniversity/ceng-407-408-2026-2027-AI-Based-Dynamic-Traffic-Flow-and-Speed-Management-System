@@ -1,5 +1,6 @@
 import { ArrowRight, MonitorPlay } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { AppLink } from '../components/AppLink'
 import { Container } from '../components/Container'
 import { CorridorDiagram } from '../components/CorridorDiagram'
 import { DocumentTitle } from '../components/layout/DocumentTitle'
@@ -62,13 +63,14 @@ function Hero() {
               {heroContent.primaryCta.label}
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
-            <Link
+            <AppLink
               to={heroContent.secondaryCta.to}
+              fullPageLoad={heroContent.secondaryCta.fullPageLoad}
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
             >
               <MonitorPlay className="size-4" aria-hidden="true" />
               {heroContent.secondaryCta.label}
-            </Link>
+            </AppLink>
           </div>
 
           <dl className="mt-10 grid max-w-3xl grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 sm:grid-cols-4">

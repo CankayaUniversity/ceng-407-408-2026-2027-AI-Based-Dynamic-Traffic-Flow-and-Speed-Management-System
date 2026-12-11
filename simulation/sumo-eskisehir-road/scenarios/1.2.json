@@ -1,0 +1,13 @@
+{
+  "kod": "1.2",
+  "ad": "Agresif, hızlı ve sık şerit değiştiren sürücüler",
+  "kategori": 1,
+  "kategori_adi": "Sadece ana yol – Normal trafik",
+  "oncelik": "P0",
+  "test_amaci": "Sürücü davranışının hız varyansına etkisi",
+  "talep": {
+    "dogu": "dusuk",
+    "bati": "dusuk"
+  },
+  "suruculer": "agresif"
+}

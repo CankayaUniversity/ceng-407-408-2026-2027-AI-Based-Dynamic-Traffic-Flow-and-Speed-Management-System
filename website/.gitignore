@@ -12,6 +12,14 @@ dist
 dist-ssr
 *.local
 
+# Python (traffic_dashboard/)
+__pycache__/
+*.py[cod]
+.venv/
+
+# Raw SUMO outputs (~3.1 GB): download from Google Drive, see README "Simulation data"
+sumo-eskisehir-road/SUMO_outputs_full/outputs/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

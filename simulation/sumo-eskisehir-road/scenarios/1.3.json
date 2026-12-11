@@ -1,0 +1,13 @@
+{
+  "kod": "1.3",
+  "ad": "Normal günlük trafik",
+  "kategori": 1,
+  "kategori_adi": "Sadece ana yol – Normal trafik",
+  "oncelik": "P0",
+  "test_amaci": "Referans seyahat süresi ve kapasite",
+  "talep": {
+    "dogu": "orta",
+    "bati": "orta"
+  },
+  "suruculer": "sakin"
+}

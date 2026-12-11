@@ -34,7 +34,7 @@ export const heroContent: {
     { label: 'Default incident', value: 'km 6.9' },
   ],
   primaryCta: { label: 'Explore Architecture', to: '/project' },
-  secondaryCta: { label: 'Simulation Portal', to: '/simulation' },
+  secondaryCta: { label: 'Simulation Dashboard', to: '/simulation/', fullPageLoad: true },
 }
 
 export const metricsSection: SectionCopy = {

@@ -1,0 +1,13 @@
+{
+  "kod": "1.5",
+  "ad": "Yoğun ana yol trafiği",
+  "kategori": 1,
+  "kategori_adi": "Sadece ana yol – Normal trafik",
+  "oncelik": "P0",
+  "test_amaci": "Yoğunluk kritik seviyeye yaklaşınca akış",
+  "talep": {
+    "dogu": "yuksek",
+    "bati": "yuksek"
+  },
+  "suruculer": "sakin"
+}

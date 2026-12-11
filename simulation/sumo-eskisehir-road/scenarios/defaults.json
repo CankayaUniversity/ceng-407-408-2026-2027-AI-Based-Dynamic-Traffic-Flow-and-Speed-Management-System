@@ -1,0 +1,65 @@
+{
+  "_aciklama": "Bütün senaryoların ortak ayarları. Senaryo dosyası (ör. 1.3.json) yalnızca farklı olanları yazar; bu dosyayla derin birleştirilir. '_' ile başlayan alanlar açıklamadır. VARSAYIM yazan değerler gerçek veriyle kalibre edilmemiştir.",
+
+  "ag": {"tip": "anayol", "serit": 3, "segment_m": 500, "yasal_limit_kmh": 82},
+
+  "sure": {
+    "_aciklama": "saniye. Isınma süresindeki araçlar metriklere girmez. Talep isinma+olcum süresince üretilir; sonra yol boşalana kadar (en çok bosalma_s) devam edilir.",
+    "isinma_s": 600,
+    "olcum_s": 3600,
+    "bosalma_s": 1200,
+    "adim_s": 0.5
+  },
+
+  "talep_seviyeleri_arac_saat": {
+    "_aciklama": "VARSAYIM: yön başına toplam araç/saat (3 şerit). Kapasite testiyle seçildi, bkz. README.",
+    "dusuk": 1800,
+    "orta": 3600,
+    "orta_yuksek": 4400,
+    "yuksek": 5100
+  },
+  "talep": {"dogu": "orta", "bati": "orta"},
+
+  "takip_modeli": "Krauss",
+  "_takip_modeli": "Krauss (SUMO varsayılanı, önceki demo) | IDM | EIDM. Krauss çok kararlı: düz yolda ani fren dalgaları büyümüyor. Bkz. README 'Açık karar'.",
+
+  "araclar": {"otomobil": 0.82, "motosiklet": 0.04, "otobus": 0.04, "kamyon": 0.06, "tir": 0.04},
+  "_araclar": "VARSAYIM (2026-11-29, kullanıcı isteği: araba, motor, kamyon, tır, otobüs). Dayanak: Ankara'da kayıtlı 135 bin motosiklet / 2.78 milyon motorlu taşıt = %4.9 (TÜİK 2024) -> şehir içi arterde %4; KGM 2024 devlet yollarında taşıt-km payı otobüs %3.8, ağır taşıt %21.6 (şehirlerarası) -> şehir içi arterde yarısı, %10 ağır (Senaryo Planı'ndaki '%10 ağır araç' örneğiyle aynı); kamyon/tır 60/40 (KGM: römorklu payı artıyor). Eskişehir Yolu sayımıyla kalibre edilmedi.",
+
+  "alt_serit": {"acik": true, "cozunurluk_m": 0.8,
+                "_aciklama": "SUMO alt şerit (sublane) modeli: motosiklet şerit arasından geçebilir, şerit değiştirme anlık değil yanal hızla (maxSpeedLat) olur. Açıkken şerit değiştirme modeli SL2015."},
+
+  "dikkatsizlik": {"acik": true,
+                   "_aciklama": "Telefonla oyalanan sürücüler (SUMO driverstate cihazı). Paylar kod/surucu.py PROFILLER -> dikkatsiz_pay; ağır vasıta kod/arac.py AGIR_DIKKATSIZ_PAY. Dayanak: EGM denetimlerinde sürücülerin %6.9-15.5'i telefon kullanırken yakalandı."},
+
+  "surucu_karisimlari": {
+    "_aciklama": "VARSAYIM: profil oranları. Profillerin parametreleri kod/surucu.py içinde.",
+    "sakin": {"sakin": 1.0},
+    "normal": {"normal": 1.0},
+    "agresif": {"agresif": 1.0},
+    "karma": {"sakin": 0.3, "normal": 0.5, "agresif": 0.2}
+  },
+  "suruculer": "sakin",
+
+  "olaylar": [],
+
+  "olcum": {
+    "_aciklama": "olcum_araligi_s: segment ölçüm/kayıt aralığı. Dalga eşikleri FR-10 için; ayarlanabilir.",
+    "olcum_araligi_s": 10,
+    "hucre_m": 100,
+    "dalga_hiz_esigi_kmh": 50,
+    "dalga_min_sure_s": 30,
+    "komsu_hiz_dususu_esigi_kmh": 25,
+    "ssm_orani": 0.2,
+    "ttc_esigi_s": 1.5
+  },
+
+  "kontrol": {
+    "_aciklama": "kontrolcü komut satırından seçilir (--kontrol). Güvenlik sınırları SRS NFR-5..NFR-8.",
+    "periyot_s": 60,
+    "uyum_orani": 1.0,
+    "ayrik_limitler_kmh": [30, 40, 50, 60, 70, 80, 82],
+    "en_fazla_adim_degisimi_kmh": 10,
+    "en_fazla_komsu_farki_kmh": 20
+  }
+}
