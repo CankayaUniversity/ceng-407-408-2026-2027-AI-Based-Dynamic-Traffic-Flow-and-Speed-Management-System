@@ -23,7 +23,7 @@ The simulation environment is based on OpenStreetMap road geometry and developed
 | Parameter | Current Primary Dataset (D3) |
 |---|---|
 | Road directions | Eastbound and westbound |
-| Total directional length | Approximately 18.86 km |
+| Total directional length | Approximately 18.85 km (9,327.4 m east + 9,526.1 m west) |
 | Number of segments | 38 |
 | Nominal segment length | 500 m |
 | Nominal measurement cell length | 100 m |
@@ -74,7 +74,7 @@ The project follows a simulation-first data strategy.
 |---|---|---|
 | D1 | Accident and rule-based speed control prototype | Initial experiments conducted |
 | D2 | Detailed corridor including ramps and public transport | Exploratory simulation |
-| D3 | Bidirectional main-road traffic scenario dataset | Primary dataset; 106 reported runs |
+| D3 | Bidirectional main-road traffic scenario dataset | Primary dataset; 94 supported run configurations (historical 106-run claim pending raw-archive verification) |
 
 The D3 dataset includes:
 
@@ -145,9 +145,9 @@ Final model selection will be refined during implementation and experimental eva
 |---|---|---|
 | Literature & Related Work | Available | [PDF](Literature_Review.pdf) |
 | Software Requirements Specification | Available | [PDF](SRS.pdf) |
-| Dataset Description & Preprocessing | Available — V1.0 | [PDF](Dataset_Description_and_Preprocessing.pdf) |
-| Project Work Plan | Upcoming submission | — |
-| Methodology | Upcoming submission | — |
+| Dataset Description & Preprocessing | Available — V2.1 | [PDF](Dataset_Description_and_Preprocessing.pdf) |
+| Project Work Plan | Available — V1.0 | [PDF](Project_Work_Plan.pdf) |
+| Methodology | Available — V1.0 | [PDF](Methodology.pdf) |
 | Project Report Appendix | Upcoming submission | — |
 | Final Project Report | Upcoming submission | — |
 
@@ -178,7 +178,9 @@ Additional documentation will be maintained in the [Project Wiki](https://github
 - [x] Initial SUMO corridor prototype
 - [x] Initial rule-based speed control experiments
 - [x] Initial synthetic traffic dataset generation
-- [x] Dataset Description & Preprocessing V1.0
+- [x] Dataset Description & Preprocessing (V2.1)
+- [x] Project Work Plan (V1.0)
+- [x] Methodology (V1.0)
 - [x] Initial project website
 - [ ] Full simulation scenario catalogue implementation
 - [ ] Dataset verification and exploratory data analysis
