@@ -46,6 +46,15 @@ Without the data, `/simulation/` shows "No simulation runs were found in …". T
 it is not committed again. The files in each run folder are described in
 [`sumo-eskisehir-road/SUMO_outputs_full/OUTPUTS_README.txt`](sumo-eskisehir-road/SUMO_outputs_full/OUTPUTS_README.txt).
 
+## Start / stop on Windows (double-click)
+
+- `start-site.bat` starts the dashboard and the website in two windows ("… keep open") and opens
+  http://localhost:5173/ when it is ready. If the site is already running it only opens the browser.
+- `stop-site.bat` stops both (whatever listens on ports 5173 and 8503) and closes those two windows.
+
+They run `npm.cmd`, so PowerShell's script policy (which blocks `npm.ps1`) does not get in the way. No internet is
+needed once `npm install` and `pip install` have been run.
+
 ## Run in development (two terminals, both from the repository root)
 
 ```bash
