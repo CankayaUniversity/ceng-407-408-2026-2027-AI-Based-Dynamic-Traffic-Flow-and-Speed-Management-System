@@ -1,0 +1,3 @@
+Basemap data © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0:
+https://www.openstreetmap.org/copyright
+Built by tools/build_basemap.py from an Overpass API extract.

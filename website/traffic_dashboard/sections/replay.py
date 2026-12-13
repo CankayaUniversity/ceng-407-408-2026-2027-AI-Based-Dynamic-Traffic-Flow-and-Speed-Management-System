@@ -154,7 +154,7 @@ def _animated(ctx: ui.Ctx) -> None:
     vp.render(keys, ctx.geo, start_t=ctx.t - ctx.dt, dark=ctx.dark, labels=[dl.run_label(k) for k in keys])
     st.caption("Vehicle positions: 1 s samples (trajectories.csv.gz), smoothly interpolated in between. "
                "Lanes drawn from the SUMO network (" + ctx.geo.note + ") "
-               "Basemap © OpenStreetMap contributors © CARTO.")
+               "Basemap © OpenStreetMap contributors.")
 
 
 def _no_vehicles_notice(ctx: ui.Ctx) -> None:

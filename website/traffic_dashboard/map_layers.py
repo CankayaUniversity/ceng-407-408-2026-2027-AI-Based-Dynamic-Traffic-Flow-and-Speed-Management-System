@@ -24,13 +24,14 @@ from pydeck.types import String
 # pydeck turns plain strings into data accessors ("@@=meters"); constant string props must be wrapped.
 METERS = String("meters")
 
+import basemap
 import labels
 from data_loading import Network
 from geo import Georef, polyline_lengths
 
 NO_OBS_RGB = [150, 156, 166]
 HIGHLIGHT_RGB = [255, 0, 170]
-BASEMAPS = {"light": pdk.map_styles.CARTO_LIGHT, "dark": pdk.map_styles.CARTO_DARK}
+NO_BASEMAP = "__MAP_STYLE__"
 
 # Speed: red (stopped) -> orange -> yellow -> light blue -> brand blue (free flow). Colour-blind friendly ends
 # match the website's status tokens (#cc3311 congested, #e69f00 unstable, #0072b2 free).
@@ -335,8 +336,12 @@ class CompactDeck(pdk.Deck):
 
 def deck(layers: list[pdk.Layer], view: pdk.ViewState, geo: Georef, dark: bool, tooltip=None, height: int = 520) -> pdk.Deck:
     if geo.mode == "geo":
-        return CompactDeck(layers=layers, initial_view_state=view, map_provider="carto",
-                           map_style=BASEMAPS["dark" if dark else "light"], tooltip=tooltip or ROAD_TOOLTIP, height=height)
+        # Offline OpenStreetMap basemap served by the website (basemap.py): no tile server, works without internet.
+        under, names = basemap.deck_layers(dark) if basemap.available() else ([], [])
+        # map_style=None would make Streamlit fall back to its CARTO basemap (internet); "__MAP_STYLE__" is the value
+        # Streamlit's chart treats as "no basemap at all".
+        return CompactDeck(layers=[*under, *layers, *names], initial_view_state=view, map_provider=None,
+                           map_style=NO_BASEMAP, tooltip=tooltip or ROAD_TOOLTIP, height=height)
     return CompactDeck(layers=layers, initial_view_state=view, map_provider=None, map_style=None,
                        views=[pdk.View(type="OrthographicView", controller=True)], tooltip=tooltip or ROAD_TOOLTIP,
                        height=height)

@@ -4,8 +4,11 @@ The vehicle frames are the files tools/build_animation.py writes to public/anima
 that folder at /animations/, and the dashboard is always opened through the website (same origin), so the player
 iframe fetches the frames straight from there; nothing is streamed through Streamlit while it plays.
 
-assets/vehicle_player.js does the drawing: MapLibre for the CARTO basemap (with its surroundings), deck.gl for the
-lanes and one rectangle per vehicle, coloured by speed relative to the posted limit.
+assets/vehicle_player.js does the drawing: MapLibre for the offline OpenStreetMap basemap (basemap.py), deck.gl for
+the lanes and one rectangle per vehicle, coloured by speed relative to the posted limit.
+
+Nothing is loaded from the internet: the map libraries, the fonts and the basemap are files of the website
+(public/vendor/), so the player works the same with or without a connection.
 """
 from __future__ import annotations
 
@@ -16,16 +19,29 @@ from pathlib import Path
 import numpy as np
 import streamlit.components.v1 as components
 
+import basemap
 from geo import Georef, utm_to_lonlat
 from paths import ASSETS_DIR, REPO_ROOT
 
 ANIMATIONS_DIRS = [REPO_ROOT / "public" / "animations", REPO_ROOT / "dist" / "animations"]
 ANIMATIONS_URL = "/animations"
 
-# Pinned versions (CDN, like the rest of the dashboard's maps). MapLibre 4.x cannot read the current CARTO styles:
-# the style loads but no tile is ever drawn, so stay on 5.x.
-MAPLIBRE = "https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl"
-DECKGL = "https://unpkg.com/deck.gl@9.1.14/dist.min.js"
+# Copies of the unpkg builds, served by the website from public/vendor/ (licences next to them).
+MAPLIBRE = "/vendor/maplibre-gl-5.24.1/maplibre-gl"
+DECKGL = "/vendor/deck.gl-9.1.14/dist.min.js"
+CONFIG_TOML = Path(__file__).resolve().parent / ".streamlit" / "config.toml"
+
+
+@lru_cache(maxsize=1)
+def _font_faces() -> str:
+    """@font-face rules for the bundled fonts, from the same [[theme.fontFaces]] list the dashboard theme uses."""
+    import tomllib
+
+    faces = tomllib.loads(CONFIG_TOML.read_text(encoding="utf-8")).get("theme", {}).get("fontFaces", [])
+    return "".join(
+        f"@font-face{{font-family:'{f['family']}';src:url('{f['url']}') format('woff2');font-weight:{f.get('weight', 400)};"
+        f"font-style:{f.get('style', 'normal')};font-display:swap;unicode-range:{f.get('unicodeRange', 'U+0-10FFFF')};}}"
+        for f in faces)
 
 
 def animation_id(run_key: str) -> str:
@@ -166,12 +182,13 @@ def render(run_keys: list[str], geo: Georef, start_t: float, dark: bool, speed: 
         "autoplay": bool(autoplay),
         **_affine(run_keys[0], geo),
     }
+    if geo.mode == "geo" and basemap.available():
+        cfg["basemap"] = {"style": basemap.maplibre_style(dark), "labels": basemap.label_specs(dark)}
     if height is None:
         height = 860 if len(run_keys) > 1 else 690
     html = f"""<!DOCTYPE html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="{MAPLIBRE}.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
-<style>{_CSS}</style>
+<style>{_font_faces()}{_CSS}</style>
 <script src="{MAPLIBRE}.js"></script>
 <script src="{DECKGL}"></script>
 </head><body>{_BODY}

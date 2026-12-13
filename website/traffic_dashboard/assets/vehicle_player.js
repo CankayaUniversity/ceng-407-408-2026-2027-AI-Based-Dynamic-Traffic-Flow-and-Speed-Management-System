@@ -1,8 +1,9 @@
 // Vehicle animation on the basemap, for the Simulation Replay page.
 //
 // Plays the files written by tools/build_animation.py (public/animations/<id>/: meta.json, network.json,
-// chunk_NNNN.bin) entirely in the browser: MapLibre draws the CARTO basemap with its surroundings, deck.gl draws
-// the lanes and one rectangle per vehicle on top, interpolated between the 1 s samples.
+// chunk_NNNN.bin) entirely in the browser: MapLibre draws the offline OpenStreetMap basemap (CFG.basemap, files
+// served by the website from /vendor/basemap/), deck.gl draws the lanes and one rectangle per vehicle on top,
+// interpolated between the 1 s samples, and the place / road names. Nothing is fetched from the internet.
 // One side = single run; two sides = Case 1 above, Case 2 below, one clock, one camera.
 /* global maplibregl, deck, CFG */
 ;(function () {
@@ -18,11 +19,35 @@
   ]
   const GLASS = { car: [0.24, 0.44], other: [0.24, 0.44], bus: [0.02, 0.1], truck: [0.2, 0.26], trailer: [0.13, 0.17], moto: null }
   const ROAD_SPAN_M = 450
-  const STYLE = CFG.geo
-    ? CFG.dark
-      ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
-      : 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json'
+  // The iframe is a srcdoc document: relative URLs resolve against the dashboard page (document.baseURI), but
+  // MapLibre loads GeoJSON in a worker, so give it absolute ones.
+  const absUrl = (u) => new URL(u, document.baseURI).href
+  const STYLE = CFG.basemap
+    ? {
+        ...CFG.basemap.style,
+        sources: Object.fromEntries(
+          Object.entries(CFG.basemap.style.sources).map(([k, v]) => [k, { ...v, data: absUrl(v.data) }]),
+        ),
+      }
     : { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': CFG.dark ? '#0d1015' : '#eef1f5' } }] }
+
+  // Place and road names (deck.gl text uses the page's bundled fonts; MapLibre text would need a glyph server).
+  function labelLayers(prefix) {
+    if (!CFG.basemap) return []
+    return CFG.basemap.labels.map(
+      (spec) =>
+        new deck.TextLayer({
+          ...spec,
+          id: `${prefix}-${spec.id}`,
+          data: absUrl(spec.data),
+          getPosition: (d) => d.p,
+          getText: (d) => d.t,
+          getAngle: (d) => d.a,
+          getCollisionPriority: (d) => d.r,
+          extensions: [new deck.CollisionFilterExtension()],
+        }),
+    )
+  }
 
   const $ = (id) => document.getElementById(id)
   const fmtClock = (s) => {
@@ -414,7 +439,7 @@
   // ------------------------------------------------------------------ main
   async function main() {
     if (typeof maplibregl === 'undefined' || typeof deck === 'undefined') {
-      fail('The map libraries could not be loaded (internet access is needed for the map).')
+      fail('The map libraries could not be loaded from /vendor/ (open the dashboard through the website).')
       return
     }
     let sides
@@ -478,7 +503,7 @@
         maxZoom: 21.5,
         dragRotate: false,
         pitchWithRotate: false,
-        // The © OpenStreetMap / © CARTO credit is printed under the player instead of the (i) button.
+        // The © OpenStreetMap credit is printed under the player instead of the (i) button.
         attributionControl: false,
         // The map sits inside a scrolling page: plain wheel scrolls the page, Ctrl + wheel (or two fingers) zooms.
         cooperativeGestures: true,
@@ -495,7 +520,7 @@
         },
       })
       map.addControl(overlay)
-      return { map, overlay, statics: staticLayers(s, `s${k}`) }
+      return { map, overlay, statics: staticLayers(s, `s${k}`), labels: labelLayers(`s${k}`) }
     })
     // one camera for both maps
     let syncing = false
@@ -557,7 +582,8 @@
         const r = vehicleLayers(s, `s${k}`, time, zoom, bounds, !playing)
         if (r.stats.buffering) buffering = true
         stats.push(r.stats)
-        maps[k].overlay.setProps({ layers: [...maps[k].statics(zoom), ...r.layers] })
+        // names above the road surface, below the vehicles
+        maps[k].overlay.setProps({ layers: [...maps[k].statics(zoom), ...maps[k].labels, ...r.layers] })
       })
       const err = sides.map((s) => s.store.error).find(Boolean)
       if (err) fail(`Vehicle data could not be loaded: ${err}`)

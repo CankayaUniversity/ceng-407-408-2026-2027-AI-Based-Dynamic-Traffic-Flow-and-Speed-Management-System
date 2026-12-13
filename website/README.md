@@ -15,7 +15,7 @@ listens on `127.0.0.1:8503` internally and the browser never gets a redirect to 
 
 - Node.js + npm (tested with Node 26.1.0 / npm 11.13.0)
 - Python ≥ 3.10 (tested with 3.14.3; Streamlit 1.67.0, Plotly 7.2.0, PyDeck 0.9.3, pandas 3.0.6, NumPy 2.5.4)
-- Internet access in the browser for the CARTO basemap tiles and Google fonts (the map still draws the roads without it)
+- No internet access is needed to run it (only `npm install` / `pip install` download packages). See *Offline use* below.
 
 ## Install
 
@@ -118,9 +118,9 @@ Environment variables: `ESKISEHIR_SIM_ROOT` (alternative location of `sumo-eskis
 
 ## Vehicle animation (Simulation Replay)
 
-Runs with 1 s vehicle positions play in **2. Simulation Replay** as an in-browser animation: the CARTO basemap
-with its surroundings, the lanes of the SUMO network drawn on top, and every vehicle as a rectangle coloured by its
-speed relative to the posted limit. **Before / after** plays the sidebar run above a second run, on one clock and
+Runs with 1 s vehicle positions play in **2. Simulation Replay** as an in-browser animation: the offline
+OpenStreetMap basemap with its surroundings, the lanes of the SUMO network drawn on top, and every vehicle as a rectangle coloured by its
+speed relative to the posted limit. **Compare two runs** plays one chosen run above a second one, on one clock and
 one map view, with the live difference in mean speed and stopped vehicles.
 
 1. Convert a run once (writes `public/animations/<run>/` and updates `public/animations/index.json`):
@@ -133,10 +133,32 @@ one map view, with the live difference in mean speed and stopped vehicles.
    is the run path with `/` replaced by `-`; the dashboard uses the same rule to find it. Like the SUMO outputs, `public/animations/` is not committed (`.gitignore`): build it locally for each run you want to animate (about 35 MB per run).
 2. Open `/simulation/replay` through the website. The player (`traffic_dashboard/vehicle_player.py`,
    `traffic_dashboard/assets/vehicle_player.js`) fetches the frames from the website's `/animations/` path, so it
-   does not work when Streamlit is opened directly on port 8503. MapLibre GL 5 and deck.gl 9 load from unpkg.
+   does not work when Streamlit is opened directly on port 8503. MapLibre GL 5 and deck.gl 9 load from the
+   website's `public/vendor/`.
    Runs without animation files keep the older road-colour replay.
 
 The old `/animation` page of the website redirects to `/simulation/replay`.
+
+## Offline use
+
+The website and the dashboard load nothing from the internet, so they look and work the same with or without a
+connection (for example in a presentation room). Everything a browser needs is in `public/vendor/` and served by
+the website:
+
+| Folder | What | Source / licence |
+| --- | --- | --- |
+| `public/vendor/basemap/` | OpenStreetMap roads, buildings, green areas, water and place / road names around Eskişehir Road (~6.5 MB GeoJSON), used by every dashboard map | © OpenStreetMap contributors, ODbL (`ATTRIBUTION.txt`) |
+| `public/vendor/maplibre-gl-5.24.1/` | MapLibre GL JS (animation player) | BSD-3-Clause (`LICENSE.txt`) |
+| `public/vendor/deck.gl-9.1.14/` | deck.gl standalone bundle (animation player) | MIT (`LICENSE`) |
+| `public/vendor/fonts/` | Plus Jakarta Sans and JetBrains Mono (Latin + Turkish) for the dashboard theme | OFL-1.1 (`LICENSE-*.txt`) |
+
+- The website bundles the same fonts from npm (`@fontsource/*`, imported in `src/main.tsx`).
+- The dashboard's road maps (`traffic_dashboard/map_layers.py`) draw the basemap as deck.gl layers and tell
+  Streamlit not to use its own online CARTO basemap (`map_style="__MAP_STYLE__"`); the animation player gets the
+  same colours as a MapLibre style. Both come from `traffic_dashboard/basemap.py`.
+- Those road maps cannot hide overlapping text, so they show only the names that fit at their opening zoom;
+  `tools/build_basemap.py` works that out once and writes `labels-*-overview.json`.
+- To refresh the basemap data (needs internet once): `py tools/build_basemap.py`.
 
 ## Data notes and assumptions
 
