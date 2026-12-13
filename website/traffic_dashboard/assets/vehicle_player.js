@@ -45,9 +45,16 @@
           getAngle: (d) => d.a,
           getCollisionPriority: (d) => d.r,
           extensions: [new deck.CollisionFilterExtension()],
+          collisionGroup: 'basemap',
+          // treat every name as 1.6x its size when testing overlaps, so names keep some space between them
+          collisionTestProps: { sizeScale: 1.6 },
         }),
     )
   }
+
+  const eventName = (type) => (CFG.eventNames || {})[type] || 'Traffic event'
+  // basemap names on/off (sidebar "Map names" sets the start state, the "Names" button toggles live)
+  let showNames = CFG.showNames !== false
 
   const $ = (id) => document.getElementById(id)
   const fmtClock = (s) => {
@@ -330,11 +337,43 @@
       layers.push(new deck.SolidPolygonLayer({ id: `${prefix}-glass`, data: glass, getPolygon: (d) => d, getFillColor: [8, 10, 14, 140] }))
     }
 
-    // events (e.g. the sudden braking of scenario 1.7): pulsing ring for 40 s
+    // events (e.g. the sudden braking of scenario 1.7): pulsing ring for 40 s. Events are placed at the middle of
+    // their road segment, so several at one place become one marker with one label ("Sudden braking ×3").
     const ev = meta.events.filter((e) => t >= e.t && t - e.t < 40)
     if (ev.length) {
       const pulse = (t * 1.5) % 1
-      const pts = ev.map((e) => ({ pos: project(e.x, e.y), age: (t - e.t) / 40, label: e.type === 'ani_fren' ? 'Sudden braking' : e.text || e.type }))
+      const groups = new Map()
+      for (const e of ev) {
+        const key = `${Math.round(e.x)},${Math.round(e.y)}`
+        let g = groups.get(key)
+        if (!g) groups.set(key, (g = { pos: project(e.x, e.y), age: 1, counts: new Map() }))
+        g.age = Math.min(g.age, (t - e.t) / 40)
+        const name = eventName(e.type)
+        g.counts.set(name, (g.counts.get(name) || 0) + 1)
+      }
+      const pts = [...groups.values()].map((g) => ({
+        pos: g.pos,
+        age: g.age,
+        label: [...g.counts].map(([name, n]) => (n > 1 ? `${name} \u00d7${n}` : name)).join(' \u00b7 '),
+      }))
+      // one label per screen area: newest first; a label that would cover one already placed is left out
+      // (its ring still shows)
+      const world = 512 * Math.pow(2, zoom)
+      const toPx = ([lon, lat]) => {
+        const s = Math.sin((lat * Math.PI) / 180)
+        return [((lon + 180) / 360) * world, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * world]
+      }
+      const boxes = []
+      const labelled = pts
+        .slice()
+        .sort((a, b) => a.age - b.age)
+        .filter((d) => {
+          const [x, y] = toPx(d.pos)
+          const box = [x + 14, y - 30, x + 14 + d.label.length * 7 + 20, y - 6]
+          if (boxes.some((o) => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1])) return false
+          boxes.push(box)
+          return true
+        })
       layers.push(
         new deck.ScatterplotLayer({
           id: `${prefix}-event-ring`,
@@ -359,7 +398,7 @@
         }),
         new deck.TextLayer({
           id: `${prefix}-event-label`,
-          data: pts,
+          data: labelled,
           getPosition: (d) => d.pos,
           getText: (d) => d.label,
           getSize: 12,
@@ -368,6 +407,7 @@
           getTextAnchor: 'start',
           fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
           fontWeight: 600,
+          characterSet: 'auto',
           background: true,
           getBackgroundColor: [15, 23, 42, 220],
           backgroundPadding: [7, 4],
@@ -536,6 +576,17 @@
     const roadView = () => maps[0].map.easeTo({ center: roadCenter, zoom: roadZoom(maps[0].map.getContainer().clientWidth), duration: 600 })
     const wholeView = () => maps[0].map.fitBounds([[minX, minY], [maxX, maxY]], { padding: 30, duration: 600 })
     $('road-view').onclick = roadView
+    const namesBtn = $('names')
+    const syncNames = () => {
+      namesBtn.setAttribute('aria-pressed', String(showNames))
+      namesBtn.textContent = showNames ? 'Hide names' : 'Show names'
+    }
+    namesBtn.style.display = CFG.basemap ? '' : 'none'
+    namesBtn.onclick = () => {
+      showNames = !showNames
+      syncNames()
+    }
+    syncNames()
     $('whole-view').onclick = wholeView
 
     const setPlaying = (p) => {
@@ -583,7 +634,7 @@
         if (r.stats.buffering) buffering = true
         stats.push(r.stats)
         // names above the road surface, below the vehicles
-        maps[k].overlay.setProps({ layers: [...maps[k].statics(zoom), ...maps[k].labels, ...r.layers] })
+        maps[k].overlay.setProps({ layers: [...maps[k].statics(zoom), ...(showNames ? maps[k].labels : []), ...r.layers] })
       })
       const err = sides.map((s) => s.store.error).find(Boolean)
       if (err) fail(`Vehicle data could not be loaded: ${err}`)

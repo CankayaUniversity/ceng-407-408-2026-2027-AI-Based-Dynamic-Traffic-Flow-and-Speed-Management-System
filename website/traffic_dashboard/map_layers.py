@@ -18,6 +18,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 import pydeck as pdk
+import streamlit as st
 from pydeck.bindings.json_tools import default_serialize
 from pydeck.types import String
 
@@ -338,6 +339,8 @@ def deck(layers: list[pdk.Layer], view: pdk.ViewState, geo: Georef, dark: bool, 
     if geo.mode == "geo":
         # Offline OpenStreetMap basemap served by the website (basemap.py): no tile server, works without internet.
         under, names = basemap.deck_layers(dark) if basemap.available() else ([], [])
+        if not st.session_state.get("map_names", True):      # sidebar "Map names" off
+            names = []
         # map_style=None would make Streamlit fall back to its CARTO basemap (internet); "__MAP_STYLE__" is the value
         # Streamlit's chart treats as "no basemap at all".
         return CompactDeck(layers=[*under, *layers, *names], initial_view_state=view, map_provider=None,

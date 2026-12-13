@@ -20,6 +20,7 @@ import numpy as np
 import streamlit.components.v1 as components
 
 import basemap
+from labels import EVENT_TYPE
 from geo import Georef, utm_to_lonlat
 from paths import ASSETS_DIR, REPO_ROOT
 
@@ -153,7 +154,7 @@ _BODY = """
 <div class="frame">
   <div id="panes">
     <div id="loading"></div>
-    <div class="views"><button type="button" id="road-view">Road view</button><button type="button" id="whole-view">Whole road</button></div>
+    <div class="views"><button type="button" id="road-view">Road view</button><button type="button" id="whole-view">Whole road</button><button type="button" id="names" aria-pressed="true">Hide names</button></div>
   </div>
   <div id="delta"></div>
   <div class="controls">
@@ -170,7 +171,7 @@ _BODY = """
 
 
 def render(run_keys: list[str], geo: Georef, start_t: float, dark: bool, speed: int = 5, autoplay: bool = True,
-           height: int | None = None, labels: list[str] | None = None) -> None:
+           height: int | None = None, labels: list[str] | None = None, show_names: bool = True) -> None:
     """Player for one run, or two runs on one clock (Case 1 above, Case 2 below)."""
     cfg = {
         "base": ANIMATIONS_URL,
@@ -182,6 +183,8 @@ def render(run_keys: list[str], geo: Georef, start_t: float, dark: bool, speed: 
         "autoplay": bool(autoplay),
         **_affine(run_keys[0], geo),
     }
+    cfg["eventNames"] = EVENT_TYPE
+    cfg["showNames"] = bool(show_names)
     if geo.mode == "geo" and basemap.available():
         cfg["basemap"] = {"style": basemap.maplibre_style(dark), "labels": basemap.label_specs(dark)}
     if height is None:

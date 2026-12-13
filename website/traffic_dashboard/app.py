@@ -153,6 +153,10 @@ def sidebar(runs) -> None:
         st.caption(f"{labels.fmt_time(ss.sel_time)} elapsed · interval {ss.sel_time - dt:,.0f}–{ss.sel_time:,.0f} s"
                    + (" · default: lowest network speed in the measurement window" if ss.get("sel_time_is_default") else ""))
         st.toggle("Dark map", key="map_dark", help="Switches the map basemap and vehicle colours between light and dark.")
+        ss.setdefault("map_names", True)          # names on by default
+        st.toggle("Map names", key="map_names",
+                  help="Shows or hides place and road names on every map. The vehicle animation also has its own "
+                       "'Hide names' button, which switches them without restarting playback.")
         st.divider()
         st.caption("SUMO simulation data · Not live traffic.")
 

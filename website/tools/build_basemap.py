@@ -25,7 +25,9 @@ OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 # south, west, north, east: the simulated corridor (lon 32.708–32.818, lat 39.905–39.914) plus a margin
 BBOX = (39.880, 32.680, 39.940, 32.845)
 DECIMALS = 5          # ~1 m, enough for a basemap and keeps the files small
-OVERVIEW_ZOOM = 11.5  # opening zoom of the dashboard road maps (map_layers.fit_view), rounded up
+# The dashboard road maps open at zoom ~11.3 (map_layers.fit_view) and cannot hide overlapping text, so they get
+# only names that still fit 0.6 zoom levels further out.
+OVERVIEW_ZOOM = 10.75
 
 QUERY = """
 [out:json][timeout:180][bbox:{s},{w},{n},{e}];
@@ -52,7 +54,7 @@ ROAD_CLASS = {   # highway -> (class, fill width m, casing width m, label?)
     "motorway": ("major", 16, 20, True), "trunk": ("major", 16, 20, True), "primary": ("major", 13, 16, True),
     "motorway_link": ("major", 7, 9, False), "trunk_link": ("major", 7, 9, False), "primary_link": ("major", 7, 9, False),
     "secondary": ("secondary", 10, 12.5, True), "secondary_link": ("secondary", 6, 8, False),
-    "tertiary": ("minor", 8, 10, True), "tertiary_link": ("minor", 5, 6.5, False),
+    "tertiary": ("minor", 8, 10, False), "tertiary_link": ("minor", 5, 6.5, False),
     "residential": ("minor", 6, 7.5, False), "unclassified": ("minor", 6, 7.5, False),
     "living_street": ("minor", 5, 6.5, False), "pedestrian": ("path", 4, 5, False), "service": ("service", 3.5, 4.5, False),
 }
@@ -215,6 +217,7 @@ def build(osm: dict) -> dict[str, dict]:
     priority = {"place": 3, "road-major": 2, "road-secondary": 1, "road-minor": 0}
     for lab in labels:
         lab["r"] = priority.get(lab["k"], 0)
+    labels = dedupe_places(labels)
     place_zoom(labels)
     places = [lab for lab in labels if lab["k"] == "place"]
     road_labels = sorted((lab for lab in labels if lab["k"] != "place"), key=lambda lab: -lab["r"])
@@ -228,11 +231,24 @@ def build(osm: dict) -> dict[str, dict]:
         "rail.geojson": fc([f for f in rails if not f["properties"]["u"]]),
         "labels-places.json": places,
         "labels-roads.json": road_labels,
-        # names that do not overlap at the dashboard maps' opening zoom (~11.3); those maps cannot hide
-        # colliding text themselves, so they draw only these
+        # names that do not overlap at OVERVIEW_ZOOM; the dashboard road maps cannot hide colliding text
+        # themselves, so they draw only these
         "labels-places-overview.json": [lab for lab in places if lab["z"] <= OVERVIEW_ZOOM],
         "labels-roads-overview.json": [lab for lab in road_labels if lab["z"] <= OVERVIEW_ZOOM],
     }
+
+
+def dedupe_places(labels: list[dict], within_m: float = 1500) -> list[dict]:
+    """OpenStreetMap often has two points for one neighbourhood; keep one name per place within `within_m`."""
+    out: list[dict] = []
+    for lab in labels:
+        if lab["k"] == "place" and any(
+                o["k"] == "place" and o["t"] == lab["t"]
+                and math.dist(((o["p"][0] - lab["p"][0]) * 85_000, (o["p"][1] - lab["p"][1]) * 111_000), (0, 0)) < within_m
+                for o in out):
+            continue
+        out.append(lab)
+    return out
 
 
 def place_zoom(labels: list[dict]) -> None:
@@ -242,17 +258,17 @@ def place_zoom(labels: list[dict]) -> None:
     placed: list[tuple[float, float, float, float, float, float]] = []   # (minzoom, x, y, half-w, half-h) in world px @ z0
     for lab in sorted(labels, key=lambda lab: (-lab["r"], -len(lab["t"]))):
         size = 11.5 if lab["k"] == "place" else 11
-        per_char = 0.72 if lab["k"] == "place" else 0.58
-        w = len(lab["t"]) * size * per_char + 8
-        h = size + 6
+        per_char = 0.92 if lab["k"] == "place" else 0.66   # bold capitals are wide
+        w = len(lab["t"]) * size * per_char + 18     # + space around the name
+        h = size + 10
         ang = math.radians(lab["a"])
         hw = (abs(w * math.cos(ang)) + abs(h * math.sin(ang))) / 2
         hh = (abs(w * math.sin(ang)) + abs(h * math.cos(ang))) / 2
         x, y = _world(lab["p"])
         lab["z"] = 99
         for z in zooms:
-            k = 2 ** z                                   # world px at z0 -> screen px at z
-            hit = any(mz <= z and abs(x - px) * k < hw + phw and abs(y - py) * k < hh + phh
+            # two names are both shown from the larger of their zooms on, and are closest there
+            hit = any(abs(x - px) * 2 ** max(z, mz) < hw + phw and abs(y - py) * 2 ** max(z, mz) < hh + phh
                       for mz, px, py, phw, phh in placed)
             if not hit:
                 lab["z"] = z

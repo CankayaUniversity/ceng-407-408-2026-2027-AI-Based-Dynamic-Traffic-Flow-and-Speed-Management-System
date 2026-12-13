@@ -151,7 +151,8 @@ def _animated(ctx: ui.Ctx) -> None:
                    "Drag to pan, Ctrl + scroll to zoom, Space to play/pause, ←/→ to jump 10 s.")
         keys = [ctx.run_key]
     # The player starts at the sidebar's selected time (start of that road interval).
-    vp.render(keys, ctx.geo, start_t=ctx.t - ctx.dt, dark=ctx.dark, labels=[dl.run_label(k) for k in keys])
+    vp.render(keys, ctx.geo, start_t=ctx.t - ctx.dt, dark=ctx.dark, labels=[dl.run_label(k) for k in keys],
+              show_names=st.session_state.get("map_names", True))
     st.caption("Vehicle positions: 1 s samples (trajectories.csv.gz), smoothly interpolated in between. "
                "Lanes drawn from the SUMO network (" + ctx.geo.note + ") "
                "Basemap © OpenStreetMap contributors.")
