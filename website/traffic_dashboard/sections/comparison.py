@@ -31,7 +31,7 @@ def render() -> None:
     c1, c2 = st.columns([3, 2])
     with c1:
         chosen = st.multiselect("Scenarios", list(titles), key="cmp_scenarios", persist_state="session",
-                                format_func=lambda s: f"{s} — {titles[s]}", max_selections=8)
+                                format_func=dl.scenario_label, max_selections=8)
     with c2:
         fields = [k for k in labels.SUMMARY_FIELDS if k in summary.columns]
         metrics = st.multiselect("Metrics", fields, default=[m for m in DEFAULT_METRICS if m in fields],
@@ -45,17 +45,17 @@ def render() -> None:
         return
 
     seeds = mt.seed_pairing(summary, chosen)
-    paired = st.toggle("Paired seeds only", value=True, key="cmp_paired", persist_state="session",
-                       help="Use only seeds that exist in every selected scenario, so each scenario is compared on the "
-                            "same random seeds.")
+    paired = st.toggle("Same run numbers only", value=True, key="cmp_paired", persist_state="session",
+                       help="Use only run numbers that exist in every selected scenario. Run N of every scenario uses the "
+                            "same random traffic, so this compares like with like.")
     sub = summary[summary["scenario"].isin(chosen)]
     if paired:
         sub = sub[sub["seed"].isin(seeds)]
     if sub.empty:
-        st.warning("The selected scenarios share no seed. Turn off 'Paired seeds only' to compare all runs.")
+        st.warning("The selected scenarios share no run number. Turn off 'Same run numbers only' to compare all runs.")
         return
-    st.caption(f"Seeds used: {', '.join(map(str, sorted(sub['seed'].unique())))}"
-               + (" (shared by every selected scenario)." if paired else " (all recorded seeds; not paired).")
+    st.caption(f"Run numbers used: {', '.join(map(str, sorted(sub['seed'].unique())))}"
+               + (" (shared by every selected scenario)." if paired else " (all recorded runs; not paired).")
                + " Values are entire-run summaries from each run's run_summary.json "
                "(trip metrics over trips departing in the measurement window).")
 
@@ -68,7 +68,7 @@ def render() -> None:
         "control": "Speed control", "warmup_s": "Warm-up (s)", "measurement_s": "Measurement (s)"}),
         hide_index=True)
 
-    st.subheader("Mean across seeds (min–max range)", anchor=False)
+    st.subheader("Mean across runs (min–max range)", anchor=False)
     cols = st.columns(min(3, len(metrics)))
     for i, m in enumerate(metrics):
         name, unit, better = labels.SUMMARY_FIELDS[m]
@@ -81,10 +81,10 @@ def render() -> None:
             fig.add_trace(go.Bar(x=[s], y=[mean], name=s, marker_color=PALETTE[j % len(PALETTE)],
                                  error_y=dict(type="data", symmetric=False, array=[float(v[m].max()) - mean],
                                               arrayminus=[mean - float(v[m].min())]),
-                                 hovertemplate=f"{s}: mean %{{y:,.2f}} {unit} (n = {len(v)} seeds)<extra></extra>"))
+                                 hovertemplate=f"{s}: mean %{{y:,.2f}} {unit} (n = {len(v)} runs)<extra></extra>"))
             fig.add_trace(go.Scatter(x=[s] * len(v), y=v[m], mode="markers", showlegend=False,
                                      marker=dict(color="#0f172a", size=5), customdata=v["seed"],
-                                     hovertemplate=f"{s} · seed %{{customdata}}: %{{y:,.2f}} {unit}<extra></extra>"))
+                                     hovertemplate=f"{s} · run %{{customdata}}: %{{y:,.2f}} {unit}<extra></extra>"))
         ui.style_fig(fig, height=300, y_title=unit, x_title="Scenario")
         # Scenario names such as "1.3" must stay labels, not positions on a numeric axis.
         fig.update_xaxes(type="category", categoryorder="array", categoryarray=list(chosen))
@@ -102,7 +102,7 @@ def render() -> None:
 
     if paired and len(seeds) and len(chosen) >= 2:
         base = st.selectbox("Paired differences relative to", chosen, key="cmp_base",
-                            format_func=lambda s: f"{s} — {titles[s]}")
+                            format_func=dl.scenario_label)
         diffs = []
         b = sub[sub["scenario"] == base].set_index("seed")
         for s in chosen:
@@ -115,12 +115,12 @@ def render() -> None:
                     continue
                 diffs.append({"Scenario": s, "Metric": f"{labels.SUMMARY_FIELDS[m][0]} ({labels.SUMMARY_FIELDS[m][1]})",
                               f"Mean difference vs {base}": float(d.mean()),
-                              "Min": float(d.min()), "Max": float(d.max()), "Seeds (n)": len(d)})
+                              "Min": float(d.min()), "Max": float(d.max()), "Runs (n)": len(d)})
         if diffs:
             st.dataframe(pd.DataFrame(diffs), hide_index=True,
                          column_config={c: st.column_config.NumberColumn(format="%.3f")
                                         for c in (f"Mean difference vs {base}", "Min", "Max")})
-            st.caption("Difference = scenario − baseline, computed seed by seed, in the metric's unit.")
+            st.caption("Difference = scenario − baseline, computed run by run (same run number), in the metric's unit.")
 
     export = sub.merge(params[["scenario"]], on="scenario")[
         ["run_key", "scenario", "scenario_title", "seed", "demand", "drivers", "chaos_ratio", "events", "control"] + metrics]

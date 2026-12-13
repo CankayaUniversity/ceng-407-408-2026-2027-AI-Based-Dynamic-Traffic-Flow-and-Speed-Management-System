@@ -86,21 +86,54 @@ def sidebar(runs) -> None:
             _on_run_change()
         info = runs.set_index("run_key")
         n_veh_runs = int(runs["has_trajectories"].sum())
+        groups = list(dict.fromkeys(runs["group"]))
+        by_group = {g: runs.loc[runs["group"] == g, "run_key"].tolist() for g in groups}
+        # Two pickers (scenario, then one of its runs) drive ss.run_key. Keep them in step with run_key, which can
+        # also change from elsewhere (the Replay "Show vehicles" buttons, the Overview catalogue).
+        current_group = info.at[ss.run_key, "group"]
+        if ss.get("pick_group") != current_group:
+            ss.pick_group = current_group
+        if ss.get("pick_run") != ss.run_key:
+            ss.pick_run = ss.run_key
+
+        def on_group_change() -> None:
+            options = by_group[ss.pick_group]
+            seed = info.at[ss.run_key, "seed"]
+            # On Simulation Replay: a run with vehicle positions if the scenario has one. Elsewhere: the same run
+            # number as before (same random traffic), so scenarios stay comparable.
+            same = [k for k in options if info.at[k, "seed"] == seed]
+            with_veh = [k for k in options if info.at[k, "has_trajectories"]]
+            order = (with_veh, same) if ss.get("_page") == "replay" else (same, with_veh)
+            ss.run_key = (order[0] or order[1] or options)[0]
+            ss.pick_run = ss.run_key
+            _on_run_change()
+
+        def on_run_change() -> None:
+            ss.run_key = ss.pick_run
+            _on_run_change()
+
         st.selectbox(
-            "Run", keys, key="run_key", on_change=_on_run_change,
-            # The vehicle marker comes before the long scenario title so it is not cut off in the closed box.
-            format_func=lambda k: (f"{info.at[k, 'group']} · seed {info.at[k, 'seed']}"
-                                   + (" · with vehicles" if info.at[k, "has_trajectories"] else "")
-                                   + f" — {info.at[k, 'group_title']}"),
-            help=(f"{len(keys)} recorded runs found under sumo-eskisehir-road/SUMO_outputs_full/outputs/. "
-                  f"Only the {n_veh_runs} runs marked “with vehicles” recorded vehicle positions "
-                  "(trajectories.csv.gz), so only they show vehicle dots in Simulation Replay."),
+            "Scenario", groups, key="pick_group", on_change=on_group_change, format_func=dl.scenario_label,
+            help=("What was simulated: traffic level (light / normal / busy / heavy), the drivers, and scripted "
+                  "events such as sudden braking. 'Experiment' scenarios are the chaos sweep: the same traffic "
+                  "with a growing share of aggressive drivers. The code in brackets matches the project reports. "
+                  "Overview → Scenarios describes and compares them in detail."),
+        )
+        st.selectbox(
+            "Run", by_group[ss.pick_group], key="pick_run", on_change=on_run_change,
+            format_func=lambda k: dl.run_label(k, with_scenario=False)
+                                  + (" · ▶ vehicle animation" if info.at[k, "has_trajectories"] else ""),
+            help=("Each scenario was simulated several times with different random traffic (runs 1, 2, …). "
+                  f"Only the {n_veh_runs} runs marked “▶ vehicle animation” recorded vehicle positions, so only "
+                  "they animate every vehicle in Simulation Replay."),
         )
         if info.at[ss.run_key, "has_trajectories"]:
-            st.caption("Vehicle positions recorded (1 s): Simulation Replay shows vehicle dots.")
+            st.caption("This run recorded vehicle positions: Simulation Replay animates every vehicle on the map.")
         else:
-            st.caption(f"No vehicle positions recorded for this run: Simulation Replay shows road colours only. "
-                       f"{n_veh_runs} of {len(keys)} runs have them (marked “with vehicles”).")
+            veh = [k for k in by_group[ss.pick_group] if info.at[k, "has_trajectories"]]
+            st.caption("This run has no vehicle positions: Simulation Replay shows road colours only."
+                       + (f" Run {', '.join(str(info.at[k, 'seed']) for k in veh)} of this scenario has them."
+                          if veh else ""))
 
         times = mt.time_axis(dl.load_segment_metrics(ss.run_key))
         if "_pending_time" in ss:

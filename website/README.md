@@ -116,6 +116,28 @@ All files are under `traffic_dashboard/`.
 Environment variables: `ESKISEHIR_SIM_ROOT` (alternative location of `sumo-eskisehir-road/`), `ESKISEHIR_NET_CRS=local`
 (skip the UTM assumption and draw in local network coordinates without a basemap).
 
+## Vehicle animation (Simulation Replay)
+
+Runs with 1 s vehicle positions play in **2. Simulation Replay** as an in-browser animation: the CARTO basemap
+with its surroundings, the lanes of the SUMO network drawn on top, and every vehicle as a rectangle coloured by its
+speed relative to the posted limit. **Before / after** plays the sidebar run above a second run, on one clock and
+one map view, with the live difference in mean speed and stopped vehicles.
+
+1. Convert a run once (writes `public/animations/<run>/` and updates `public/animations/index.json`):
+
+   ```bash
+   py tools/build_animation.py sumo-eskisehir-road/SUMO_outputs_full/outputs/1.7/uncontrolled_s4
+   ```
+
+   The run needs `trajectories.csv.gz` (simulation.py `--yorunge`) or an FCD file with x/y. The output folder name
+   is the run path with `/` replaced by `-`; the dashboard uses the same rule to find it. Like the SUMO outputs, `public/animations/` is not committed (`.gitignore`): build it locally for each run you want to animate (about 35 MB per run).
+2. Open `/simulation/replay` through the website. The player (`traffic_dashboard/vehicle_player.py`,
+   `traffic_dashboard/assets/vehicle_player.js`) fetches the frames from the website's `/animations/` path, so it
+   does not work when Streamlit is opened directly on port 8503. MapLibre GL 5 and deck.gl 9 load from unpkg.
+   Runs without animation files keep the older road-colour replay.
+
+The old `/animation` page of the website redirects to `/simulation/replay`.
+
 ## Data notes and assumptions
 
 - **Runs.** Every `outputs/**/uncontrolled_s<seed>/manifest.json` is one run (94 found). The run ID shown is its folder path, e.g. `1.7/uncontrolled_s4`. There is no `.sumocfg`; run parameters come from `manifest.json` (`senaryo`, `komut`). The default run is `1.7/uncontrolled_s4`, and the default time is the interval with the lowest network speed in the measurement window.

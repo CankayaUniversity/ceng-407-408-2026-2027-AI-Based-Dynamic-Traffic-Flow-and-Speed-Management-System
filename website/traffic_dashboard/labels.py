@@ -21,7 +21,9 @@ EVENT_TYPE = {
 WAVE_TYPE = {"geri_yayilan": "backward wave", "buyuyen_kuyruk": "growing queue", "sabit": "stationary"}
 CONTROL = {"kontrolsuz": "uncontrolled (fixed limit)", "uncontrolled": "uncontrolled (fixed limit)"}
 
-# Scenario titles as written in sumo-eskisehir-road/README.md and src/analysis/plots.py (SENARYO_EN).
+# Plain-language scenario names are built from each scenario's own settings (see scenario_name), so a new scenario
+# gets a readable name without being listed here. The original titles below are kept for reference/reports:
+# as written in sumo-eskisehir-road/README.md and src/analysis/plots.py (SENARYO_EN).
 SCENARIO_TITLE = {
     "1.1": "Calm, rule-following drivers",
     "1.2": "Aggressive drivers, frequent lane changes",
@@ -117,3 +119,36 @@ def fmt_time(seconds: float) -> str:
     """Elapsed simulation time, e.g. 3725 -> '1:02:05'."""
     s = int(round(seconds))
     return f"{s // 3600}:{(s % 3600) // 60:02d}:{s % 60:02d}"
+
+
+# demand level -> traffic word used in scenario names
+TRAFFIC_WORD = {"dusuk": "Light", "orta": "Normal", "orta_yuksek": "Busy", "yuksek": "Heavy"}
+EVENT_NAME = {"ani_fren": "sudden braking"}
+
+
+def scenario_name(demand: dict, drivers, mix, events: list) -> str:
+    """Readable name from a scenario's settings, e.g. 'Heavy traffic, aggressive drivers' or
+    'Busy traffic, mixed drivers (20% aggressive), sudden braking'."""
+    levels = [demand.get(d) for d in ("dogu", "bati") if demand.get(d)]
+    if levels and len(set(levels)) == 1:
+        traffic = f"{TRAFFIC_WORD.get(levels[0], DEMAND.get(levels[0], levels[0]).capitalize())} traffic"
+    elif levels:
+        traffic = (f"{TRAFFIC_WORD.get(levels[0], levels[0])} eastbound / "
+                   f"{TRAFFIC_WORD.get(levels[1], levels[1]).lower()} westbound traffic")
+    else:
+        traffic = "Traffic"
+    shares = mix if isinstance(mix, dict) else {}
+    aggressive = float(shares.get("agresif", 0.0))
+    if isinstance(drivers, str) and len(shares) <= 1:
+        who = f"{DRIVER.get(drivers, drivers)} drivers"                                   # one profile
+    elif isinstance(drivers, str):
+        who = f"{DRIVER.get(drivers, drivers)} drivers ({aggressive * 100:.0f}% aggressive)"  # named mix
+    elif aggressive > 0:
+        who = f"{aggressive * 100:.0f}% aggressive drivers"                               # sweep mix
+    else:
+        who = "no aggressive drivers"
+    parts = [traffic, who]
+    kinds = list(dict.fromkeys(EVENT_NAME.get(e.get("tip"), EVENT_TYPE.get(e.get("tip"), str(e.get("tip"))).lower())
+                               for e in events or []))
+    parts += kinds
+    return ", ".join(parts)

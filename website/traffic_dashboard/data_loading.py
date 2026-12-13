@@ -5,6 +5,7 @@ files each run already contains; missing files return None/empty frames so the U
 """
 from __future__ import annotations
 
+import functools
 import gzip
 import json
 import re
@@ -55,13 +56,37 @@ def _natural_key(col: pd.Series) -> pd.Series:
 
 
 def group_title(group: str) -> str:
-    """English title of a scenario folder, e.g. '1.7' or 'sweep/c020_high'."""
-    if group in labels.SCENARIO_TITLE:
-        return labels.SCENARIO_TITLE[group]
-    m = re.match(r"^sweep/c(\d{3})_(.+)$", group)
-    if m:
-        return f"Chaos sweep: chaos ratio {int(m[1]) / 100:.1f}, {m[2].replace('_', '-')} demand, sudden braking"
-    return group
+    """Plain-language name of a scenario folder ('1.7', 'sweep/c020_high'), built from its settings, e.g.
+    'Busy traffic, mixed drivers (20% aggressive), sudden braking'. Chaos-sweep folders get an 'Experiment' prefix."""
+    return _group_title(group)
+
+
+@functools.lru_cache(maxsize=None)
+def _group_title(group: str) -> str:
+    manifest = next(iter(sorted((OUTPUTS_DIR / group).glob("*/manifest.json"))), None)
+    if manifest is None:
+        return labels.SCENARIO_TITLE.get(group, group)
+    with open(manifest, encoding="utf-8") as f:
+        s = json.load(f).get("senaryo", {})
+    drivers = s.get("suruculer")
+    mix = s.get("surucu_karisimlari", {}).get(drivers) if isinstance(drivers, str) else drivers
+    name = labels.scenario_name(s.get("talep", {}), drivers, mix, s.get("olaylar", []))
+    return f"Experiment · {name}" if group.startswith("sweep/") else name
+
+
+def scenario_label(group: str) -> str:
+    """Name for pickers: plain name first, the scenario code in brackets for matching the reports."""
+    code = group.split("/")[-1] if group.startswith("sweep/") else group
+    return f"{group_title(group)}  ({code})"
+
+
+def run_label(run_key: str, with_scenario: bool = True) -> str:
+    """'Heavy traffic, aggressive drivers (1.6) — run 10' ; control is added when it is not the fixed limit."""
+    group, folder = run_key.rsplit("/", 1)
+    m = RUN_FOLDER.match(folder)
+    seed, control = (m["seed"], m["control"]) if m else (folder, "")
+    tail = f"run {seed}" + ("" if control in ("", "uncontrolled", "kontrolsuz") else f" · {control}")
+    return f"{scenario_label(group)} — {tail}" if with_scenario else "R" + tail[1:]
 
 
 def run_dir(run_key: str) -> Path:

@@ -1,5 +1,11 @@
-"""1. Overview — KPI row, network map, bottleneck table and run-wide time series."""
+"""1. Overview — KPI row, network map, bottleneck table, run-wide time series and the scenario catalogue.
+
+Play moves the sidebar's selected time forward on its own (one road interval step per tick), so the KPIs, the map
+and the time-series marker follow the run like a clock.
+"""
 from __future__ import annotations
+
+import time
 
 import numpy as np
 import plotly.graph_objects as go
@@ -10,7 +16,13 @@ import data_loading as dl
 import labels
 import map_layers as ml
 import metrics as mt
+import scenario_catalog
 import ui_common as ui
+
+PLAY_SPEEDS = [10, 30, 60, 120, 300]   # simulated seconds per real second
+TICK_S = 1.0
+# While playing, Streamlit fades elements that are being rebuilt; that made the page blink on every tick.
+_NO_STALE_FADE = """<style>[data-stale="true"] { opacity: 1 !important; transition: none !important; }</style>"""
 
 RANKINGS = {
     "speed": "Lowest mean speed (selected interval)",
@@ -23,6 +35,7 @@ def render() -> None:
     ctx = ui.context()
     cfg = ctx.cfg
     ui.header("Overview", ctx)
+    _time_player(ctx)
 
     trips = dl.load_tripinfo(ctx.run_key)
     flows = dl.load_planned_flows(ctx.run_key)
@@ -116,3 +129,54 @@ def render() -> None:
                "tripinfo.xml (inserted = departed, arrived = finished); planned is the demand.rou.xml flow rate × elapsed flow time.")
     if np.isnan(now["mean_speed_kmh"]):
         st.warning("No vehicle was on the road in the selected interval, so speed is shown as No observation.")
+
+    st.divider()
+    scenario_catalog.render(ctx.run_key.rsplit("/", 1)[0])
+
+
+def _time_player(ctx: ui.Ctx) -> None:
+    """Play / pause for the selected time. Each tick sets the sidebar time for the next run (app.py reads
+    _pending_time before drawing the slider) and reruns the page."""
+    ss = st.session_state
+    ss.setdefault("ov_playing", False)
+    times = ctx.times
+    c1, c2, c3 = st.columns([1, 2.2, 3], vertical_alignment="bottom")
+    with c1:
+        if ss.ov_playing:
+            if st.button("Pause", icon=":material/pause:", key="ov_pause", width="stretch", type="primary"):
+                ss.ov_playing = False
+                st.rerun()
+        elif st.button("Play", icon=":material/play_arrow:", key="ov_play", width="stretch", type="primary",
+                       help="Moves the selected time forward on its own; the whole page follows it."):
+            if ctx.t >= times[-1]:
+                ss._pending_time = float(times[0])
+            ss.ov_playing = True
+            ss.ov_last_tick = time.monotonic()
+            st.rerun()
+    with c2:
+        st.select_slider("Playback speed (simulated seconds per real second)", PLAY_SPEEDS, value=60,
+                         key="ov_speed", format_func=lambda v: f"×{v}", persist_state="session")
+    with c3:
+        st.caption(f"{'▶ Playing' if ss.ov_playing else '❚❚ Paused'} · {ui.time_label(ctx.t)} of "
+                   f"{times[-1]:,.0f} s · road values change every {ctx.dt:g} s interval.")
+    if not ss.ov_playing:
+        return
+    st.html(_NO_STALE_FADE)
+
+    @st.fragment(run_every=TICK_S)
+    def ticker():
+        # The fragment also runs inside every full page run; only advance once a real tick has passed.
+        now = time.monotonic()
+        if not ss.get("ov_playing") or now - ss.get("ov_last_tick", 0.0) < TICK_S * 0.9:
+            return
+        ss.ov_last_tick = now
+        i = int(np.abs(times - float(ss.sel_time)).argmin())
+        step = max(1, int(round(ss.get("ov_speed", 60) * TICK_S / ctx.dt)))
+        j = min(i + step, len(times) - 1)
+        if j >= len(times) - 1:
+            ss.ov_playing = False
+        ss._pending_time = float(times[j])
+        ss.sel_time_is_default = False
+        st.rerun(scope="app")
+
+    ticker()

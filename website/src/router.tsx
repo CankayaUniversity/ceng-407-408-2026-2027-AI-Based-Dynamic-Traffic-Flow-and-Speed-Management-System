@@ -28,6 +28,8 @@ export const router = createBrowserRouter([
       { path: 'about', element: <Navigate to="/project" replace /> },
       { path: 'architecture', element: <Navigate to="/project" replace /> },
       { path: 'dashboard', element: simulationDashboard },
+      // The vehicle animation moved into the dashboard's Simulation Replay page.
+      { path: 'animation', element: <FullPageRedirect to="/simulation/replay" name="Simulation Replay" /> },
 
       { path: '*', element: <NotFound /> },
     ],

@@ -84,8 +84,9 @@ def header(title: str, ctx: Ctx | None = None, subtitle: str | None = None) -> N
     if ctx is not None:
         c = ctx.cfg
         st.caption(
-            f"Run **{ctx.run_key}** · scenario {c.scenario_code} — {dl.group_title(ctx.run_key.rsplit('/', 1)[0])} · "
-            f"seed {c.seed} · {labels.CONTROL.get(c.control, c.control)}")
+            f"**{dl.group_title(ctx.run_key.rsplit('/', 1)[0])}** · run {c.seed} · "
+            f"{labels.CONTROL.get(c.control, c.control)} · scenario code {c.scenario_code} "
+            f"(folder `{ctx.run_key}`)")
     if subtitle:
         st.caption(subtitle)
 
