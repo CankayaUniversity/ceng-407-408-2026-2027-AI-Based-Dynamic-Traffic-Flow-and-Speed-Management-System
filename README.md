@@ -127,6 +127,26 @@ Final model selection will be refined during implementation and experimental eva
 - Time-to-Collision (TTC)
 - Deceleration Rate to Avoid a Crash (DRAC)
 
+## Project Website and Simulation Dashboard
+
+The [`website/`](website/) folder contains the project website (React, TypeScript, Vite) and the recorded-results simulation dashboard (Streamlit), served together at `/simulation/`. The dashboard shows the SUMO outputs of the D3 runs; it does not run or control SUMO live.
+
+| Dashboard section | What it shows |
+|---|---|
+| Overview | Key figures of a run, a road map coloured by mean speed with automatic time playback, and a scenario catalogue to filter all scenarios, read what each one simulates and compare their inputs and results |
+| Simulation Replay | Every vehicle of a run animated on its lane over the map, coloured by speed, with sudden-braking and speed-drop events marked; **Compare two runs** plays two runs on one clock and one view |
+| Traffic Heatmap | Speed, density, occupancy and flow per segment over time |
+| Time Analysis | Network-level time series and events |
+| Roads & Junctions | Segment and junction details on the map |
+| Scenario Comparison | Results of different scenarios and runs side by side |
+
+- **Vehicle animation:** the six runs recorded with one-second vehicle trajectories (scenarios 1.3, 1.5, 1.6, 1.7 and two chaos-sweep runs) can be converted with `website/tools/build_animation.py` and replayed in the browser.
+- **Readable scenario names:** scenarios are named from their settings, e.g. *Busy traffic, mixed drivers (20% aggressive), sudden braking (1.7)*.
+- **Works offline:** the map (OpenStreetMap data around Eskişehir Road), the map libraries (MapLibre GL, deck.gl) and the fonts are part of the repository, so the website and the dashboard need no internet connection when they run.
+- **Start / stop on Windows:** `website/start-site.bat` starts the website and the dashboard and opens http://localhost:5173/; `website/stop-site.bat` stops both.
+
+The SUMO outputs (about 3.1 GB) and the generated animation files are not stored in Git. They are downloaded from Google Drive and built locally as described in [`website/README.md`](website/README.md).
+
 ## Technologies
 
 | Category | Technologies |
@@ -135,8 +155,9 @@ Final model selection will be refined during implementation and experimental eva
 | Programming | Python, TypeScript |
 | Data Processing | NumPy, Pandas |
 | Machine Learning | PyTorch, GNN, MARL |
-| Visualization | Matplotlib, React |
+| Visualization | Matplotlib, Plotly, PyDeck, MapLibre GL, deck.gl |
 | Web Development | React, TypeScript, Vite |
+| Interactive Dashboard | Streamlit |
 | Version Control | Git, GitHub |
 
 ## Project Documentation
@@ -182,6 +203,7 @@ Additional documentation will be maintained in the [Project Wiki](https://github
 - [x] Project Work Plan (V1.0)
 - [x] Methodology (V1.0)
 - [x] Initial project website
+- [x] Recorded-results simulation dashboard with vehicle animation replay (works offline)
 - [ ] Full simulation scenario catalogue implementation
 - [ ] Dataset verification and exploratory data analysis
 - [ ] Machine-learning-ready preprocessing pipeline
