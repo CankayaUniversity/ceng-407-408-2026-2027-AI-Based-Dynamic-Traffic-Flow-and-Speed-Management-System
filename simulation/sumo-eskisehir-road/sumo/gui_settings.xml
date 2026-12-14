@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- sumo-gui görünüm ayarı (kontrol.py --gui ile otomatik yüklenir).
-     vehicleQuality="3" = "raster images": araçlar gorsel/*.png kaplamalarıyla çizilir
-     (0 = üçgen, 1 = kutu, 2 = basit şekiller). vehicleMode="0" = tipin/aracın kendi rengi.
-     Hız renklendirmesi için View Settings -> Vehicles -> Color: "by speed" seçilebilir. -->
+<!-- sumo-gui view settings (loaded automatically by ./run.sh sim ... --gui).
+     vehicleQuality="3" = "raster images": vehicles are drawn with the sumo/textures/*.png images
+     (0 = triangle, 1 = box, 2 = simple shapes). vehicleMode="0" = the colour of the type/vehicle.
+     For speed colours choose View Settings -> Vehicles -> Color: "by speed". -->
 <viewsettings>
     <scheme name="sumo_eskisehir">
         <background backgroundColor="0.93,0.93,0.90" showGrid="0"/>

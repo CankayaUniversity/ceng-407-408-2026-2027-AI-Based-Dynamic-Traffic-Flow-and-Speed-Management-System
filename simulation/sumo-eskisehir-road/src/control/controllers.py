@@ -1,82 +1,83 @@
 """
-KATMAN 5 — HIZ KONTROL SİSTEMİ: kontrolcüler
+LAYER 5 — SPEED CONTROL SYSTEM: controllers
 
-Her kontrolcü aynı arayüzü uygular (SRS NFR-13: yeni yöntem eklemek diğer modülleri değiştirmez):
-    k = Kontrolcu(segmentler, kontrol_ayari)
-    ham = k.karar(t, olcum, limitler)   -> {segment_id: ham öneri km/sa} veya None (müdahale yok)
-        olcum   : {segment_id: {"hiz": km/sa | None, "arac": n, "gecerli": bool}}  (periyot ortalaması)
-        limitler: şu an uygulanan limitler
-Ham öneri her zaman güvenlik filtresinden geçer (guvenlik.py), kontrolcü bunu bilmek zorunda değil.
+Every controller implements the same interface (SRS NFR-13: adding a method does not change other modules):
+    c = Controller(segments, control_cfg)
+    raw = c.decide(t, measurement, limits)   -> {segment_id: raw proposal km/h} or None (no intervention)
+        measurement: {segment_id: {"speed": km/h | None, "vehicles": n, "valid": bool}}  (period mean)
+        limits     : limits currently applied
+A raw proposal always passes the safety filter (safety_filter.py); the controller need not know about it.
 
-Tanımlı kontrolcüler:
-    kontrolsuz  sabit yasal limit (SRS FR-18 i)
-    kural       önceki demodaki kural tabanlı VSL: aşağı akıştaki 2 segmentin tahmini hızına göre
-                kademeli limit. (SPECIALIST-benzeri ve MTFC baseline'ları sonraki adımda eklenecek.)
+Controllers:
+    uncontrolled  fixed legal limit (SRS FR-18 i)
+    rule          rule-based VSL of the earlier demo: stepped limit from the forecast speed of the next
+                  2 downstream segments. (SPECIALIST-like and MTFC baselines come later.)
+NOTE: this phase runs uncontrolled only.
 """
-import forecast as tahmin
+import forecast
 
 
-class Kontrolsuz:
-    ad = "uncontrolled"
+class Uncontrolled:
+    name = "uncontrolled"
 
-    def __init__(self, segmentler, ayar):
+    def __init__(self, segments, cfg):
         pass
 
-    def karar(self, t, olcum, limitler):
+    def decide(self, t, measurement, limits):
         return None
 
 
-class Kural:
-    ad = "kural"
-    # aşağı akıştaki en düşük tahmini hız -> hedef limit (km/sa). VARSAYIM: demo değerleri.
-    ESIKLER = [(35, 50), (55, 60), (70, 70)]
-    ARTIS_BEKLEME = 2            # limit artırmak için hedefin kaç periyot üst üste yüksek kalması gerekir
-    YUMUSATMA = 0.5              # periyot ölçümleri üstel yumuşatılır
+class Rule:
+    name = "rule"
+    # lowest forecast speed downstream -> target limit (km/h). ASSUMPTION: demo values.
+    THRESHOLDS = [(35, 50), (55, 60), (70, 70)]
+    RAISE_WAIT = 2               # periods the target must stay high before the limit is raised
+    SMOOTHING = 0.5              # exponential smoothing of period measurements
 
-    def __init__(self, segmentler, ayar):
-        self.yasal = {s["segment_id"]: s["yasal_limit_kmh"] for s in segmentler}
-        self.asagi = {s["segment_id"]: s["asagi_akis"] for s in segmentler}
-        self.tahminci = tahmin.SonumluTrend(ust=max(self.yasal.values()))
-        self.gecmis = {s: [] for s in self.yasal}
-        self.artis = {s: 0 for s in self.yasal}
-        self.son_tahmin = {}
+    def __init__(self, segments, cfg):
+        self.legal = {s["segment_id"]: s["legal_limit_kmh"] for s in segments}
+        self.down = {s["segment_id"]: s["downstream"] for s in segments}
+        self.forecaster = forecast.DampedTrend(upper=max(self.legal.values()))
+        self.history = {s: [] for s in self.legal}
+        self.raise_count = {s: 0 for s in self.legal}
+        self.last_forecast = {}
 
-    def _hedef(self, v):
-        for esik, limit in self.ESIKLER:
-            if v < esik:
+    def _target(self, v):
+        for th, limit in self.THRESHOLDS:
+            if v < th:
                 return limit
         return None
 
-    def karar(self, t, olcum, limitler):
-        for s, o in olcum.items():
-            v = o["hiz"] if o["hiz"] is not None else self.yasal[s]     # araç yok = serbest akış
-            g = self.gecmis[s]
-            g.append(v if not g else self.YUMUSATMA * v + (1 - self.YUMUSATMA) * g[-1])
-            del g[:-10]
-        self.son_tahmin = self.tahminci.tahmin(self.gecmis)
+    def decide(self, t, measurement, limits):
+        for s, o in measurement.items():
+            v = o["speed"] if o["speed"] is not None else self.legal[s]     # no vehicle = free flow
+            h = self.history[s]
+            h.append(v if not h else self.SMOOTHING * v + (1 - self.SMOOTHING) * h[-1])
+            del h[:-10]
+        self.last_forecast = self.forecaster.predict(self.history)
 
-        ham = {}
-        for s in self.yasal:
-            onumuzdeki, a = [], self.asagi[s]
-            while a is not None and len(onumuzdeki) < 2:
-                onumuzdeki.append(self.son_tahmin[a])
-                a = self.asagi[a]
-            h = self._hedef(min(onumuzdeki)) if onumuzdeki else None
-            h = self.yasal[s] if h is None else h
-            if h > limitler[s]:
-                self.artis[s] += 1
-                if self.artis[s] < self.ARTIS_BEKLEME:
-                    h = limitler[s]                  # titremeyi önle: hemen yükseltme
+        raw = {}
+        for s in self.legal:
+            ahead, a = [], self.down[s]
+            while a is not None and len(ahead) < 2:
+                ahead.append(self.last_forecast[a])
+                a = self.down[a]
+            h = self._target(min(ahead)) if ahead else None
+            h = self.legal[s] if h is None else h
+            if h > limits[s]:
+                self.raise_count[s] += 1
+                if self.raise_count[s] < self.RAISE_WAIT:
+                    h = limits[s]                  # avoid flicker: do not raise at once
             else:
-                self.artis[s] = 0
-            ham[s] = h
-        return ham
+                self.raise_count[s] = 0
+            raw[s] = h
+        return raw
 
 
-KONTROLCULER = {k.ad: k for k in (Kontrolsuz, Kural)}
+CONTROLLERS = {c.name: c for c in (Uncontrolled, Rule)}
 
 
-def olustur(ad, segmentler, ayar):
-    if ad not in KONTROLCULER:
-        raise ValueError(f"Bilinmeyen kontrolcü: {ad} (tanımlılar: {list(KONTROLCULER)})")
-    return KONTROLCULER[ad](segmentler, ayar)
+def create(name, segments, cfg):
+    if name not in CONTROLLERS:
+        raise ValueError(f"Unknown controller: {name} (defined: {list(CONTROLLERS)})")
+    return CONTROLLERS[name](segments, cfg)

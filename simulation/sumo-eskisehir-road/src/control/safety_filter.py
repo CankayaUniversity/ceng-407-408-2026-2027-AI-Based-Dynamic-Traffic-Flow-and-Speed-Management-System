@@ -1,60 +1,59 @@
 """
-GÜVENLİK FİLTRESİ (SRS FR-15, NFR-5..NFR-8)
+SAFETY FILTER (SRS FR-15, NFR-5..NFR-8)
 
-Hangi kontrolcü kullanılırsa kullanılsın ham hız önerileri buradan geçer. Uygulama sırası (SRS rehberi 9.4):
-    1) NFR-8 fallback : ölçümü geçersiz segmentin hedefi yasal limittir (alarm kaydedilir)
-    2) NFR-5 yasal    : öneri yasal sınırı aşamaz
-    3) NFR-6 adım     : bir segmentte ardışık iki kontrol arasında en çok ±10 km/sa değişim
-    4) NFR-7 komşu    : ardışık segmentler arasında en çok 20 km/sa fark; ihlalde YÜKSEK olan düşürülür
-                        (güvenli yön), ama adım kısıtının altına inilmez
-    5) ayrık küme     : tabelada görünebilecek değerlere yerleştirme (adım kısıtı içindeki en yakın değer)
+Raw speed proposals of any controller pass through here. Order (SRS guide 9.4):
+    1) NFR-8 fallback : a segment with an invalid measurement gets the legal limit (alarm logged)
+    2) NFR-5 legal    : a proposal cannot exceed the legal limit
+    3) NFR-6 step     : at most ±10 km/h change between two consecutive control steps of a segment
+    4) NFR-7 neighbour: at most 20 km/h difference between consecutive segments; on violation the HIGHER one is
+                        lowered (safe direction), but not below the step constraint
+    5) discrete set   : snap to values a sign can show (nearest value within the step constraint)
 
-Çatışma kuralı (SRS'de açık konu D-18; bizim seçimimiz): adım kısıtı (NFR-6) her zaman korunur.
-Fallback da adım kısıtıyla yasal limite döner. Komşu kısıtı adım kısıtı yüzünden sağlanamazsa
-durum "komsu_ihlal" olarak kaydedilir.
+Conflict rule (open issue D-18 in the SRS; our choice): the step constraint (NFR-6) always holds. The fallback
+also returns to the legal limit within the step constraint. If the neighbour constraint cannot be met because
+of the step constraint, the status is logged as "neighbour_violation".
 """
 
 
-class GuvenlikFiltresi:
-    def __init__(self, segmentler, ayar):
-        self.yasal = {s["segment_id"]: s["yasal_limit_kmh"] for s in segmentler}
-        self.asagi = {s["segment_id"]: s["asagi_akis"] for s in segmentler}
-        self.adim = ayar["en_fazla_adim_degisimi_kmh"]
-        self.komsu = ayar["en_fazla_komsu_farki_kmh"]
-        self.kume = sorted(ayar["ayrik_limitler_kmh"])
+class SafetyFilter:
+    def __init__(self, segments, cfg):
+        self.legal = {s["segment_id"]: s["legal_limit_kmh"] for s in segments}
+        self.down = {s["segment_id"]: s["downstream"] for s in segments}
+        self.step = cfg["max_step_change_kmh"]
+        self.neighbour = cfg["max_neighbour_diff_kmh"]
+        self.discrete = sorted(cfg["discrete_limits_kmh"])
 
-    def uygula(self, ham, onceki, gecerli):
-        """ham, onceki: {segment_id: km/sa}; gecerli: {segment_id: bool}.
-        Dönüş: ({segment_id: güvenli km/sa}, {segment_id: durum})"""
-        durum, v = {}, {}
-        for s, h in ham.items():
-            if not gecerli.get(s, True):
-                h, durum[s] = self.yasal[s], "fallback"
-            v[s] = min(h, self.yasal[s])
-            alt, ust = onceki[s] - self.adim, onceki[s] + self.adim
-            v[s] = max(alt, min(ust, v[s]))
+    def apply(self, raw, previous, valid):
+        """raw, previous: {segment_id: km/h}; valid: {segment_id: bool}.
+        Returns ({segment_id: safe km/h}, {segment_id: status})"""
+        status, v = {}, {}
+        for s, h in raw.items():
+            if not valid.get(s, True):
+                h, status[s] = self.legal[s], "fallback"
+            v[s] = min(h, self.legal[s])
+            lo, hi = previous[s] - self.step, previous[s] + self.step
+            v[s] = max(lo, min(hi, v[s]))
 
-        for _ in range(100):                       # komşu kısıtı: sabitlenene kadar
-            degisti = False
-            for s, a in self.asagi.items():
+        for _ in range(100):                       # neighbour constraint: until stable
+            changed = False
+            for s, a in self.down.items():
                 if a is None or s not in v or a not in v:
                     continue
-                yuksek, dusuk = (s, a) if v[s] > v[a] else (a, s)
-                if v[yuksek] - v[dusuk] > self.komsu:
-                    yeni = max(v[dusuk] + self.komsu, onceki[yuksek] - self.adim)
-                    if yeni < v[yuksek]:
-                        v[yuksek], degisti = yeni, True
-            if not degisti:
+                high, low = (s, a) if v[s] > v[a] else (a, s)
+                if v[high] - v[low] > self.neighbour:
+                    new = max(v[low] + self.neighbour, previous[high] - self.step)
+                    if new < v[high]:
+                        v[high], changed = new, True
+            if not changed:
                 break
 
-        for s in v:                                 # ayrık kümeye yerleştir
-            adaylar = [k for k in self.kume
-                       if abs(k - onceki[s]) <= self.adim + 1e-9 and k <= self.yasal[s]]
-            v[s] = min(adaylar, key=lambda k: (abs(k - v[s]), k)) if adaylar else onceki[s]
+        for s in v:                                 # snap to the discrete set
+            cands = [k for k in self.discrete if abs(k - previous[s]) <= self.step + 1e-9 and k <= self.legal[s]]
+            v[s] = min(cands, key=lambda k: (abs(k - v[s]), k)) if cands else previous[s]
 
-        for s, a in self.asagi.items():
-            if a is not None and s in v and a in v and abs(v[s] - v[a]) > self.komsu + 1e-9:
-                durum.setdefault(s, "komsu_ihlal")
+        for s, a in self.down.items():
+            if a is not None and s in v and a in v and abs(v[s] - v[a]) > self.neighbour + 1e-9:
+                status.setdefault(s, "neighbour_violation")
         for s in v:
-            durum.setdefault(s, "kabul" if abs(v[s] - ham[s]) < 1e-9 else "sinirlandi")
-        return v, durum
+            status.setdefault(s, "accepted" if abs(v[s] - raw[s]) < 1e-9 else "limited")
+        return v, status

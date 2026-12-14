@@ -1,0 +1,114 @@
+2.3_R_uncontrolled_s1 — One-lane crash, aggressive drivers (right lane)
+
+  scenario                                         2.3_R
+  controller                                       uncontrolled
+  seed                                             1
+  compliance                                       1.0
+  vehicles departing in measurement window         9600
+  trips unfinished at end                          0
+  total travel time (veh·h)                        1036.724
+  mean travel time (s)                             388.772
+  mean trip speed (km/h)                           88.153
+  mean time loss (s)                               31.84
+  total time loss (veh·h)                          84.907
+  stops per vehicle                                0.102
+  share of vehicles that stopped                   0.036
+  insertion delay (s)                              0.0
+  east_mean_travel_time_s                          391.95
+  east_mean_time_loss_s                            39.018
+  east_total_time_loss_h                           52.024
+  east_throughput_veh_h                            3652.5
+  west_mean_travel_time_s                          385.593
+  west_mean_time_loss_s                            24.662
+  west_total_time_loss_h                           32.883
+  west_throughput_veh_h                            3590.25
+  throughput (veh/h, both dirs)                    7242.75
+  class_artbus_vehicles                            109
+  class_artbus_mean_speed_kmh                      66.354
+  class_artbus_mean_time_loss_s                    30.124
+  class_bus_vehicles                               285
+  class_bus_mean_speed_kmh                         66.874
+  class_bus_mean_time_loss_s                       24.72
+  class_car_vehicles                               6339
+  class_car_mean_speed_kmh                         89.938
+  class_car_mean_time_loss_s                       31.639
+  class_courier_vehicles                           155
+  class_courier_mean_speed_kmh                     89.911
+  class_courier_mean_time_loss_s                   32.828
+  class_dolmus_vehicles                            109
+  class_dolmus_mean_speed_kmh                      88.657
+  class_dolmus_mean_time_loss_s                    34.132
+  class_moto_vehicles                              278
+  class_moto_mean_speed_kmh                        89.321
+  class_moto_mean_time_loss_s                      33.533
+  class_semi_vehicles                              221
+  class_semi_mean_speed_kmh                        74.163
+  class_semi_mean_time_loss_s                      37.156
+  class_shuttle_vehicles                           269
+  class_shuttle_mean_speed_kmh                     88.717
+  class_shuttle_mean_time_loss_s                   37.048
+  class_taxi_vehicles                              401
+  class_taxi_mean_speed_kmh                        90.089
+  class_taxi_mean_time_loss_s                      32.784
+  class_truck_vehicles                             420
+  class_truck_mean_speed_kmh                       81.042
+  class_truck_mean_time_loss_s                     32.588
+  class_van_vehicles                               1014
+  class_van_mean_speed_kmh                         89.752
+  class_van_mean_time_loss_s                       31.202
+  speed std (space-time, km/h)                     7.225
+  within-segment speed fluctuation                 4.729
+  wave_resolution                                  100 m cell
+  mean queue (<30 km/h, km)                        0.075
+  longest queue (km)                               0.3
+  congestion events (<50 km/h, >=30 s)             8
+  backward stop-and-go waves                       1
+  mean wave amplitude (km/h)                       39.562
+  TTC<1.5 s events / 100 veh                       28.542
+  collisions (SUMO records)                        10
+  emergency braking                                1840
+  teleports (stuck vehicles)                       0
+  collisions while moving (> 7 km/h)               10
+  collisions_side                                  0
+  emergency_braking_per_100veh                     19.167
+  lane changes / 100 veh·km                        137.23
+  chaos ratio (input, aggressive share)            1.0
+  share above limit + 10%                          0.483
+  share of headways < 1 s                          0.281
+  left-lane share                                  0.338
+  heavy vehicles in left lane (share)              0.282
+  passing on the right (share of lane changes)     0.484
+  acc_blocked                                      True
+  acc_start_s                                      1206.0
+  acc_clear_s                                      3300.0
+  acc_duration_min                                 34.9
+  acc_baseline_speed_kmh                           89.682
+  acc_max_queue_km                                 0.2
+  acc_max_upstream_slow_km                         0.2
+  acc_mean_queue_km                                0.091
+  acc_time_to_max_queue_min                        8.067
+  acc_queue_growth_kmh                             1.05
+  acc_min_upstream_speed_kmh                       81.342
+  acc_recovery_time_min                            0.0
+  acc_queue_dissipation_min                        0.0
+  acc_recovered                                    True
+  acc_flow_before_veh_h                            3570.0
+  acc_discharge_veh_h                              3549.721
+  acc_discharge_drop_share                         0.006
+  acc_opposite_speed_before_kmh                    88.634
+  acc_opposite_speed_during_kmh                    71.975
+  acc_opposite_speed_drop_kmh                      16.658
+  acc_opposite_min_speed_kmh                       59.517
+  acc_opposite_max_queue_km                        0
+  acc_dir_mean_time_loss_s                         39.018
+  acc_opp_mean_time_loss_s                         24.662
+  acc_rubberneckers                                2261
+  acc_rubberneckers_same                           1128
+  acc_rubberneckers_opposite                       1133
+  acc_rubberneckers_filming                        594
+  acc_merge_requests                               155
+  acc_merges                                       1214
+  acc_late_merge_share                             0.157
+  acc_median_merge_dist_m                          146.1
+  acc_near_ttc_events                              539
+  acc_near_collisions                              9

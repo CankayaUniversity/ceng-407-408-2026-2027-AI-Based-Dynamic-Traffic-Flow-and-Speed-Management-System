@@ -1,50 +1,44 @@
 #!/usr/bin/env bash
-# SUMO Eskişehir Yolu projesi — tek giriş noktası.
+# SUMO Eskişehir Road project (v2) — single entry point.
 #
-#   ./run.sh ag [--serit 3 --segment 500 --limit 82]   yol ağını üret (sumo/network/)
-#   ./run.sh sim 1.3 [--kontrol uncontrolled] [--seed 1] [--gui]
-#                                                            senaryoyu çalıştır (outputs/), sonra grafikleri çiz
-#   ./run.sh grafik 1.3 [--kontrol ...] [--seed ...]    bir koşunun grafiklerini yeniden çiz (figures/)
-#   ./run.sh karsilastir 1.1 1.3 1.5 ...                senaryoları yan yana karşılaştır (figures/karsilastirma/)
-#   ./run.sh seri 1.1 1.2 ... [--seed 1]                senaryoları SIRAYLA çalıştır (paralel değil: RAM)
-#   ./run.sh coklu 1.1 1.7 --seedler "2 3 4"            çok seed, yalnız simülasyon (çok seed analizi için)
+#   ./run.sh network [--lanes 3 --segment 500 --limit 82]    build the road network (sumo/network/)
+#   ./run.sh sim 2.4_M [--controller uncontrolled] [--seed 1] [--gui] [--trajectories]
+#                                                         run one scenario (outputs/), then draw its figures
+#   ./run.sh plots 2.4_M [--seed 1]                      redraw the figures of a run (figures/)
+#   ./run.sh compare 1.1 1.3 1.5 ...                     scenarios side by side (figures/comparison/)
+#   ./run.sh multi 2.1_R 2.1_M ... --seeds "1 2 3"        many seeds, simulation only, SEQUENTIAL (RAM)
+#   ./run.sh analyse week1|week2|sweep|idm               multi-seed analysis figures
 #
-# Simülasyon Flatpak SUMO'nun Python'uyla (sumolib/traci), grafikler sistem Python'uyla (matplotlib) çalışır.
+# The simulation runs with the Flatpak SUMO Python (sumolib/traci), figures with the system Python (matplotlib).
 set -euo pipefail
 cd "$(dirname "$0")"
 SUMO_PY=(flatpak run --command=python3 --filesystem=home org.eclipse.sumo)
 
-komut="${1:-}"; shift || true
-case "$komut" in
-  ag)          "${SUMO_PY[@]}" src/build_network.py "$@" ;;
-  sim)         "${SUMO_PY[@]}" src/simulation.py "$@"
-               python3 src/analysis/plots.py "$@" ;;
-  grafik)      python3 src/analysis/plots.py "$@" ;;
-  karsilastir) python3 src/analysis/compare.py "$@" ;;
-  seri)
-    senaryolar=(); secenek=()
-    for a in "$@"; do
-      if [[ "$a" =~ ^[0-9]+\.[0-9]+$ ]]; then senaryolar+=("$a"); else secenek+=("$a"); fi
-    done
-    for s in "${senaryolar[@]}"; do
-      echo "================ $s ================"
-      "${SUMO_PY[@]}" src/simulation.py "$s" "${secenek[@]}"
-      python3 src/analysis/plots.py "$s" "${secenek[@]}"
-    done
-    python3 src/analysis/compare.py "${senaryolar[@]}" "${secenek[@]}" ;;
-  coklu)
-    # ./run.sh coklu 1.1 1.2 sweep/c040_high --seedler "2 3 4"   (yalnız simülasyon, grafik yok; SIRAYLA)
-    senaryolar=(); seedler="1"
+cmd="${1:-}"; shift || true
+case "$cmd" in
+  network)  "${SUMO_PY[@]}" src/build_network.py "$@" ;;
+  sim)      "${SUMO_PY[@]}" src/simulation.py "$@"
+            python3 src/analysis/plots.py "$@" ;;
+  plots)    python3 src/analysis/plots.py "$@" ;;
+  compare)  python3 src/analysis/compare.py "$@" ;;
+  multi)
+    scenarios=(); seeds="1"; extra=()
     while [[ $# -gt 0 ]]; do
-      case "$1" in --seedler) seedler="$2"; shift 2 ;; *) senaryolar+=("$1"); shift ;; esac
+      case "$1" in
+        --seeds) seeds="$2"; shift 2 ;;
+        --trajectories) extra+=("--trajectories"); shift ;;
+        *) scenarios+=("$1"); shift ;;
+      esac
     done
-    for sd in $seedler; do
-      for s in "${senaryolar[@]}"; do
-        if [[ -f "outputs/$s/uncontrolled_s$sd/run_summary.json" ]]; then echo "var, atlandı: $s s$sd"; continue; fi
+    for sd in $seeds; do
+      for s in "${scenarios[@]}"; do
+        if [[ -f "outputs/$s/uncontrolled_s$sd/run_summary.json" ]]; then echo "exists, skipped: $s s$sd"; continue; fi
         echo "================ $s  seed $sd  $(date +%H:%M:%S) ================"
-        "${SUMO_PY[@]}" src/simulation.py "$s" --seed "$sd" | grep -E "bitti|sikisiklik|dalga_sayisi|carpisma" \
-          || echo "HATA: $s seed $sd"
+        "${SUMO_PY[@]}" src/simulation.py "$s" --seed "$sd" "${extra[@]}" \
+          | grep -E "finished|congestion_events|backward_waves|collisions|acc_max_queue|acc_recovery|acc_rubberneckers " \
+          || echo "ERROR: $s seed $sd"
       done
     done ;;
+  analyse)  python3 src/analysis/multi_run.py "$@" ;;
   *) sed -n '2,13p' "$0"; exit 1 ;;
 esac

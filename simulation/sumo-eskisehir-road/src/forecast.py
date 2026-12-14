@@ -1,32 +1,32 @@
 """
-TAHMİN (SRS FR-6..FR-9)
+FORECASTING (SRS FR-6..FR-9)
 
-Şimdilik basit kıyas tahmincileri (FR-8). GNN (FR-7, ör. STGCN) sonraki aşamada aynı arayüzle eklenecek:
-    tahminci.tahmin(gecmis) -> {segment_id: bir kontrol periyodu sonraki hız (km/sa)}
-gecmis: {segment_id: [periyot ortalama hızları, en yenisi sonda]}
+For now simple baseline forecasters (FR-8). A GNN (FR-7, e.g. STGCN) will be added later with the same interface:
+    forecaster.predict(history) -> {segment_id: speed one control period ahead (km/h)}
+history: {segment_id: [period mean speeds, newest last]}
 """
 
 
 class Persistence:
-    """Yarın da bugün gibi: tahmin = son ölçüm."""
-    ad = "persistence"
+    """Tomorrow like today: forecast = last measurement."""
+    name = "persistence"
 
-    def tahmin(self, gecmis):
-        return {s: g[-1] for s, g in gecmis.items() if g}
+    def predict(self, history):
+        return {s: h[-1] for s, h in history.items() if h}
 
 
-class SonumluTrend:
-    """Önceki demodaki tahminci: v = v_son + w * (v_son - v_onceki), [0, üst sınır] aralığında."""
-    ad = "sonumlu_trend"
+class DampedTrend:
+    """Forecaster of the earlier demo: v = v_last + w * (v_last - v_prev), clipped to [0, upper]."""
+    name = "damped_trend"
 
-    def __init__(self, agirlik=0.5, ust=82):
-        self.w, self.ust = agirlik, ust
+    def __init__(self, weight=0.5, upper=82):
+        self.w, self.upper = weight, upper
 
-    def tahmin(self, gecmis):
-        sonuc = {}
-        for s, g in gecmis.items():
-            if not g:
+    def predict(self, history):
+        out = {}
+        for s, h in history.items():
+            if not h:
                 continue
-            v = g[-1] if len(g) == 1 else g[-1] + self.w * (g[-1] - g[-2])
-            sonuc[s] = max(0.0, min(self.ust, v))
-        return sonuc
+            v = h[-1] if len(h) == 1 else h[-1] + self.w * (h[-1] - h[-2])
+            out[s] = max(0.0, min(self.upper, v))
+        return out

@@ -1,0 +1,40 @@
+{
+  "code": "2.4_M",
+  "name": "One-lane crash, heavy mixed traffic (middle lane)",
+  "base_code": "2.4",
+  "lane_variant": "M",
+  "category": 2,
+  "category_name": "Main road only – accidents and obstructions",
+  "priority": "P0",
+  "purpose": "Spread of the crash shock wave",
+  "demand": {
+    "east": "high",
+    "west": "high"
+  },
+  "drivers": "mixed",
+  "time": {
+    "measure_s": 4800,
+    "warmup_s": 1800
+  },
+  "teleport_s": 600,
+  "sublane": {
+    "enabled": false,
+    "_about": "OFF in Category 2: SL2015 gridlocks at a lane closure (see make_accident_scenarios.py)"
+  },
+  "events": [
+    {
+      "type": "accident",
+      "direction": "east",
+      "km": 25.3,
+      "lanes": [
+        1
+      ],
+      "start_s": 2400,
+      "clear_s": 4500,
+      "_about": "middle lane(s) blocked at km 5.25 after Ümitköy, eastbound"
+    }
+  ],
+  "network": {
+    "east_upstream_km": 20
+  }
+}

@@ -1,54 +1,54 @@
 """
-SÜRÜCÜ UYUMU (Senaryo Planı: uyum oranı %25/%50/%75/%100; SRS A-05)
+DRIVER COMPLIANCE (Scenario Plan: compliance 25/50/75/100%; SRS A-05)
 
-SUMO'da bir segmentin limiti düşürülünce o segmentteki HERKES yeni limite göre gider (%100 uyum).
-Uyum oranı u < 1 ise araçların (1-u) kadarı yola çıkarken "uymayan" olarak işaretlenir; bunlar dinamik
-limiti yok sayıp yasal limite göre gitmeye devam eder:
-    speedFactor = kendi_speedFactor * yasal_limit / segment_limiti
-Uymayan araçların bulunduğu segment TraCI aboneliğiyle izlenir; segment veya limit değişince güncellenir.
-Kontrolsüz senaryoda uyum uygulanmaz.
+In SUMO, when a segment's limit is lowered EVERYONE on it follows the new limit (100% compliance).
+With compliance u < 1, a share (1-u) of vehicles is marked "non-compliant" at departure; they ignore the dynamic
+limit and keep driving relative to the legal limit:
+    speedFactor = own_speedFactor * legal_limit / segment_limit
+The segment of non-compliant vehicles is tracked by TraCI subscription and updated when it or the limit changes.
+Not applied in uncontrolled runs.
 """
 import traci
 from traci import constants as tc
 
 
-class Uyum:
-    def __init__(self, oran, rng, yasal):
-        self.oran = oran
+class Compliance:
+    def __init__(self, share, rng, legal):
+        self.share = share
         self.rng = rng
-        self.yasal = yasal               # {segment_id: km/sa}
-        self.uymayan = {}                # vid -> [kendi speedFactor, bulunduğu segment]
-        self.toplam = 0
+        self.legal = legal               # {segment_id: km/h}
+        self.noncompliant = {}           # vid -> [own speedFactor, current segment]
+        self.total = 0
 
     @property
-    def etkin(self):
-        return self.oran < 1.0
+    def active(self):
+        return self.share < 1.0
 
-    def _ayarla(self, vid, seg, limitler):
-        sf, _ = self.uymayan[vid]
-        self.uymayan[vid][1] = seg
-        if seg in limitler:
-            traci.vehicle.setSpeedFactor(vid, sf * self.yasal[seg] / limitler[seg])
+    def _set(self, vid, seg, limits):
+        sf, _ = self.noncompliant[vid]
+        self.noncompliant[vid][1] = seg
+        if seg in limits:
+            traci.vehicle.setSpeedFactor(vid, sf * self.legal[seg] / limits[seg])
 
-    def adim(self, limitler):
-        if not self.etkin:
+    def step(self, limits):
+        if not self.active:
             return
         for vid in traci.simulation.getDepartedIDList():
-            self.toplam += 1
-            if self.rng.random() >= self.oran:
-                self.uymayan[vid] = [traci.vehicle.getSpeedFactor(vid), None]
+            self.total += 1
+            if self.rng.random() >= self.share:
+                self.noncompliant[vid] = [traci.vehicle.getSpeedFactor(vid), None]
                 traci.vehicle.subscribe(vid, [tc.VAR_ROAD_ID])
         for vid in traci.simulation.getArrivedIDList():
-            self.uymayan.pop(vid, None)
-        sonuc = traci.vehicle.getAllSubscriptionResults()
-        for vid, (sf, seg) in list(self.uymayan.items()):
-            yol = sonuc.get(vid, {}).get(tc.VAR_ROAD_ID)
-            if yol is not None and yol != seg and not yol.startswith(":"):
-                self._ayarla(vid, yol, limitler)
+            self.noncompliant.pop(vid, None)
+        res = traci.vehicle.getAllSubscriptionResults()
+        for vid, (sf, seg) in list(self.noncompliant.items()):
+            road = res.get(vid, {}).get(tc.VAR_ROAD_ID)
+            if road is not None and road != seg and not road.startswith(":"):
+                self._set(vid, road, limits)
 
-    def limitler_degisti(self, degisen, limitler):
-        if not self.etkin:
+    def limits_changed(self, changed, limits):
+        if not self.active:
             return
-        for vid, (sf, seg) in self.uymayan.items():
-            if seg in degisen:
-                self._ayarla(vid, seg, limitler)
+        for vid, (sf, seg) in self.noncompliant.items():
+            if seg in changed:
+                self._set(vid, seg, limits)

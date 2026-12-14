@@ -1,0 +1,80 @@
+2.1_none_uncontrolled_s1 — No-accident twin of 2.1 (same demand and drivers)
+
+  scenario                                         2.1_none
+  controller                                       uncontrolled
+  seed                                             1
+  compliance                                       1.0
+  vehicles departing in measurement window         4800
+  trips unfinished at end                          0
+  total travel time (veh·h)                        568.759
+  mean travel time (s)                             426.569
+  mean trip speed (km/h)                           79.785
+  mean time loss (s)                               8.606
+  total time loss (veh·h)                          11.475
+  stops per vehicle                                0.0
+  share of vehicles that stopped                   0.0
+  insertion delay (s)                              0.0
+  east_mean_travel_time_s                          421.695
+  east_mean_time_loss_s                            8.287
+  east_total_time_loss_h                           5.524
+  east_throughput_veh_h                            1800.0
+  west_mean_travel_time_s                          431.443
+  west_mean_time_loss_s                            8.925
+  west_total_time_loss_h                           5.95
+  west_throughput_veh_h                            1800.0
+  throughput (veh/h, both dirs)                    3600.0
+  class_artbus_vehicles                            63
+  class_artbus_mean_speed_kmh                      69.415
+  class_artbus_mean_time_loss_s                    2.108
+  class_bus_vehicles                               122
+  class_bus_mean_speed_kmh                         69.382
+  class_bus_mean_time_loss_s                       2.714
+  class_car_vehicles                               3198
+  class_car_mean_speed_kmh                         80.4
+  class_car_mean_time_loss_s                       8.476
+  class_courier_vehicles                           83
+  class_courier_mean_speed_kmh                     79.994
+  class_courier_mean_time_loss_s                   11.599
+  class_dolmus_vehicles                            60
+  class_dolmus_mean_speed_kmh                      80.416
+  class_dolmus_mean_time_loss_s                    6.558
+  class_moto_vehicles                              145
+  class_moto_mean_speed_kmh                        79.8
+  class_moto_mean_time_loss_s                      11.559
+  class_semi_vehicles                              118
+  class_semi_mean_speed_kmh                        73.953
+  class_semi_mean_time_loss_s                      17.09
+  class_shuttle_vehicles                           124
+  class_shuttle_mean_speed_kmh                     80.961
+  class_shuttle_mean_time_loss_s                   6.699
+  class_taxi_vehicles                              185
+  class_taxi_mean_speed_kmh                        80.473
+  class_taxi_mean_time_loss_s                      8.796
+  class_truck_vehicles                             198
+  class_truck_mean_speed_kmh                       79.357
+  class_truck_mean_time_loss_s                     13.232
+  class_van_vehicles                               504
+  class_van_mean_speed_kmh                         80.568
+  class_van_mean_time_loss_s                       7.166
+  speed std (space-time, km/h)                     1.426
+  within-segment speed fluctuation                 1.42
+  wave_resolution                                  100 m cell
+  mean queue (<30 km/h, km)                        0.0
+  longest queue (km)                               0.0
+  congestion events (<50 km/h, >=30 s)             0
+  backward stop-and-go waves                       0
+  mean wave amplitude (km/h)                       None
+  TTC<1.5 s events / 100 veh                       0.0
+  collisions (SUMO records)                        0
+  emergency braking                                0
+  teleports (stuck vehicles)                       0
+  collisions while moving (> 7 km/h)               0
+  collisions_side                                  0
+  emergency_braking_per_100veh                     0.0
+  lane changes / 100 veh·km                        44.026
+  chaos ratio (input, aggressive share)            0.0
+  share above limit + 10%                          0.008
+  share of headways < 1 s                          0.001
+  left-lane share                                  0.136
+  heavy vehicles in left lane (share)              0.039
+  passing on the right (share of lane changes)     0.003

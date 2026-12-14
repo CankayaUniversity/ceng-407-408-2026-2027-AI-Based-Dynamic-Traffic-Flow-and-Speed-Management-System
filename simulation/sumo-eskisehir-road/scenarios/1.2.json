@@ -1,13 +1,13 @@
 {
-  "kod": "1.2",
-  "ad": "Agresif, hızlı ve sık şerit değiştiren sürücüler",
-  "kategori": 1,
-  "kategori_adi": "Sadece ana yol – Normal trafik",
-  "oncelik": "P0",
-  "test_amaci": "Sürücü davranışının hız varyansına etkisi",
-  "talep": {
-    "dogu": "dusuk",
-    "bati": "dusuk"
+  "code": "1.2",
+  "name": "Aggressive, fast drivers who change lanes often",
+  "category": 1,
+  "category_name": "Main road only – normal traffic",
+  "priority": "P0",
+  "purpose": "Effect of driver behaviour on speed variance",
+  "demand": {
+    "east": "low",
+    "west": "low"
   },
-  "suruculer": "agresif"
+  "drivers": "aggressive"
 }

@@ -1,251 +1,1280 @@
-# SUMO Simulation of the Ankara Eskişehir Road
+# SUMO Simulation of the Ankara Eskişehir Road — v2 (Week 2: Accidents)
 
 **CENG 407/408 — AI-Based Dynamic Traffic Flow and Speed Management System**
 
-This repository contains a parametric SUMO simulation of the Eskişehir Road in Ankara (Ümitköy – Söğütözü, both directions) and the results of the first scenario category: **main road only, normal traffic (scenarios 1.1–1.7)**, run with five vehicle classes and Turkish driver behaviour, plus a **driver-chaos sweep**.
+A parametric SUMO simulation of the Eskişehir Road in Ankara (Ümitköy – Söğütözü, both directions), built as a
+**digital twin**. The data are synthetic, but every input should copy the real road as closely as data allow:
+geometry, lanes, speed limits, traffic and drivers. Every remaining assumption is listed in
+[Limitations](#limitations).
 
-> **Status (29 Nov 2026): simulation phase.** All runs use fixed speed limits (no speed control). The goal of this phase is to produce and measure the traffic problems — congestion, stop-and-go waves, risky interactions — that later phases will address.
+Version 2 adds **Category 2: accidents and obstructions (scenarios 2.1–2.6)**. It also adds an **11-class vehicle
+mix** and two "nobody is a perfect driver" behaviours: **rubbernecking** in both directions and **late merging**
+at a blocked lane.
 
-**Contents:** [Repository layout](#repository-layout) · [How to run](#how-to-run) · [Model](#model) · [Experiments](#experiments) · [Results: scenarios 1.1–1.7](#results-scenarios-11-17-10-seeds-each) · [Results: chaos sweep](#results-chaos-sweep) · [Worst-case runs](#worst-case-runs-trajectories) · [Limitations](#limitations) · [Documentation](#documentation)
+> **Status (14 Dec 2026): simulation phase, week 2 complete.**
+> - 210 runs: 21 scenarios × 10 seeds.
+> - All runs use fixed speed limits, with no speed control.
+> - Week 1 (Category 1, normal traffic) results with the old 5-class mix are in the original project.
+> - Next steps: calibration with KGM/ABB data, the week-1 rerun with the v2 mix, and week 3 (Category 3: junctions
+>   and aggressive merging from side roads).
+
+**Contents**
+- [Key findings](#key-findings)
+- [What is new in v2](#what-is-new-in-v2)
+- [Layout](#repository-layout)
+- [How to run](#how-to-run)
+- [Accident design](#accident-design)
+- [Results](#results-week-2-accidents)
+- [Summary figures](#summary-figures-10-seeds)
+- [Example run explained](#one-run-explained-24-middle-lane-seed-1)
+- [All figures](#all-figures-per-scenario-seed-1)
+- [Comparison with real data](#first-comparison-with-real-data)
+- [Limitations](#limitations)
+- [Documentation](#documentation)
+- [Sources](#sources)
 
 ---
 
 ## Key findings
 
-1. **Without a trigger, the main road does not congest.** In scenarios 1.1–1.4 no congestion event occurred in any of 40 runs; there is no bottleneck on the main carriageway.
-2. **Sudden braking creates stop-and-go waves, even when everyone follows the rules.** With calm and normal drivers only (chaos ratio 0) and sudden braking, high demand produced 31.5 congestion events and 15 backward waves per hour. The waves travel upstream at a median of **18 km/h**, matching the 15–20 km/h reported in the literature.
-3. **More "crazy" drivers mean fewer waves but far more danger.** As the share of aggressive drivers rises from 0 to 1, backward waves fall (15 → 1.5 per run at high demand), but emergency braking rises about 100-fold (2 → 197 per 100 vehicles), TTC < 1.5 s events rise 7-fold, and lane changes quadruple.
-4. **A mix is the worst case for flow.** At high demand, a 20% aggressive mix produced the most congestion (54 events, 21 waves) and the largest time loss (89 s per vehicle) of all experiments: fast and slow drivers on the same road disturb each other most.
-5. **Calm drivers reduce capacity.** At high demand with chaos 0, vehicles waited **216 s** on average to enter the road: longer headways carry fewer vehicles per hour.
-6. **Aggressive car drivers cause most collisions.** Of 128 collisions recorded over all runs, the largest group (48) is aggressive car into aggressive car. Phone-distracted drivers have more risky encounters than attentive drivers in every class (e.g. motorcycles 15.4 → 27.7 TTC events per 100 vehicles).
+A crash blocks one or two eastbound lanes 5.25 km after Ümitköy. Every crash run is compared with a **twin**: the
+same seed and the same traffic without the crash. The difference is the crash's own cost.
+
+- **Traffic volume decides everything.**
+  - Light traffic (2.1): a one-lane crash costs almost nothing. The queue stays under 0.1 km and the extra delay
+    under 10 veh·h.
+  - Medium traffic with calm drivers (2.2): ~4 km queue and 400–700 veh·h.
+  - Heavy traffic (2.4): 7.1–7.6 km queue, which reaches **~2 km past Ümitköy**, and 1,250–1,600 veh·h. The queue
+    needs 42–45 min after clearance to disappear.
+- **Two lanes blocked for 45 min (2.5)** is the worst case. The queue reaches 11 km, ~5.8 km past Ümitköy, with
+  ~2,000 veh·h of extra delay. In none of the 10 seeds had the queue dissolved by the end of the simulation.
+- **Opening one lane early helps (2.6).** When the middle lane reopens after 20 min, the queue stops at 6.9 km and is
+  gone ~31 min after clearance.
+- **The middle lane is the worst lane to lose in dense traffic.** Its drivers leave to both sides, mostly at the
+  last moment, and the flow past the crash is the lowest.
+  - 2.2: 717 veh·h vs 411 for the right lane (+74%).
+  - 2.4: 1,603 vs 1,250 (+28%).
+  - In light traffic it is the easiest lane to lose.
+- **Aggressive drivers keep traffic moving but are much less safe.** 2.3 has the same traffic as 2.2 but aggressive
+  drivers.
+  - With short headways, two lanes carry ~3,500 veh/h and almost no queue forms (0.15–0.35 km).
+  - Near misses are 4–10× higher, and there are 5–7 collisions while moving per run compared with about 1.
+- **Rubbernecking on the opposite carriageway is a real cost.** No lane is blocked there, yet speed drops 3.5–7 km/h,
+  or 18 km/h with aggressive, filming drivers. In heavy traffic this alone builds a 3.5–4.2 km queue and costs
+  260–360 veh·h, about a fifth of the crash-side delay.
+- **Zipper merging in queues.** In a standing queue 56–90% of drivers leave the blocked lane in the last 50 m,
+  calm drivers included, because the queue carries everyone to the front.
 
 ---
+
+## What is new in v2
+
+| Topic | Week 1 | v2 |
+|---|---|---|
+| Vehicle classes | car 82%, motorcycle 4%, bus 4%, truck 6%, semi-trailer 4% | **11 classes:** car 66.5%, light commercial van 10%, taxi 4%, shuttle (servis) 3%, dolmuş 1%, motorcycle 3%, courier motorcycle 1.5%, city bus 3%, articulated bus 1%, truck 4.5%, semi-trailer 2.5% |
+| Professional drivers | – | Taxi, dolmuş, shuttle and courier drivers are aggressive twice as often as the scenario's chaos ratio. |
+| Rubbernecking | – | Drivers slow down to look at a crash, **also on the opposite carriageway**: calm 15%, normal 30%, aggressive 50%, heavy vehicles 20% (reckless 40%). Phone users look 1.5× as often and film it, which means slower and longer. |
+| Merge timing | – | A driver notices a blocked lane at calm 300 m, normal 150 m, aggressive 40 m. Calm drivers leave the lane early; aggressive ones dive in at the last moment. |
+| Accidents | – | 16 crash variants (right / middle / left lane, two-lane closures, staged clearance) and 5 no-crash twins, 10 seeds each |
+| Road | Ümitköy – Söğütözü (~9.3 km) | For 2.2, 2.4, 2.5 and 2.6 the eastbound road is **extended 20 km beyond Ümitköy** with the real D200 geometry (OpenStreetMap) and **real speed limits** (82 km/h for 6.9 km, then 110 km/h) |
+| Measures | speed, flow, density, waves, safety | Adds: queue length and growth, dissipation, recovery, discharge flow, opposite-side speed drop and queue, rubberneckers, merge distance, **extra delay vs. the twin** |
+| Safety measurement (SSM) | whole road | Only around the crash. In long queues SUMO's SSM kept every encounter in memory and passed 4 GB per run. |
+| Figures | – | Every figure states its question, how to read it and which direction is better (↑/↓). There are 6 ten-seed summary figures and 9 figures per run. |
+| Code and outputs | partly Turkish | **All English** |
+
+Details and sources: [`docs/vehicle_and_driver_model.md`](docs/vehicle_and_driver_model.md),
+[`docs/accident_model.md`](docs/accident_model.md).
 
 ## Repository layout
 
 ```
 run.sh              single entry point (see below)
-scenarios/          scenario settings (JSON): defaults.json + one file per scenario; sweep/ = chaos sweep
-src/                all Python code
-  build_network.py    layer 1  road network (main road, 500 m segments)
-  vehicles.py         layer 2  vehicle classes (size, acceleration, lateral behaviour)
-  drivers.py          layer 3  driver profiles, chaos ratio, distracted drivers
+scenarios/          defaults.json + one JSON file per scenario (1.x, 2.x); sweep/ = chaos sweep
+src/
+  build_network.py    layer 1  road network (main road, 500 m segments; optional 20 km OSM extension beyond Ümitköy)
+  vehicles.py         layer 2  11 vehicle classes
+  drivers.py          layer 3  driver profiles, distraction, rubbernecking share, merge warning distance
   demand.py                    vehicle class × driver profile × demand -> SUMO route file
-  events.py           layer 4  events (sudden braking)
-  control/            layer 5  speed controllers, safety filter, compliance (not used in this phase)
-  forecast.py                  forecasters (placeholder for later phases)
-  simulation.py                runs a scenario with SUMO + TraCI
-  make_sweep.py                generates the chaos-sweep scenarios
-  analysis/           metrics, wave detection, per-run plots, multi-run analysis, comparisons
-sumo/               SUMO inputs: network/ (generated network + segment table), textures/, gui_settings.xml
-outputs/            raw run outputs: outputs/<scenario>/uncontrolled_s<seed>/   (~2.9 GB, not needed in git)
-figures/            all figures (this README embeds them)
-docs/               driver definitions, tools and methods, dataset and preprocessing (Turkish)
+  events.py           layer 4  sudden braking, accident (lane blocking, merging, rubbernecking, clearance)
+  control/            layer 5  speed controllers (not used in this phase)
+  simulation.py                runs one scenario with SUMO + TraCI
+  make_accident_scenarios.py   writes the Category 2 scenario files
+  make_sweep.py                writes the chaos-sweep scenarios
+  analysis/           metrics, wave detection, per-run figures, multi-seed analysis, reports
+    make_week2_report.py       -> Week2_results_summary.pdf (English, not in the repo)
+sumo/               network/ (generated networks, segment tables, source/ = OSM extension data), textures/, gui_settings.xml
+outputs/            raw run outputs, outputs/<scenario>/uncontrolled_s<seed>/ (not in git: ~19 GB, shared as a zip)
+figures/            figures/<scenario>/uncontrolled_s1/ = per-run figures; figures/week2/ = 10-seed analysis + summary.csv
+docs/               vehicle and driver model, accident model, tools and methods, dataset and preprocessing
+OUTPUTS_README.txt  description of every raw output file (shipped with the output zip)
 ```
 
 ## How to run
 
-SUMO 1.28 (Flatpak `org.eclipse.sumo`) runs the simulation; system Python with matplotlib/numpy draws the figures.
+SUMO 1.28 (Flatpak `org.eclipse.sumo`) runs the simulation. The system Python with matplotlib and numpy draws the
+figures. The two PDF reports also need `reportlab`.
 
 ```bash
-./run.sh sim 1.7 --seed 4                          # one scenario run -> outputs/ + figures/
-./run.sh sim 1.1 --gui                             # watch in sumo-gui
-./run.sh coklu 1.1 1.2 1.3 1.4 1.5 1.6 1.7 --seedler "1 2 3 4 5 6 7 8 9 10"   # many seeds, sequential
-./run.sh coklu $(python3 src/make_sweep.py) --seedler "1 2"                    # chaos sweep
-python3 src/analysis/multi_run.py senaryo 1.1 1.2 1.3 1.4 1.5 1.6 1.7          # -> figures/multi_seed/
-python3 src/analysis/multi_run.py tarama                                       # -> figures/chaos_sweep/
-flatpak run --command=python3 --filesystem=home org.eclipse.sumo src/simulation.py 1.7 --seed 4 --yorunge
-python3 src/analysis/plots.py 1.7 --seed 4         # per-run figures, incl. trajectories
+python3 src/make_accident_scenarios.py                       # writes scenarios/2.x_*.json
+./run.sh sim 2.4_M --seed 1 --trajectories                   # one run -> outputs/ + figures/ (incl. 11_accident.png)
+./run.sh sim 2.4_M --gui                                     # watch it in sumo-gui
+./run.sh multi 2.4_none 2.4_R 2.4_M 2.4_L --seeds "1 2 3"    # many seeds, sequential
+./run.sh analyse week2                                       # -> figures/week2/
+./run.sh plots 2.4_M --seed 1                                # redraw the figures of one run
+python3 src/analysis/make_week2_report.py                    # English summary PDF
 ```
 
-Runs are deterministic: the same scenario and seed reproduce the same result, and every run folder stores `manifest.json` with all settings and the exact SUMO command. Heavy runs should not be started in parallel on a 16 GB machine.
+Runs are deterministic: the same scenario and seed give the same result. Every run folder stores `manifest.json`
+with all settings and the exact SUMO command. One Category 2 run needs about 1 GB of memory and 2–14 minutes. The
+210 runs took ~5 hours with 4 parallel workers.
 
-## Model
+## Accident design
 
-| Layer | Setting |
-|---|---|
-| Road | Eskişehir Road main carriageway, eastbound 9.33 km, westbound 9.53 km, 3 lanes, 82 km/h; no ramps or junctions (Category 1); 500 m segments, each one SUMO edge |
-| Vehicles | car 82%, motorcycle 4%, bus 4%, truck 6%, semi-trailer 4% (assumed from TÜİK/KGM statistics) |
-| Drivers | calm / normal / aggressive profiles (Krauss car-following, SL2015 sublane lane changing) |
-| Chaos ratio | share of aggressive drivers (KGM's "chaos" metric; *delilik oranı*); the same share of heavy-vehicle drivers leave the right lane |
-| Turkish behaviours | speeding up to the 10% fine threshold, tailgating, aggressive gap acceptance and fast lateral moves, left-lane hogging, passing on the right, phone distraction (5–20%, SUMO *driverstate* device), motorcycles riding between lanes |
-| Events | sudden braking: every 1.5–2.5 min per direction, one vehicle in every lane brakes to 10 km/h in mid-corridor (km ~3.5–6) |
-| Measurement | 600 s warm-up, 3,600 s measurement; 500 m segments and 100 m per-lane cells every 10 s; trips, lane changes, SSM conflicts (TTC, DRAC), collisions |
+| Code | Situation | Demand (veh/h per direction) | Drivers | Variants | Map | Blocked |
+|---|---|---|---|---|---|---|
+| 2.1 | one-lane crash, calm traffic | 1,800 | calm | R · M · L | 10 km | 35 min |
+| 2.2 | one-lane crash, medium demand | 3,600 | calm | R · M · L | 30 km | 35 min |
+| 2.3 | one-lane crash, aggressive drivers | 3,600 | aggressive | R · M · L | 10 km | 35 min |
+| 2.4 | one-lane crash, heavy mixed traffic | 5,100 | mixed (30/50/20) | R · M · L | 30 km | 35 min |
+| 2.5 | major crash, two lanes | 5,100 | mixed | RM · ML | 30 km | 45 min |
+| 2.6 | staged clearance and recovery | 4,400 | mixed | RM · ML | 30 km | 2 lanes 20 min → 1 lane 15 min → open |
 
-Parameter tables and data sources: [`docs/driver_definitions_TR.md`](docs/driver_definitions_TR.md).
+R = right lane, M = middle, L = left. RM = right + middle (left stays open); ML = middle + left (right stays open).
+Mixed drivers = 30% calm, 50% normal, 20% aggressive.
 
-## Experiments
+- **Place:** eastbound (towards Söğütözü), 5.25 km after Ümitköy. The westbound carriageway passes the same point
+  across the median. No lane is blocked there; only rubbernecking acts.
+- **Crash mechanics:**
+  - The first vehicle(s) in the chosen lane(s) brake at 7.5 m/s² and stop, which blocks the lane until clearance.
+  - Drivers in the blocked lane notice it at their own warning distance. They slow to ≤ 40 km/h at a comfortable
+    2 m/s² and merge when SUMO's lane-change model finds a gap; no lane change is forced.
+  - Rubbernecking drivers slow to 55–80% of their speed for 3–6 s, but never below 15 km/h.
+- **Durations** follow incident statistics:
+  - One-lane crashes: 35 min (Atlanta mean 39 / median 35 min; TxDOT 34.6 min).
+  - Two-lane crashes: 45 min (Atlanta 46 min).
+- **Twins:** every scenario has a no-crash twin with the same demand, drivers and seeds. The same seed creates the
+  same vehicles, so "crash run − twin run" isolates the crash's own cost. The twin of 2.5 is 2.4_none.
+- **Road extension:** in seed-1 tests the queues of 2.2 (4.5 km) and 2.4 (5.2 km) reached the start of the map at
+  Ümitköy. For 2.2, 2.4, 2.5 and 2.6 (and their twins) the eastbound road therefore continues 20 km further west
+  along the real D200 (Dumlupınar Bulvarı) from OpenStreetMap.
+  - Real speed limits: 82 km/h for the first 6.9 km before Ümitköy, 110 km/h beyond.
+  - The main road keeps 3 lanes. The 4–5 lanes OSM shows at interchanges are auxiliary lanes and are dropped.
+  - The crash sits at km 25.3 of that map. Warm-up is 30 min and the crash starts at minute 40.
+  - 2.1 and 2.3 have short queues and stay on the original 10 km map, where the crash starts at minute 20.
+- **Sublane model off** in Category 2. SUMO's SL2015 gridlocked at a lane closure: waiting vehicles half-blocked the
+  open lanes. Week 1 keeps it on.
+- **SSM limited** to the crash area: 2 km before to 0.5 km after it, plus the opposite side within 700 m.
 
-| Experiment | Runs | Purpose |
+## Results: week 2 (accidents)
+
+The table shows the mean of 10 seeds.
+- **Queue:** road slower than 30 km/h before the crash.
+- **Not gone:** the queue was still there when the simulation ended.
+- **Extra delay:** vehicle-hours lost compared with the same seed without a crash.
+- **Late merges:** share of drivers leaving the blocked lane in the last 50 m.
+- **Near misses:** TTC < 1.5 s around the crash, with 20% of vehicles equipped.
+- **Collisions moving:** SUMO collisions above 7 km/h on the whole road.
+
+All measures with standard deviations, min and max are in [`figures/week2/summary.csv`](figures/week2/summary.csv).
+
+| Run | Blocked | Max queue (km) | Queue gone after clearance (min) | Extra delay, crash side (veh·h) | Flow past crash before → during (veh/h) | Opposite: speed drop (km/h) / queue (km) | Extra delay, opposite (veh·h) | Late merges | Near misses | Collisions moving |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2.1 | right | 0.09 | 0 | 8 | 1,812 → 1,778 | 3.7 / 0.0 | ≈ 0 | 13% | 64 | 0.2 |
+| 2.1 | middle | 0.01 | 0 | 2 | 1,815 → 1,799 | 3.5 / 0.0 | ≈ 0 | 3% | 2 | 0.0 |
+| 2.1 | left | 0.08 | 0 | 9 | 1,815 → 1,774 | 3.6 / 0.0 | ≈ 0 | 24% | 88 | 0.5 |
+| 2.2 | right | 4.07 | 16 | 411 | 3,617 → 2,158 | 6.8 / 0.0 | ≈ 0 | 56% | 51 | 0.5 |
+| 2.2 | middle | 4.62 | 21 | 717 | 3,622 → 1,589 | 6.6 / 0.0 | ≈ 0 | 89% | 134 | 0.5 |
+| 2.2 | left | 3.85 | 16 | 491 | 3,612 → 2,006 | 6.6 / 0.1 | ≈ 0 | 57% | 52 | 1.1 |
+| 2.3 | right | 0.35 | 0 | 33 | 3,602 → 3,488 | 17.9 / 0.1 | ≈ 0 | 14% | 553 | 4.8 |
+| 2.3 | middle | 0.15 | 0 | 16 | 3,602 → 3,563 | 17.9 / 0.1 | ≈ 0 | 20% | 467 | 7.1 |
+| 2.3 | left | 0.35 | 1 | 36 | 3,597 → 3,480 | 17.9 / 0.0 | ≈ 0 | 16% | 570 | 5.6 |
+| 2.4 | right | 7.27 | 41 | 1,250 | 5,049 → 2,541 | 6.8 / 3.6 | 269 | 59% | 140 | 5.7 |
+| 2.4 | middle | 7.57 | 45 | 1,603 | 4,907 → 1,893 | 7.0 / 3.5 | 260 | 86% | 208 | 1.3 |
+| 2.4 | left | 7.14 | 42 | 1,418 | 4,910 → 2,318 | 7.1 / 3.5 | 260 | 56% | 209 | 5.3 |
+| 2.5 | right + middle | 10.99 | not gone | 1,956 | 5,049 → 1,063 | 6.9 / 4.2 | 363 | 86% | 183 | 2.8 |
+| 2.5 | middle + left | 10.88 | not gone | 2,060 | 4,907 → 773 | 7.0 / 4.2 | 358 | 90% | 144 | 3.1 |
+| 2.6 | right + middle | 6.87 | 31 | 1,198 | 4,403 → 1,019 | 9.5 / 0.6 | 20 | 45% | 158 | 3.9 |
+| 2.6 | middle + left | 6.85 | 32 | 1,350 | 4,403 → 800 | 9.5 / 0.6 | 20 | 52% | 179 | 4.2 |
+
+**How far does the queue reach?** On the extended map Ümitköy lies 5.25 km before the crash (map km 20.05; crash at
+km 25.3).
+
+| Scenario | Longest queue | End of the queue |
 |---|---|---|
-| Scenarios 1.1–1.7 × 10 seeds | 70 | mean ± spread, worst case per scenario |
-| Chaos sweep: chaos 0, 0.2, 0.4, 0.6, 0.8, 1.0 × demand medium-high, high × 2 seeds, with sudden braking | 24 | does traffic come from "crazy" drivers or also from rule-following ones? |
-| Worst seeds re-run with 1 s trajectory recording | 6 | how congestion and collisions build up, vehicle by vehicle |
+| 2.2 medium traffic | 3.9–4.6 km | stops ~0.6 km before Ümitköy |
+| 2.4 heavy traffic | 7.1–7.6 km | **1.9–2.3 km past Ümitköy** (towards Eskişehir) |
+| 2.6 staged clearance | 6.9 km | ~1.6 km past Ümitköy |
+| 2.5 two lanes, 45 min | 10.9–11.0 km | **~5.8 km past Ümitköy** |
 
-| Scenario | Demand (veh/h/direction) | Drivers | Chaos ratio | Event |
-|---|---|---|---|---|
-| 1.1 Calm, rule-following drivers | 1,800 | calm | 0 | – |
-| 1.2 Aggressive drivers, frequent lane changes | 1,800 | aggressive | 1.0 | – |
-| 1.3 Normal daily traffic | 3,600 | calm | 0 | – |
-| 1.4 Normal traffic, mixed drivers | 3,600 | 30% calm, 50% normal, 20% aggressive | 0.2 | – |
-| 1.5 Heavy main-road traffic | 5,100 | calm | 0 | – |
-| 1.6 Heavy traffic, aggressive drivers | 5,100 | aggressive | 1.0 | – |
-| 1.7 Sudden braking and traffic waves | 4,400 | mixed | 0.2 | sudden braking |
+On the original 10 km map, the queues of 2.4 and 2.5 would have been cut at the map edge.
 
----
+### Summary figures (10 seeds)
 
-## Results: scenarios 1.1–1.7 (10 seeds each)
+#### 1 · How much does a crash cost?
 
-Mean ± standard deviation over 10 seeds; maximum in brackets.
+![crash impact](figures/week2/1_crash_impact.png)
 
-| Scenario | Congestion events | Backward waves | Collisions | Emergency braking /100 veh | TTC<1.5 s /100 veh | Speed std (km/h) | Mean speed (km/h) | Time loss (s/veh) | Insertion delay (s) |
-|---|---|---|---|---|---|---|---|---|---|
-| 1.1 | 0 | 0 | 0 | 0 | 0.06 | 1.7 | 78.0 | 17.5 | 0 |
-| 1.2 | 0 | 0 | 0 | 18.3 ± 1.1 | 1.0 ± 0.7 | 3.2 | 92.4 | 12.3 | 0 |
-| 1.3 | 0 | 0 | 0.4 ± 1.0 [3] | 0.01 | 0.13 | 1.9 | 76.0 | 29.2 | 0 |
-| 1.4 | 0 | 0 | 0.2 ± 0.4 [1] | 5.6 ± 0.4 | 1.0 ± 0.3 | 2.7 | 80.0 | 32.8 | 0 |
-| 1.5 | 1.6 ± 1.1 [3] | 0 | 0.3 ± 0.5 [1] | 0.3 | 0.14 | 3.9 | 69.1 | 73.9 | 28 ± 27 [73] |
-| 1.6 | 0.1 [1] | 0 | **2.4 ± 2.7 [8]** | **194 ± 5** | **12.4 ± 1.2** | 4.0 | 84.9 | 43.4 | 0.2 |
-| 1.7 | **22.4 ± 3.6 [27]** | **5.3 ± 2.4 [10]** | 1.5 ± 1.3 [3] | 9.6 ± 0.6 | 2.6 ± 0.5 | 3.9 | 77.0 | 49.2 | 0.2 |
+- **How to read it:** one colour per blocked lane; each dot is a seed and the bar is the mean. The dots lie close
+  together, so the results are reproducible and do not depend on luck.
+- **Queue and delay (top row):**
+  - Light traffic (2.1): almost nothing.
+  - Medium traffic: 4 km and 400–700 veh·h.
+  - Heavy traffic: 7 km and up to 1,600 veh·h.
+  - Two lanes blocked (2.5): 11 km and 2,000 veh·h.
+  - Demand grows ~2.8× (1,800 → 5,000 veh/h), but delay grows by a factor of hundreds. Once the open lanes are over
+    capacity, the queue grows every minute.
+- **Queue gone after clearance:** 15–21 min at medium traffic and 42–45 min at heavy traffic. A 35-minute crash
+  therefore affects the road for ~80 minutes. In 2.5 (✗) the queue never dissolved.
+- **Flow past the crash:** the same two open lanes carry ~1,600–2,200 veh/h with calm drivers but ~3,500 veh/h with
+  aggressive drivers (2.3). Driver behaviour changes the remaining capacity by ~1.7×. With one lane left (2.5, 2.6),
+  only 800–1,000 veh/h get through.
+- **Opposite side:** the rubbernecking speed drop is largest with aggressive drivers (2.3, 18 km/h). It turns into
+  real delay only when the opposite side is near capacity (2.4, 2.5).
 
-**Measured driver behaviour** (mean over seeds) — the input chaos ratio shows up on the road:
+#### 2 · How does the queue grow and dissolve?
 
-| Scenario | Above limit + 10% | Headway < 1 s | Left-lane share | Heavy vehicles in left lane | Passing on the right (share of lane changes) |
-|---|---|---|---|---|---|
-| 1.1 calm | 0.6% | 0.2% | 4% | 2% | 0% |
-| 1.2 aggressive | 58% | 15% | 36% | 6% | 44% |
-| 1.4 mixed | 8% | 9% | 30% | 7% | 27% |
-| 1.6 aggressive, heavy | 31% | 43% | 36% | 13% | 48% |
-| 1.7 mixed + braking | 4% | 11% | 35% | 10% | 33% |
+![queue over time](figures/week2/2_queue_over_time.png)
 
-### Spread over seeds
+- **How to read it:** x = 0 is the moment the lane is blocked. The line is the mean of 10 seeds and the band spans
+  the lowest to the highest seed.
+- **Growth:** while blocked, the queue grows almost linearly: ~8 km/h in 2.2, ~13 km/h in 2.4 and ~15 km/h in 2.5.
+  This is the shock wave set by demand minus the flow that can pass the crash.
+- **Dissolving:** after clearance the queue detaches from the crash and dissolves from its front while new
+  vehicles still join at its back. In heavy traffic this takes 40+ minutes.
+- **Lanes:** the middle-lane closure (orange) gives the longest and slowest-dissolving queue in 2.2 and 2.4.
+- **Note the y-axes:** the 2.1 and 2.3 queues are only 0.1–0.35 km, a few cars.
 
-Single runs differ a lot for rare events (1.6 collisions range from 0 to 8), which is why every scenario was run with 10 seeds. Each dot is one seed; the label marks the worst seed.
+#### 3 · Does it matter which lane is blocked?
 
-![Distribution over seeds](figures/multi_seed/1_seed_distribution.png)
+![which lane](figures/week2/3_which_lane.png)
 
-### Where traffic builds up
+- **How to read it:** the number in each cell is the real value. The colour compares the three lanes within one
+  scenario: red = worse than that scenario's mean.
+- **Dense traffic (2.2, 2.4):** the **middle lane is the worst** to lose, with the longest queue, the most delay and
+  the most late merges. Its drivers merge to both sides and disturb both open lanes.
+- **Light traffic (2.1):** the **middle lane is the easiest** to lose (3% late merges), because drivers split to
+  both sides without conflict.
+- **Right lane:** losing it is the mildest in dense traffic and keeps the highest flow past the crash. A likely
+  reason is that slow heavy vehicles are the ones that must merge, while the faster lanes keep flowing.
 
-Congestion in 1.7 starts in the sudden-braking zone (km ~3.5–6) in both directions. In 1.5 the slowdown sits at the entry point (km 0), where vehicles are inserted into dense traffic — partly a boundary artefact (hatched).
+#### 4 · Rubbernecking
 
-![Where traffic builds up](figures/multi_seed/2_where_it_builds_up.png)
+![rubbernecking](figures/week2/4_rubbernecking.png)
 
-### How traffic builds up
+- **Left: speed on the opposite carriageway at the crash location.**
+  - No lane is blocked there, yet speed drops as soon as the crash happens and stays lower until clearance.
+  - In 2.4 and 2.5 it drops again after clearance (~57 km/h). The queue built by rubbernecking drains past the
+    scene in dense traffic, and speed recovers after ~20 minutes.
+- **Middle: drivers who slowed down to look.**
+  - In the crash direction few drivers look in dense traffic, because they are already crawling below 15 km/h.
+  - On the opposite side 170–1,100 drivers per run look. The most look in 2.3, where aggressive drivers look and
+    film more often.
+- **Right: extra delay on the opposite side.** It is ~0 at low and medium traffic but 260–360 veh·h in heavy
+  traffic: a second, invisible queue caused only by curiosity.
+- **Compared with the literature:** Knoop et al. (2008) measured a ~50% capacity loss on the opposite carriageway.
+  Our effect is milder; their crashes were on faster motorways with very visible scenes.
 
-Almost all congestion in 1.7 is triggered by sudden braking; 1.5's few events are spontaneous and long (the entry queue). About a quarter of the 1.7 events become backward-travelling stop-and-go waves; they move upstream at a median of 18 km/h.
+#### 5 · Where do drivers leave the blocked lane?
 
-![How traffic builds up](figures/multi_seed/3_how_it_builds_up.png)
+![merging](figures/week2/5_merging.png)
 
-The average sudden-braking event slows traffic by about 15 km/h around the braking platoon; the disturbance usually dies out within a few hundred metres upstream, and only some events grow into waves:
+- **Left: distance at which each driver class leaves the blocked lane, pooled over all runs.**
+  - This panel mixes scenarios. Most aggressive-driver merges come from 2.3, where there is no queue and they change
+    lanes early to overtake.
+  - Use the right panel for a fair comparison.
+- **Right: share of "diving in" within the last 50 m, per scenario.**
+  - Light traffic: few late merges.
+  - Standing queues (2.2, 2.4, 2.5): 60–98% of most classes merge in the last 50 m, calm drivers included.
+  - Aggressive drivers are the exception (35–65%): they force their way out earlier.
+- **Conclusion:** in a queue, late merging comes from the traffic state, not the driver's character. Driver
+  differences only show while traffic flows freely.
 
-![Sudden braking effect, scenario 1.7](figures/1.7/uncontrolled_s1/9_sudden_braking_effect.png)
+#### 6 · Safety around the crash
 
-### Who endangers whom
+![safety](figures/week2/6_safety.png)
 
-Aggressive car drivers are involved in most risky encounters and collisions; phone-distracted drivers have more TTC events than attentive ones in every class. Motorcycle values are inflated by an SSM limitation (see [Limitations](#limitations)).
+- **Left: near misses (TTC < 1.5 s) within ~1 km before the crash.** Aggressive drivers (2.3) have by far the
+  most, although their queue is the shortest: traffic keeps flowing fast with short gaps.
+- **Middle: SUMO collision records near the crash.** They grow with the queue. Most are slow rear-end touches
+  while merging, often by phone-distracted drivers.
+- **Right: collisions while moving (> 7 km/h) on the whole road.** The dashed line is the no-crash twin. The crash
+  adds secondary collisions: 1–6 per run in dense traffic and 5–7 with aggressive drivers.
 
-![Risk matrix](figures/multi_seed/4_risk_matrix.png)
+### One run explained (2.4, middle lane, seed 1)
 
-### Vehicle classes and lane use
+![2.4_M accident](figures/2.4_M/uncontrolled_s1/11_accident.png)
 
-Buses stay in the right lane at about 69 km/h; trucks and semi-trailers run 2–16 km/h slower than cars; aggressive drivers fill the left lane.
+- **A:** time–space map; red = standing vehicles. The queue grows back from the crash at km 25.3 and passes
+  Ümitköy (dotted line). After clearance it detaches and travels backwards while it dissolves.
+- **B:** the queue reached 6.5 km and was gone 44 min after clearance. The flow past the crash fell from 5,424 to
+  1,957 veh/h. Upstream speed was not back to 90% of normal by the end of demand.
+- **C:** on the opposite side 484 drivers looked and speed dropped ~6 km/h.
+- **D:** 86% of the 236 drivers leaving the blocked lane did so in the last 50 m.
 
-![Vehicle classes, scenario 1.4](figures/1.4/uncontrolled_s1/6_vehicle_classes.png)
+![2.4_M time-space](figures/2.4_M/uncontrolled_s1/1_time_space.png)
 
-![Lane changes, scenario 1.6](figures/1.6/uncontrolled_s1/8_lane_changes.png)
+- **Eastbound:** the colour change at km ~13 is the real speed-limit change (110 → 82 km/h).
+- **Westbound:** the red wedge behind the point opposite the crash (km 4.2) is a **queue caused only by
+  rubbernecking**. It reaches the start of the westbound map, so the real opposite queue may be longer than measured.
 
-### Scenario comparison (seed 1)
+![2.4_M lanes](figures/2.4_M/uncontrolled_s1/7_lane_time_space.png)
 
-![Scenario comparison](figures/comparison/1.1_1.2_1.3_1.4_1.5_1.6_1.7__uncontrolled_s1.png)
+- **Crash direction:** all three lanes stop, not only the blocked one, because merging vehicles cut into the open
+  lanes.
+- **Opposite direction:** the left (median-side) lane slows most, as observed by Knoop et al. (2008).
 
-![Chaos panel, seed 1](figures/comparison/1.1_1.2_1.3_1.4_1.5_1.6_1.7__uncontrolled_s1__chaos.png)
+![2.4_M travel times](figures/2.4_M/uncontrolled_s1/4_travel_times.png)
 
----
+- **Eastbound** (30 km): the mean travel time is 39.3 min. Vehicles that started just after the crash needed ~44 min
+  instead of ~21 min.
+- **Westbound:** rubbernecking raises the travel time from ~7.5 to ~13 min.
 
-## Results: chaos sweep
+### All figures per scenario (seed 1)
 
-Same road and sudden braking as 1.7; only the share of aggressive drivers and the demand change (2 seeds per point).
+Every run produces the same set of figures, listed below. Click a scenario to open its figures. The no-crash twins
+have the same figures except the crash summary.
 
-| Chaos ratio | Demand | Congestion events | Backward waves | Collisions | Emergency braking /100 veh | TTC<1.5 s /100 veh | Mean speed (km/h) | Time loss (s/veh) | Insertion delay (s) |
-|---|---|---|---|---|---|---|---|---|---|
-| 0.0 | medium-high | 24.0 | 11.0 | 2.0 | 0.6 | 1.3 | 76.2 | 45.0 | 0.2 |
-| 0.2 | medium-high | 22.5 | 6.0 | 1.0 | 9.5 | 2.5 | 77.1 | 48.5 | 0.2 |
-| 0.4 | medium-high | 20.5 | 4.0 | 2.0 | 28.4 | 4.2 | 78.6 | 49.3 | 0.2 |
-| 0.6 | medium-high | 19.0 | 2.0 | 4.0 | 52.0 | 6.5 | 80.9 | 46.1 | 0.2 |
-| 0.8 | medium-high | 17.0 | 1.5 | 2.5 | 76.3 | 8.5 | 83.3 | 42.7 | 0.2 |
-| 1.0 | medium-high | 7.5 | 1.0 | 2.0 | 147 | 11.4 | 86.3 | 37.7 | 0.2 |
-| 0.0 | high | 31.5 | 15.0 | 4.5 | 2.1 | 2.5 | 73.7 | 59.5 | **216** |
-| 0.2 | high | **54.0** | **21.0** | 6.0 | 17.5 | 4.1 | 70.7 | **88.9** | 59 |
-| 0.4 | high | 47.0 | 13.0 | 3.5 | 46.6 | 9.1 | 72.4 | 86.3 | 16 |
-| 0.6 | high | 43.5 | 13.5 | 4.0 | 83.5 | 14.0 | 76.2 | 71.9 | 0.2 |
-| 0.8 | high | 34.0 | 7.5 | 3.5 | 110 | 13.4 | 80.3 | 57.6 | 0.2 |
-| 1.0 | high | 17.5 | 1.5 | 6.0 | **197** | **17.9** | 84.3 | 46.4 | 0.2 |
+| File | What it shows |
+|---|---|
+| `11_accident.png` | crash summary: A queue map, B queue length and upstream speed, C opposite-side rubbernecking, D where drivers merge |
+| `1_time_space.png` | time–space speed map of both directions (red = slow) |
+| `7_lane_time_space.png` | the same per lane |
+| `3_segment_speeds.png` | speed of every 500 m segment over time |
+| `2_fundamental_diagram.png` | flow–density and speed–density; top of the curve = capacity |
+| `4_travel_times.png` | travel time distribution and travel time by departure time |
+| `6_vehicle_classes.png` | lane use, speed and time headway per vehicle class |
+| `8_lane_changes.png` | where and why vehicles change lanes; lane changes per driver class |
+| `10_trajectories.png` | vehicle trajectories around the crash (first 10 minutes), by speed and by driver class |
 
-- **Rule-following traffic also congests.** At chaos 0 the sudden-braking events alone create 24–31 congestion events and 11–15 waves per run.
-- **Chaos lowers waves but raises danger.** Aggressive drivers keep short headways, so the road carries more vehicles faster (mean speed +10 km/h from chaos 0 to 1) and disturbances are absorbed instead of queuing; the price is a 100-fold rise in emergency braking and 7-fold rise in risky encounters.
-- **The mixed road is the worst for flow.** At high demand, 20–40% aggressive drivers produce the most congestion and time loss.
-- **Collisions show no clear trend** with 2 seeds per point (1–6 per run); more seeds are needed for this rare outcome.
 
-![Chaos effect](figures/chaos_sweep/5_chaos_effect.png)
+### 2.1 — one-lane crash, light traffic, calm drivers
 
-![Measured chaos](figures/chaos_sweep/6_measured_chaos.png)
+<details>
+<summary><b>2.1_none</b> — no-crash twin (seed 1)</summary>
 
-![Where traffic builds up, sweep](figures/chaos_sweep/2_where_it_builds_up.png)
+**Time–space speed map of both directions** (`1_time_space.png`)
 
-![How traffic builds up, sweep](figures/chaos_sweep/3_how_it_builds_up.png)
+![2.1_none 1_time_space.png](figures/2.1_none/uncontrolled_s1/1_time_space.png)
 
----
+**Time–space speed map per lane** (`7_lane_time_space.png`)
 
-## Worst-case runs (trajectories)
+![2.1_none 7_lane_time_space.png](figures/2.1_none/uncontrolled_s1/7_lane_time_space.png)
 
-The runs with the most congestion or collisions were re-run with 1-second trajectory recording. In the trajectory plots, each line is a vehicle; a wave appears as a red band moving down (upstream) over time.
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
 
-**Most waves of all 1.1–1.7 runs — scenario 1.7, seed 4 (26 congestion events, 10 waves).** Two sudden-braking events (▼) each start a backward-moving slowdown:
+![2.1_none 3_segment_speeds.png](figures/2.1_none/uncontrolled_s1/3_segment_speeds.png)
 
-![Trajectories 1.7 seed 4](figures/1.7/uncontrolled_s4/10_trajectories.png)
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
 
-![Time–space 1.7 seed 4](figures/1.7/uncontrolled_s4/1_time_space.png)
+![2.1_none 2_fundamental_diagram.png](figures/2.1_none/uncontrolled_s1/2_fundamental_diagram.png)
 
-**Rule-following traffic with waves — sweep chaos 0, high demand, seed 1 (33 events, 17 waves, no aggressive drivers):**
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
 
-![Trajectories chaos 0](figures/sweep/c000_high/uncontrolled_s1/10_trajectories.png)
+![2.1_none 4_travel_times.png](figures/2.1_none/uncontrolled_s1/4_travel_times.png)
 
-**Most congestion of all experiments — sweep chaos 0.2, high demand, seed 1 (62 events, 27 waves):**
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
 
-![Trajectories chaos 0.2](figures/sweep/c020_high/uncontrolled_s1/10_trajectories.png)
+![2.1_none 6_vehicle_classes.png](figures/2.1_none/uncontrolled_s1/6_vehicle_classes.png)
 
-![Lane time–space chaos 0.2](figures/sweep/c020_high/uncontrolled_s1/7_lane_time_space.png)
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
 
-**Most collisions — scenario 1.6, seed 10 (8 collisions, all drivers aggressive):**
+![2.1_none 8_lane_changes.png](figures/2.1_none/uncontrolled_s1/8_lane_changes.png)
 
-![Trajectories 1.6 seed 10](figures/1.6/uncontrolled_s10/10_trajectories.png)
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
 
-**Heavy calm traffic — scenario 1.5, seed 4 (3 congestion events at the entry point):**
+![2.1_none 10_trajectories.png](figures/2.1_none/uncontrolled_s1/10_trajectories.png)
 
-![Lane time–space 1.5 seed 4](figures/1.5/uncontrolled_s4/7_lane_time_space.png)
+</details>
 
-Per-run figures for seed 1 of every scenario and for these worst seeds are in `figures/<scenario>/uncontrolled_s<seed>/` (time–space, fundamental diagram, segment speeds, travel times, vehicle classes, per-lane time–space, lane changes, sudden-braking effect, trajectories, `summary.txt`).
+<details>
+<summary><b>2.1_R</b> — right lane blocked (seed 1)</summary>
 
----
+**Crash summary: queue map, queue length and speed, opposite-side rubbernecking, where drivers merge** (`11_accident.png`)
+
+![2.1_R 11_accident.png](figures/2.1_R/uncontrolled_s1/11_accident.png)
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.1_R 1_time_space.png](figures/2.1_R/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.1_R 7_lane_time_space.png](figures/2.1_R/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.1_R 3_segment_speeds.png](figures/2.1_R/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.1_R 2_fundamental_diagram.png](figures/2.1_R/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.1_R 4_travel_times.png](figures/2.1_R/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.1_R 6_vehicle_classes.png](figures/2.1_R/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.1_R 8_lane_changes.png](figures/2.1_R/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.1_R 10_trajectories.png](figures/2.1_R/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+<details>
+<summary><b>2.1_M</b> — middle lane blocked (seed 1)</summary>
+
+**Crash summary: queue map, queue length and speed, opposite-side rubbernecking, where drivers merge** (`11_accident.png`)
+
+![2.1_M 11_accident.png](figures/2.1_M/uncontrolled_s1/11_accident.png)
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.1_M 1_time_space.png](figures/2.1_M/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.1_M 7_lane_time_space.png](figures/2.1_M/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.1_M 3_segment_speeds.png](figures/2.1_M/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.1_M 2_fundamental_diagram.png](figures/2.1_M/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.1_M 4_travel_times.png](figures/2.1_M/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.1_M 6_vehicle_classes.png](figures/2.1_M/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.1_M 8_lane_changes.png](figures/2.1_M/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.1_M 10_trajectories.png](figures/2.1_M/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+<details>
+<summary><b>2.1_L</b> — left lane blocked (seed 1)</summary>
+
+**Crash summary: queue map, queue length and speed, opposite-side rubbernecking, where drivers merge** (`11_accident.png`)
+
+![2.1_L 11_accident.png](figures/2.1_L/uncontrolled_s1/11_accident.png)
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.1_L 1_time_space.png](figures/2.1_L/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.1_L 7_lane_time_space.png](figures/2.1_L/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.1_L 3_segment_speeds.png](figures/2.1_L/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.1_L 2_fundamental_diagram.png](figures/2.1_L/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.1_L 4_travel_times.png](figures/2.1_L/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.1_L 6_vehicle_classes.png](figures/2.1_L/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.1_L 8_lane_changes.png](figures/2.1_L/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.1_L 10_trajectories.png](figures/2.1_L/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+### 2.2 — one-lane crash, medium traffic, calm drivers
+
+<details>
+<summary><b>2.2_none</b> — no-crash twin (seed 1)</summary>
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.2_none 1_time_space.png](figures/2.2_none/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.2_none 7_lane_time_space.png](figures/2.2_none/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.2_none 3_segment_speeds.png](figures/2.2_none/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.2_none 2_fundamental_diagram.png](figures/2.2_none/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.2_none 4_travel_times.png](figures/2.2_none/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.2_none 6_vehicle_classes.png](figures/2.2_none/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.2_none 8_lane_changes.png](figures/2.2_none/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.2_none 10_trajectories.png](figures/2.2_none/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+<details>
+<summary><b>2.2_R</b> — right lane blocked (seed 1)</summary>
+
+**Crash summary: queue map, queue length and speed, opposite-side rubbernecking, where drivers merge** (`11_accident.png`)
+
+![2.2_R 11_accident.png](figures/2.2_R/uncontrolled_s1/11_accident.png)
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.2_R 1_time_space.png](figures/2.2_R/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.2_R 7_lane_time_space.png](figures/2.2_R/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.2_R 3_segment_speeds.png](figures/2.2_R/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.2_R 2_fundamental_diagram.png](figures/2.2_R/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.2_R 4_travel_times.png](figures/2.2_R/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.2_R 6_vehicle_classes.png](figures/2.2_R/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.2_R 8_lane_changes.png](figures/2.2_R/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.2_R 10_trajectories.png](figures/2.2_R/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+<details>
+<summary><b>2.2_M</b> — middle lane blocked (seed 1)</summary>
+
+**Crash summary: queue map, queue length and speed, opposite-side rubbernecking, where drivers merge** (`11_accident.png`)
+
+![2.2_M 11_accident.png](figures/2.2_M/uncontrolled_s1/11_accident.png)
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.2_M 1_time_space.png](figures/2.2_M/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.2_M 7_lane_time_space.png](figures/2.2_M/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.2_M 3_segment_speeds.png](figures/2.2_M/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.2_M 2_fundamental_diagram.png](figures/2.2_M/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.2_M 4_travel_times.png](figures/2.2_M/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.2_M 6_vehicle_classes.png](figures/2.2_M/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.2_M 8_lane_changes.png](figures/2.2_M/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.2_M 10_trajectories.png](figures/2.2_M/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+<details>
+<summary><b>2.2_L</b> — left lane blocked (seed 1)</summary>
+
+**Crash summary: queue map, queue length and speed, opposite-side rubbernecking, where drivers merge** (`11_accident.png`)
+
+![2.2_L 11_accident.png](figures/2.2_L/uncontrolled_s1/11_accident.png)
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.2_L 1_time_space.png](figures/2.2_L/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.2_L 7_lane_time_space.png](figures/2.2_L/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.2_L 3_segment_speeds.png](figures/2.2_L/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.2_L 2_fundamental_diagram.png](figures/2.2_L/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.2_L 4_travel_times.png](figures/2.2_L/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.2_L 6_vehicle_classes.png](figures/2.2_L/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.2_L 8_lane_changes.png](figures/2.2_L/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.2_L 10_trajectories.png](figures/2.2_L/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+### 2.3 — one-lane crash, medium traffic, aggressive drivers
+
+<details>
+<summary><b>2.3_none</b> — no-crash twin (seed 1)</summary>
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.3_none 1_time_space.png](figures/2.3_none/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.3_none 7_lane_time_space.png](figures/2.3_none/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.3_none 3_segment_speeds.png](figures/2.3_none/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.3_none 2_fundamental_diagram.png](figures/2.3_none/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.3_none 4_travel_times.png](figures/2.3_none/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.3_none 6_vehicle_classes.png](figures/2.3_none/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.3_none 8_lane_changes.png](figures/2.3_none/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.3_none 10_trajectories.png](figures/2.3_none/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+<details>
+<summary><b>2.3_R</b> — right lane blocked (seed 1)</summary>
+
+**Crash summary: queue map, queue length and speed, opposite-side rubbernecking, where drivers merge** (`11_accident.png`)
+
+![2.3_R 11_accident.png](figures/2.3_R/uncontrolled_s1/11_accident.png)
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.3_R 1_time_space.png](figures/2.3_R/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.3_R 7_lane_time_space.png](figures/2.3_R/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.3_R 3_segment_speeds.png](figures/2.3_R/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.3_R 2_fundamental_diagram.png](figures/2.3_R/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.3_R 4_travel_times.png](figures/2.3_R/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.3_R 6_vehicle_classes.png](figures/2.3_R/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.3_R 8_lane_changes.png](figures/2.3_R/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.3_R 10_trajectories.png](figures/2.3_R/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+<details>
+<summary><b>2.3_M</b> — middle lane blocked (seed 1)</summary>
+
+**Crash summary: queue map, queue length and speed, opposite-side rubbernecking, where drivers merge** (`11_accident.png`)
+
+![2.3_M 11_accident.png](figures/2.3_M/uncontrolled_s1/11_accident.png)
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.3_M 1_time_space.png](figures/2.3_M/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.3_M 7_lane_time_space.png](figures/2.3_M/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.3_M 3_segment_speeds.png](figures/2.3_M/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.3_M 2_fundamental_diagram.png](figures/2.3_M/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.3_M 4_travel_times.png](figures/2.3_M/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.3_M 6_vehicle_classes.png](figures/2.3_M/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.3_M 8_lane_changes.png](figures/2.3_M/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.3_M 10_trajectories.png](figures/2.3_M/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+<details>
+<summary><b>2.3_L</b> — left lane blocked (seed 1)</summary>
+
+**Crash summary: queue map, queue length and speed, opposite-side rubbernecking, where drivers merge** (`11_accident.png`)
+
+![2.3_L 11_accident.png](figures/2.3_L/uncontrolled_s1/11_accident.png)
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.3_L 1_time_space.png](figures/2.3_L/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.3_L 7_lane_time_space.png](figures/2.3_L/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.3_L 3_segment_speeds.png](figures/2.3_L/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.3_L 2_fundamental_diagram.png](figures/2.3_L/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.3_L 4_travel_times.png](figures/2.3_L/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.3_L 6_vehicle_classes.png](figures/2.3_L/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.3_L 8_lane_changes.png](figures/2.3_L/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.3_L 10_trajectories.png](figures/2.3_L/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+### 2.4 — one-lane crash, heavy mixed traffic
+
+<details>
+<summary><b>2.4_none</b> — no-crash twin (also the twin of 2.5) (seed 1)</summary>
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.4_none 1_time_space.png](figures/2.4_none/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.4_none 7_lane_time_space.png](figures/2.4_none/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.4_none 3_segment_speeds.png](figures/2.4_none/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.4_none 2_fundamental_diagram.png](figures/2.4_none/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.4_none 4_travel_times.png](figures/2.4_none/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.4_none 6_vehicle_classes.png](figures/2.4_none/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.4_none 8_lane_changes.png](figures/2.4_none/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.4_none 10_trajectories.png](figures/2.4_none/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+<details>
+<summary><b>2.4_R</b> — right lane blocked (seed 1)</summary>
+
+**Crash summary: queue map, queue length and speed, opposite-side rubbernecking, where drivers merge** (`11_accident.png`)
+
+![2.4_R 11_accident.png](figures/2.4_R/uncontrolled_s1/11_accident.png)
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.4_R 1_time_space.png](figures/2.4_R/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.4_R 7_lane_time_space.png](figures/2.4_R/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.4_R 3_segment_speeds.png](figures/2.4_R/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.4_R 2_fundamental_diagram.png](figures/2.4_R/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.4_R 4_travel_times.png](figures/2.4_R/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.4_R 6_vehicle_classes.png](figures/2.4_R/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.4_R 8_lane_changes.png](figures/2.4_R/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.4_R 10_trajectories.png](figures/2.4_R/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+<details>
+<summary><b>2.4_M</b> — middle lane blocked (seed 1)</summary>
+
+**Crash summary: queue map, queue length and speed, opposite-side rubbernecking, where drivers merge** (`11_accident.png`)
+
+![2.4_M 11_accident.png](figures/2.4_M/uncontrolled_s1/11_accident.png)
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.4_M 1_time_space.png](figures/2.4_M/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.4_M 7_lane_time_space.png](figures/2.4_M/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.4_M 3_segment_speeds.png](figures/2.4_M/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.4_M 2_fundamental_diagram.png](figures/2.4_M/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.4_M 4_travel_times.png](figures/2.4_M/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.4_M 6_vehicle_classes.png](figures/2.4_M/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.4_M 8_lane_changes.png](figures/2.4_M/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.4_M 10_trajectories.png](figures/2.4_M/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+<details>
+<summary><b>2.4_L</b> — left lane blocked (seed 1)</summary>
+
+**Crash summary: queue map, queue length and speed, opposite-side rubbernecking, where drivers merge** (`11_accident.png`)
+
+![2.4_L 11_accident.png](figures/2.4_L/uncontrolled_s1/11_accident.png)
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.4_L 1_time_space.png](figures/2.4_L/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.4_L 7_lane_time_space.png](figures/2.4_L/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.4_L 3_segment_speeds.png](figures/2.4_L/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.4_L 2_fundamental_diagram.png](figures/2.4_L/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.4_L 4_travel_times.png](figures/2.4_L/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.4_L 6_vehicle_classes.png](figures/2.4_L/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.4_L 8_lane_changes.png](figures/2.4_L/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.4_L 10_trajectories.png](figures/2.4_L/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+### 2.5 — major crash, two lanes blocked for 45 min
+
+<details>
+<summary><b>2.5_RM</b> — right + middle lanes blocked (seed 1)</summary>
+
+**Crash summary: queue map, queue length and speed, opposite-side rubbernecking, where drivers merge** (`11_accident.png`)
+
+![2.5_RM 11_accident.png](figures/2.5_RM/uncontrolled_s1/11_accident.png)
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.5_RM 1_time_space.png](figures/2.5_RM/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.5_RM 7_lane_time_space.png](figures/2.5_RM/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.5_RM 3_segment_speeds.png](figures/2.5_RM/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.5_RM 2_fundamental_diagram.png](figures/2.5_RM/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.5_RM 4_travel_times.png](figures/2.5_RM/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.5_RM 6_vehicle_classes.png](figures/2.5_RM/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.5_RM 8_lane_changes.png](figures/2.5_RM/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.5_RM 10_trajectories.png](figures/2.5_RM/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+<details>
+<summary><b>2.5_ML</b> — middle + left lanes blocked (seed 1)</summary>
+
+**Crash summary: queue map, queue length and speed, opposite-side rubbernecking, where drivers merge** (`11_accident.png`)
+
+![2.5_ML 11_accident.png](figures/2.5_ML/uncontrolled_s1/11_accident.png)
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.5_ML 1_time_space.png](figures/2.5_ML/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.5_ML 7_lane_time_space.png](figures/2.5_ML/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.5_ML 3_segment_speeds.png](figures/2.5_ML/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.5_ML 2_fundamental_diagram.png](figures/2.5_ML/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.5_ML 4_travel_times.png](figures/2.5_ML/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.5_ML 6_vehicle_classes.png](figures/2.5_ML/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.5_ML 8_lane_changes.png](figures/2.5_ML/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.5_ML 10_trajectories.png](figures/2.5_ML/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+### 2.6 — two lanes blocked, staged clearance
+
+<details>
+<summary><b>2.6_none</b> — no-crash twin (seed 1)</summary>
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.6_none 1_time_space.png](figures/2.6_none/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.6_none 7_lane_time_space.png](figures/2.6_none/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.6_none 3_segment_speeds.png](figures/2.6_none/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.6_none 2_fundamental_diagram.png](figures/2.6_none/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.6_none 4_travel_times.png](figures/2.6_none/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.6_none 6_vehicle_classes.png](figures/2.6_none/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.6_none 8_lane_changes.png](figures/2.6_none/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.6_none 10_trajectories.png](figures/2.6_none/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+<details>
+<summary><b>2.6_RM</b> — right + middle lanes blocked (seed 1)</summary>
+
+**Crash summary: queue map, queue length and speed, opposite-side rubbernecking, where drivers merge** (`11_accident.png`)
+
+![2.6_RM 11_accident.png](figures/2.6_RM/uncontrolled_s1/11_accident.png)
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.6_RM 1_time_space.png](figures/2.6_RM/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.6_RM 7_lane_time_space.png](figures/2.6_RM/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.6_RM 3_segment_speeds.png](figures/2.6_RM/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.6_RM 2_fundamental_diagram.png](figures/2.6_RM/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.6_RM 4_travel_times.png](figures/2.6_RM/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.6_RM 6_vehicle_classes.png](figures/2.6_RM/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.6_RM 8_lane_changes.png](figures/2.6_RM/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.6_RM 10_trajectories.png](figures/2.6_RM/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+<details>
+<summary><b>2.6_ML</b> — middle + left lanes blocked (seed 1)</summary>
+
+**Crash summary: queue map, queue length and speed, opposite-side rubbernecking, where drivers merge** (`11_accident.png`)
+
+![2.6_ML 11_accident.png](figures/2.6_ML/uncontrolled_s1/11_accident.png)
+
+**Time–space speed map of both directions** (`1_time_space.png`)
+
+![2.6_ML 1_time_space.png](figures/2.6_ML/uncontrolled_s1/1_time_space.png)
+
+**Time–space speed map per lane** (`7_lane_time_space.png`)
+
+![2.6_ML 7_lane_time_space.png](figures/2.6_ML/uncontrolled_s1/7_lane_time_space.png)
+
+**Speed of every 500 m segment over time** (`3_segment_speeds.png`)
+
+![2.6_ML 3_segment_speeds.png](figures/2.6_ML/uncontrolled_s1/3_segment_speeds.png)
+
+**Flow–density and speed–density (fundamental diagram)** (`2_fundamental_diagram.png`)
+
+![2.6_ML 2_fundamental_diagram.png](figures/2.6_ML/uncontrolled_s1/2_fundamental_diagram.png)
+
+**Travel times: distribution and by departure time** (`4_travel_times.png`)
+
+![2.6_ML 4_travel_times.png](figures/2.6_ML/uncontrolled_s1/4_travel_times.png)
+
+**Lane use, speed and time headway by vehicle class** (`6_vehicle_classes.png`)
+
+![2.6_ML 6_vehicle_classes.png](figures/2.6_ML/uncontrolled_s1/6_vehicle_classes.png)
+
+**Where and why vehicles change lanes; lane changes by driver class** (`8_lane_changes.png`)
+
+![2.6_ML 8_lane_changes.png](figures/2.6_ML/uncontrolled_s1/8_lane_changes.png)
+
+**Vehicle trajectories around the crash (first 10 minutes), by speed and by driver class** (`10_trajectories.png`)
+
+![2.6_ML 10_trajectories.png](figures/2.6_ML/uncontrolled_s1/10_trajectories.png)
+
+</details>
+
+## First comparison with real data
+
+The calibration sources found so far:
+
+- **KGM, *2024 Trafik ve Ulaşım Bilgileri*, pp. 67–70.** This official, classified count gives annual average daily
+  traffic, 5 vehicle classes and mean / 85th-percentile speeds for the D200 sections in Ankara province (200-11,
+  200-12, 200-13).
+  - Section 200-13, nearest to Ankara: 33,900–40,900 vehicles/day; bus 1.9%, truck 3.3%, **semi-trailer 8.0%**,
+    heavy vehicles 11%.
+  - Our mix has ~2.5% semi-trailers and ~7% trucks + semi-trailers.
+  - KGM counts at the city entry. The Ümitköy – Söğütözü stretch is a municipal road and is not counted by KGM.
+- **ABB report (2026).** Licence-plate counts on the Eskişehir Road during 24–30 Dec 2025 show 37,300–48,670
+  vehicles/day. The location and direction are not given, and it was a holiday week.
+- **Peak flow, news source.** Söğütözü carries 1,850–2,100 veh/h per lane at the peak, ~5,550–6,300 veh/h on 3 lanes.
+  Our "high" demand is ~4,900–5,000 veh/h.
+
+Real peak demand and the heavy-vehicle share look somewhat higher than ours. Both lower capacity, so the queues and
+delays above are probably **underestimates**, and the results err on the conservative side. The relative results
+(which lane is worst, the rubbernecking effect, the safety cost of aggressive drivers) do not change with this
+difference.
+
+**Next step:** calibrate the vehicle mix and speed distributions to KGM 2024, request ABB's junction counts from the
+Sustainable Urban Mobility Plan, then rerun weeks 1 and 2 with the calibrated model.
 
 ## Limitations
 
-1. **Synthetic, uncalibrated.** Demand levels, vehicle shares and driver parameters are assumptions based on national statistics, not on Eskişehir Road measurements.
-2. **No bottleneck in Category 1.** Without ramps or lane drops, congestion only comes from sudden braking, density and driver behaviour; accidents (2.x) and ramps (3.x–4.x) come next.
-3. **Entry boundary.** Vehicles are inserted at km 0. At high demand, part of the slowdown there is artificial, and vehicles that cannot enter wait outside the map (reported as insertion delay).
-4. **SSM ignores lateral position.** With the sublane model a motorcycle riding beside a car can be counted as following it, so motorcycle TTC/DRAC values are overestimated. SSM records of type 111 (false "collisions") are excluded; collisions are taken from SUMO's own collision output.
-5. **Collision counts** cover the whole run including the drain phase (15 of 128 happened after the measurement window), and one run (1.3 seed 7) counts the same two motorcycles three times.
-6. **Krauss is a stable car-following model** that damps small disturbances; IDM/EIDM would let waves grow more easily.
-7. **Seeds.** 10 seeds per scenario, 2 per sweep point; collisions and waves are rare and noisy.
-8. **Old identifiers.** Runs were made before the files were renamed to English, so `run_id` values and `manifest.json` files inside `outputs/` still contain the old Turkish controller name (`kontrolsuz`) and old paths.
+1. **Synthetic, not yet calibrated.** Demand, vehicle shares and driver parameters are assumptions based on national
+   statistics and literature (see the comparison above).
+2. **Main road only.** There are no ramps or side roads. In reality part of the queue would leave at the junctions
+   before the crash, and drivers would reroute, so real queues may be somewhat shorter.
+3. **Extended road without junctions.** The 20 km beyond Ümitköy follow the real alignment and speed limits
+   (82 / 110 km/h), but without interchanges and auxiliary lanes.
+4. **Short opposite-side map.** The westbound road extends only ~4.2 km upstream of the point opposite the crash. In
+   heavy traffic the rubbernecking queue reaches this edge, so the opposite-side queue and delay are lower bounds.
+5. **No emergency services or traffic police** at the scene, and no warning signs upstream.
+6. **No lane filtering by motorcycles** in Category 2, because the sublane model is off.
+7. **Rubbernecking** shares and slow-downs are assumptions. Only the direction and size of the effect come from
+   Knoop et al. (2008).
+8. **Collision records** in SUMO repeat while two vehicles touch, and most are slow rear-end touches in the queue.
+   We therefore report collisions while moving (> 7 km/h).
+9. **Near misses** are measured on 20% of vehicles and only around the crash, to keep memory in check. They are not
+   comparable with the week-1 whole-road numbers.
+10. **Teleports:** in 2.5 and 2.6 SUMO removed 1–3 vehicles per run that were stuck for 10 minutes. This is
+    negligible against thousands of vehicles.
+11. **Krauss car following** damps small disturbances. IDM/EIDM was not tested in v2 yet.
 
 ## Documentation
 
-- [`docs/driver_definitions_TR.md`](docs/driver_definitions_TR.md) — every driver type, its parameters and the Turkish data behind them (Turkish)
-- [`docs/tools_and_methods_TR.md`](docs/tools_and_methods_TR.md) — software, models, metrics, experiment design, data sources (Turkish)
-- [`docs/dataset_and_preprocessing_TR.md`](docs/dataset_and_preprocessing_TR.md) — dataset description and preprocessing (Turkish)
-- Scenario catalogue: `SUMO_Ankara_Eskisehir_Tum_Senaryolar.docx` (78 scenarios, 10 categories)
+- [`docs/vehicle_and_driver_model.md`](docs/vehicle_and_driver_model.md): vehicle classes and shares, driver
+  profiles, rubbernecking, merge timing, chaos ratio, sources
+- [`docs/accident_model.md`](docs/accident_model.md): accident scenarios, mechanics, measures, limits
+- [`docs/tools_and_methods.md`](docs/tools_and_methods.md): software, SUMO models, measurement, measure
+  definitions, experiment design
+- [`docs/dataset_and_preprocessing.md`](docs/dataset_and_preprocessing.md): every output file and field,
+  preprocessing
+- [`OUTPUTS_README.txt`](OUTPUTS_README.txt): the raw output files of each run (shared separately as a zip)
 
-## Data sources
+## Sources
 
-EGM monthly traffic statistics 2023 · KGM Traffic Accident Summary 2023 · KGM Road Transport Statistics 2024 · TÜİK motor-vehicle statistics 2024 · Highway Traffic Law (KTK) Art. 46 and 51 · EGM phone-use controls 2019/2020 · Özkan & Lajunen, Turkish Driver Behaviour Questionnaire. Full links in `docs/tools_and_methods_TR.md`.
+- KGM, *2024 Trafik ve Ulaşım Bilgileri*:
+  <https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Istatistikler/TrafikveUlasimBilgileri/24TrafikUlasimBilgileri.pdf>
+- ABB Eskişehir Road traffic counts (Dec 2025):
+  <https://s.ankara.bel.tr/s3/abb/2026/06/17/e7e9befc-6eaa-49af-bb9c-c63f319075b5.pdf>
+- TÜİK motor-vehicle statistics 2024
+- Ankara taxi and service-vehicle counts
+- EGM traffic statistics 2023
+- KGM accident summary 2023
+- Highway Traffic Law, art. 46 and 51
+- EGM phone-use inspections 2019 and 2020
+- Özkan & Lajunen (Turkish DBQ)
+- Knoop, Hoogendoorn & van Zuylen (2008), *Capacity Reduction at Incidents: Empirical Data Collected from a
+  Helicopter*, TRR 2071
+- FHWA / Atlanta / TxDOT incident-duration studies
+- OpenStreetMap (D200 geometry, ODbL)
+- SUMO documentation (sumo.dlr.de)
+
+Further links are in [`docs/vehicle_and_driver_model.md`](docs/vehicle_and_driver_model.md) and
+[`docs/accident_model.md`](docs/accident_model.md).
