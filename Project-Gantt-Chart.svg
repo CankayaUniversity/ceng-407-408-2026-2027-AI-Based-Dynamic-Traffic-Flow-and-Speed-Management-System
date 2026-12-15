@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="788" viewBox="0 0 1320 788" role="img" aria-labelledby="title desc"><title id="title">CENG 407–408 Project Gantt Chart</title><desc id="desc">Eight work packages from October 2026 to June 2027, with responsible team members and a January semester break.</desc>
+<rect x="0" y="0" width="1320" height="788" rx="20" fill="#ffffff" stroke="#d5dfe9"/>
+<text x="30" y="49" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" fill="#172b44" font-weight="700" text-anchor="start">Project Gantt Chart</text>
+<text x="31" y="80" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" fill="#486078" font-weight="400" text-anchor="start">CENG 407–408  /  Academic year 2026–2027</text>
+<rect x="405" y="104" width="291" height="35" rx="6" fill="#e8f0fc"/>
+<text x="552.0" y="127" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#245eac" font-weight="700" text-anchor="middle">CENG 407 · FALL 2026</text>
+<rect x="699" y="104" width="95" height="35" rx="6" fill="#eef1f5"/>
+<text x="748.0" y="127" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#596779" font-weight="700" text-anchor="middle">BREAK</text>
+<rect x="797" y="104" width="487" height="35" rx="6" fill="#e2f4ee"/>
+<text x="1042.0" y="127" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#137b69" font-weight="700" text-anchor="middle">CENG 408 · SPRING 2027</text>
+<text x="31" y="167" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#486078" font-weight="700" text-anchor="start">WORK PACKAGE / RESPONSIBLE MEMBERS</text>
+<text x="454.0" y="167" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#344960" font-weight="700" text-anchor="middle">OCT</text>
+<text x="552.0" y="167" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#344960" font-weight="700" text-anchor="middle">NOV</text>
+<text x="650.0" y="167" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#344960" font-weight="700" text-anchor="middle">DEC</text>
+<text x="748.0" y="167" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#344960" font-weight="700" text-anchor="middle">JAN</text>
+<text x="846.0" y="167" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#344960" font-weight="700" text-anchor="middle">FEB</text>
+<text x="944.0" y="167" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#344960" font-weight="700" text-anchor="middle">MAR</text>
+<text x="1042.0" y="167" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#344960" font-weight="700" text-anchor="middle">APR</text>
+<text x="1140.0" y="167" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#344960" font-weight="700" text-anchor="middle">MAY</text>
+<text x="1238.0" y="167" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#344960" font-weight="700" text-anchor="middle">JUN</text>
+<rect x="20" y="184" width="1280" height="65" rx="0" fill="#f5f8fc"/>
+<rect x="699" y="184" width="98" height="65" rx="0" fill="#e9edf2"/>
+<rect x="30" y="194" width="51" height="23" rx="5" fill="#e2e9f3"/>
+<text x="55.5" y="211" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#294763" font-weight="700" text-anchor="middle">WP1</text>
+<text x="90" y="209" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#172b44" font-weight="700" text-anchor="start">Management &amp; requirements</text>
+<text x="90" y="230" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#435a72" font-weight="400" text-anchor="start">Enes, Ömer, Şükrü</text>
+<rect x="410" y="201" width="284" height="32" rx="6" fill="#245eac"/>
+<text x="552.0" y="222" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP1</text>
+<rect x="802" y="201" width="480" height="32" rx="6" fill="#137b69"/>
+<text x="1042.0" y="222" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP1</text>
+<line x1="20" y1="249" x2="1300" y2="249" stroke="#dce4ed" stroke-width="1"/>
+<rect x="20" y="249" width="1280" height="65" rx="0" fill="#ffffff"/>
+<rect x="699" y="249" width="98" height="65" rx="0" fill="#e9edf2"/>
+<rect x="30" y="259" width="51" height="23" rx="5" fill="#e2e9f3"/>
+<text x="55.5" y="276" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#294763" font-weight="700" text-anchor="middle">WP2</text>
+<text x="90" y="274" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#172b44" font-weight="700" text-anchor="start">SUMO &amp; scenario development</text>
+<text x="90" y="295" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#435a72" font-weight="400" text-anchor="start">Enes, Gökhan</text>
+<rect x="410" y="266" width="284" height="32" rx="6" fill="#245eac"/>
+<text x="552.0" y="287" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP2</text>
+<rect x="802" y="266" width="186" height="32" rx="6" fill="#137b69"/>
+<text x="895.0" y="287" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP2</text>
+<line x1="20" y1="314" x2="1300" y2="314" stroke="#dce4ed" stroke-width="1"/>
+<rect x="20" y="314" width="1280" height="65" rx="0" fill="#f5f8fc"/>
+<rect x="699" y="314" width="98" height="65" rx="0" fill="#e9edf2"/>
+<rect x="30" y="324" width="51" height="23" rx="5" fill="#e2e9f3"/>
+<text x="55.5" y="341" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#294763" font-weight="700" text-anchor="middle">WP3</text>
+<text x="90" y="339" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#172b44" font-weight="700" text-anchor="start">Dataset &amp; preprocessing</text>
+<text x="90" y="360" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#435a72" font-weight="400" text-anchor="start">Gökhan, Ömer</text>
+<rect x="508" y="331" width="186" height="32" rx="6" fill="#245eac"/>
+<text x="601.0" y="352" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP3</text>
+<rect x="802" y="331" width="88" height="32" rx="6" fill="#137b69"/>
+<text x="846.0" y="352" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP3</text>
+<line x1="20" y1="379" x2="1300" y2="379" stroke="#dce4ed" stroke-width="1"/>
+<rect x="20" y="379" width="1280" height="65" rx="0" fill="#ffffff"/>
+<rect x="699" y="379" width="98" height="65" rx="0" fill="#e9edf2"/>
+<rect x="30" y="389" width="51" height="23" rx="5" fill="#e2e9f3"/>
+<text x="55.5" y="406" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#294763" font-weight="700" text-anchor="middle">WP4</text>
+<text x="90" y="404" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#172b44" font-weight="700" text-anchor="start">GNN &amp; traffic forecasting</text>
+<text x="90" y="425" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#435a72" font-weight="400" text-anchor="start">Enes, Şükrü</text>
+<rect x="606" y="396" width="88" height="32" rx="6" fill="#245eac"/>
+<text x="650.0" y="417" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP4</text>
+<rect x="802" y="396" width="186" height="32" rx="6" fill="#137b69"/>
+<text x="895.0" y="417" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP4</text>
+<line x1="20" y1="444" x2="1300" y2="444" stroke="#dce4ed" stroke-width="1"/>
+<rect x="20" y="444" width="1280" height="65" rx="0" fill="#f5f8fc"/>
+<rect x="699" y="444" width="98" height="65" rx="0" fill="#e9edf2"/>
+<rect x="30" y="454" width="51" height="23" rx="5" fill="#e2e9f3"/>
+<text x="55.5" y="471" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#294763" font-weight="700" text-anchor="middle">WP5</text>
+<text x="90" y="469" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#172b44" font-weight="700" text-anchor="start">MARL &amp; safety filter</text>
+<text x="90" y="490" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#435a72" font-weight="400" text-anchor="start">Enes, Gökhan</text>
+<rect x="606" y="461" width="88" height="32" rx="6" fill="#245eac"/>
+<text x="650.0" y="482" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP5</text>
+<rect x="802" y="461" width="284" height="32" rx="6" fill="#137b69"/>
+<text x="944.0" y="482" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP5</text>
+<line x1="20" y1="509" x2="1300" y2="509" stroke="#dce4ed" stroke-width="1"/>
+<rect x="20" y="509" width="1280" height="65" rx="0" fill="#ffffff"/>
+<rect x="699" y="509" width="98" height="65" rx="0" fill="#e9edf2"/>
+<rect x="30" y="519" width="51" height="23" rx="5" fill="#e2e9f3"/>
+<text x="55.5" y="536" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#294763" font-weight="700" text-anchor="middle">WP6</text>
+<text x="90" y="534" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#172b44" font-weight="700" text-anchor="start">Website &amp; dashboard</text>
+<text x="90" y="555" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#435a72" font-weight="400" text-anchor="start">Ege, Bora</text>
+<rect x="508" y="526" width="186" height="32" rx="6" fill="#245eac"/>
+<text x="601.0" y="547" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP6</text>
+<rect x="802" y="526" width="382" height="32" rx="6" fill="#137b69"/>
+<text x="993.0" y="547" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP6</text>
+<line x1="20" y1="574" x2="1300" y2="574" stroke="#dce4ed" stroke-width="1"/>
+<rect x="20" y="574" width="1280" height="65" rx="0" fill="#f5f8fc"/>
+<rect x="699" y="574" width="98" height="65" rx="0" fill="#e9edf2"/>
+<rect x="30" y="584" width="51" height="23" rx="5" fill="#e2e9f3"/>
+<text x="55.5" y="601" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#294763" font-weight="700" text-anchor="middle">WP7</text>
+<text x="90" y="599" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#172b44" font-weight="700" text-anchor="start">Benchmarking &amp; validation</text>
+<text x="90" y="620" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#435a72" font-weight="400" text-anchor="start">Ömer, Şükrü, Gökhan, Bora</text>
+<rect x="900" y="591" width="284" height="32" rx="6" fill="#137b69"/>
+<text x="1042.0" y="612" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP7</text>
+<line x1="20" y1="639" x2="1300" y2="639" stroke="#dce4ed" stroke-width="1"/>
+<rect x="20" y="639" width="1280" height="65" rx="0" fill="#ffffff"/>
+<rect x="699" y="639" width="98" height="65" rx="0" fill="#e9edf2"/>
+<rect x="30" y="649" width="51" height="23" rx="5" fill="#e2e9f3"/>
+<text x="55.5" y="666" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#294763" font-weight="700" text-anchor="middle">WP8</text>
+<text x="90" y="664" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#172b44" font-weight="700" text-anchor="start">Reports, poster &amp; demos</text>
+<text x="90" y="685" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#435a72" font-weight="400" text-anchor="start">All six team members</text>
+<rect x="606" y="656" width="88" height="32" rx="6" fill="#245eac"/>
+<text x="650.0" y="677" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP8</text>
+<rect x="998" y="656" width="284" height="32" rx="6" fill="#137b69"/>
+<text x="1140.0" y="677" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP8</text>
+<line x1="20" y1="704" x2="1300" y2="704" stroke="#dce4ed" stroke-width="1"/>
+<line x1="405" y1="184" x2="405" y2="704" stroke="#d1dce8" stroke-width="1"/>
+<line x1="503" y1="184" x2="503" y2="704" stroke="#d1dce8" stroke-width="1"/>
+<line x1="601" y1="184" x2="601" y2="704" stroke="#d1dce8" stroke-width="1"/>
+<line x1="699" y1="184" x2="699" y2="704" stroke="#d1dce8" stroke-width="1"/>
+<line x1="797" y1="184" x2="797" y2="704" stroke="#d1dce8" stroke-width="1"/>
+<line x1="895" y1="184" x2="895" y2="704" stroke="#d1dce8" stroke-width="1"/>
+<line x1="993" y1="184" x2="993" y2="704" stroke="#d1dce8" stroke-width="1"/>
+<line x1="1091" y1="184" x2="1091" y2="704" stroke="#d1dce8" stroke-width="1"/>
+<line x1="1189" y1="184" x2="1189" y2="704" stroke="#d1dce8" stroke-width="1"/>
+<line x1="1287" y1="184" x2="1287" y2="704" stroke="#d1dce8" stroke-width="1"/>
+<rect x="410" y="201" width="284" height="32" rx="6" fill="#245eac"/>
+<text x="552.0" y="222" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP1</text>
+<rect x="802" y="201" width="480" height="32" rx="6" fill="#137b69"/>
+<text x="1042.0" y="222" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP1</text>
+<rect x="410" y="266" width="284" height="32" rx="6" fill="#245eac"/>
+<text x="552.0" y="287" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP2</text>
+<rect x="802" y="266" width="186" height="32" rx="6" fill="#137b69"/>
+<text x="895.0" y="287" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP2</text>
+<rect x="508" y="331" width="186" height="32" rx="6" fill="#245eac"/>
+<text x="601.0" y="352" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP3</text>
+<rect x="802" y="331" width="88" height="32" rx="6" fill="#137b69"/>
+<text x="846.0" y="352" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP3</text>
+<rect x="606" y="396" width="88" height="32" rx="6" fill="#245eac"/>
+<text x="650.0" y="417" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP4</text>
+<rect x="802" y="396" width="186" height="32" rx="6" fill="#137b69"/>
+<text x="895.0" y="417" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP4</text>
+<rect x="606" y="461" width="88" height="32" rx="6" fill="#245eac"/>
+<text x="650.0" y="482" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP5</text>
+<rect x="802" y="461" width="284" height="32" rx="6" fill="#137b69"/>
+<text x="944.0" y="482" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP5</text>
+<rect x="508" y="526" width="186" height="32" rx="6" fill="#245eac"/>
+<text x="601.0" y="547" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP6</text>
+<rect x="802" y="526" width="382" height="32" rx="6" fill="#137b69"/>
+<text x="993.0" y="547" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP6</text>
+<rect x="900" y="591" width="284" height="32" rx="6" fill="#137b69"/>
+<text x="1042.0" y="612" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP7</text>
+<rect x="606" y="656" width="88" height="32" rx="6" fill="#245eac"/>
+<text x="650.0" y="677" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP8</text>
+<rect x="998" y="656" width="284" height="32" rx="6" fill="#137b69"/>
+<text x="1140.0" y="677" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">WP8</text>
+<rect x="31" y="727" width="19" height="19" rx="4" fill="#245eac"/>
+<text x="60" y="742" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#344960" font-weight="400" text-anchor="start">Design &amp; baseline</text>
+<rect x="254" y="727" width="19" height="19" rx="4" fill="#137b69"/>
+<text x="283" y="742" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#344960" font-weight="400" text-anchor="start">Implementation &amp; validation</text>
+<rect x="578" y="727" width="19" height="19" rx="4" fill="#e9edf2"/>
+<text x="607" y="742" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#344960" font-weight="400" text-anchor="start">Semester break</text>
+<text x="31" y="768" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#50647a" font-weight="400" text-anchor="start">Monthly planning windows • Spring 2027 dates are provisional • Source: Project Work Plan V1.0</text>
+</svg>
