@@ -169,8 +169,8 @@ The SUMO outputs (about 3.1 GB) and the generated animation files are not stored
 | Dataset Description & Preprocessing | Available — V2.1 | [PDF](Dataset_Description_and_Preprocessing.pdf) |
 | Project Work Plan | Available — V1.0 | [PDF](Project_Work_Plan.pdf) |
 | Methodology | Available — V1.0 | [PDF](Methodology.pdf) |
-| Project Report Appendix | Upcoming submission | — |
-| Final Project Report | Upcoming submission | — |
+| Project Report Appendix A | Available | [PDF](Project_Report_Appendix_A.pdf) |
+| CENG 407 Final Project Report | Available — V1.0 | [PDF](Final_Project_Report.pdf) |
 
 Additional documentation will be maintained in the [Project Wiki](https://github.com/CankayaUniversity/ceng-407-408-2026-2027-AI-Based-Dynamic-Traffic-Flow-and-Speed-Management-System/wiki).
 
