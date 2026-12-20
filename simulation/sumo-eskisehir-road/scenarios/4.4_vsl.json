@@ -1,0 +1,30 @@
+{
+  "code": "4.4_vsl",
+  "name": "4.4 + segment speed control",
+  "category": 4,
+  "category_name": "Ramps: merging, leaving, weaving, lane drop",
+  "demand": {
+    "east": "medium_high",
+    "west": "medium_high"
+  },
+  "side_demand": {
+    "east": "none",
+    "west": "none"
+  },
+  "drivers": "aggressive",
+  "events": [],
+  "filtering": {
+    "enabled": true,
+    "below_kmh": 40,
+    "extra_kmh": 15
+  },
+  "controller": "rule",
+  "ramp_q": {
+    "222382869": 900,
+    "4617601": 1400
+  },
+  "exit_factor": {
+    "208699536": 3.0,
+    "234927859": 3.0
+  }
+}

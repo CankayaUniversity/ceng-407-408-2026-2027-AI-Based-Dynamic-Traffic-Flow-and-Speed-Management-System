@@ -8,6 +8,7 @@
 #   ./run.sh compare 1.1 1.3 1.5 ...                     scenarios side by side (figures/comparison/)
 #   ./run.sh multi 2.1_R 2.1_M ... --seeds "1 2 3"        many seeds, simulation only, SEQUENTIAL (RAM)
 #   ./run.sh network3                                    Category 3 network: real junctions and side roads
+#   ./run.sh network4                                    Category 4 network with the 3 -> 2 lane drop (after network3)
 #   ./run.sh check                                       every ramp and route really connects
 #   ./run.sh corridor 3.3 [--seed 1] [--controller rule] [--gui]     one Category 3 run
 #   ./run.sh phantom --seeds 10                          phantom jam experiment
@@ -44,6 +45,7 @@ case "$cmd" in
       done
     done ;;
   network3) "${SUMO_PY[@]}" src/build_corridor.py && "${SUMO_PY[@]}" src/build_filter_lane.py ;;
+  network4) "${SUMO_PY[@]}" src/build_lane_drop.py && "${SUMO_PY[@]}" src/build_filter_lane.py ;;
   check)    "${SUMO_PY[@]}" src/check_corridor.py ;;
   corridor) "${SUMO_PY[@]}" src/corridor_sim.py "$@" ;;
   phantom)  "${SUMO_PY[@]}" src/phantom.py "$@" ;;

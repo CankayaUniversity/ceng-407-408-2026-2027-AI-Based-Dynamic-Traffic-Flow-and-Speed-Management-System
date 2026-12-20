@@ -1,0 +1,21 @@
+{
+  "code": "4.5_open",
+  "name": "4.5 with three lanes",
+  "category": 4,
+  "category_name": "Ramps: merging, leaving, weaving, lane drop",
+  "demand": {
+    "east": "high",
+    "west": "high"
+  },
+  "side_demand": {
+    "east": "low",
+    "west": "low"
+  },
+  "drivers": "mixed",
+  "events": [],
+  "filtering": {
+    "enabled": true,
+    "below_kmh": 40,
+    "extra_kmh": 15
+  }
+}

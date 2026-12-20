@@ -1,4 +1,4 @@
-# SUMO Simulation of the Ankara Eskişehir Road — v2 (Weeks 2 and 3)
+# SUMO Simulation of the Ankara Eskişehir Road — v2 (Weeks 2, 3 and 4)
 
 **CENG 407/408 — AI-Based Dynamic Traffic Flow and Speed Management System**
 
@@ -7,14 +7,25 @@ A parametric SUMO simulation of the Eskişehir Road in Ankara (Ümitköy – Sö
 geometry, lanes, speed limits, traffic and drivers. Every remaining assumption is listed in
 [Week 3 limitations](#week-3-limitations) and [Week 2 limitations](#limitations).
 
-Version 2 adds **Category 3: junctions and side roads (3.1–3.6)** and **Category 2: accidents and obstructions (scenarios 2.1–2.6)**. It also adds an **11-class vehicle
+Version 2 adds **Category 4: ramps, weaving and lane drop (4.1–4.6)**, **Category 3: junctions and side roads (3.1–3.6)** and **Category 2: accidents and obstructions (scenarios 2.1–2.6)**. It also adds an **11-class vehicle
 mix** and two "nobody is a perfect driver" behaviours: **rubbernecking** in both directions and **late merging**
 at a blocked lane.
 
-> **Status (20 Dec 2026): simulation phase, week 3 complete.**
-> - Week 2, accidents (Category 2): 210 runs. Week 3, junctions and side roads (Category 3): 205 runs.
+> **Status (21 Dec 2026): simulation phase, week 4 complete.**
+> - Week 2, accidents (Category 2): 210 runs. Week 3, junctions and side roads (Category 3): 205 runs. Week 4, ramps (Category 4): 238 runs.
 > - Week 1 (Category 1, normal traffic) results with the old 5-class mix are in the original project.
-> - Next: week 4 (Category 4: ramps, weaving, lane drop), calibration with KGM/ABB data, then a revision of weeks 1–4.
+> - Next: revision of weeks 1–4, Categories 5–10, calibration with KGM/ABB data.
+> - Status of the whole project and road map (Turkish PDF, shared separately with the weekly result papers): `src/analysis/make_status_report_tr.py`.
+
+**Contents, Week 4**
+- [Key findings](#week-4-key-findings)
+- [Scenarios](#week-4-scenarios)
+- [Results](#week-4-results)
+- [How much can one on-ramp add?](#how-much-can-one-on-ramp-add)
+- [Speed control at ramps](#segment-speed-control-at-ramps)
+- [Motorcycles](#motorcycles-filter-past-the-queue)
+- [Limitations](#week-4-limitations)
+- [How to run](#week-4-how-to-run)
 
 **Contents, Week 3**
 - [Key findings](#week-3-key-findings)
@@ -40,6 +51,159 @@ at a blocked lane.
 - [Limitations](#limitations)
 - [Documentation](#documentation)
 - [Sources](#sources)
+
+---
+
+# Week 4: ramps, weaving and lane drop
+
+Category 4 (scenarios 4.1–4.6) studies **one place at a time**: one on-ramp per direction (Bilkent km 4.8 eastbound, ODTÜ km 2.7
+westbound), one blocked off-ramp, one weaving section and one lane drop. The other side roads are empty or low, so the effect belongs to
+the studied place. 238 runs: 19 scenarios × 10 seeds and 16 combinations of main-road and ramp volume × 3 seeds. Every run uses the
+road of Week 3 and, new this week, **motorcycles that filter past the queue** (see below). Details: [`docs/ramp_model.md`](docs/ramp_model.md).
+
+## Week 4 key findings
+
+- **Losing one lane is the most expensive thing on this road.** Three lanes becoming two over 500 m (4.5) raises the mean delay from
+  85 to **245 s** and the jammed road from 0.6 to 2.5 km. The eastbound queue reaches the start of the map at Ümitköy.
+- **A busy on-ramp does not wait, the main road pays.** With 1,500 veh/h from the ramp (4.2), ramp drivers enter after 0–2 s, but the
+  mean delay of everybody more than doubles (52 → **117 s**) and near misses triple.
+- **The jam is not always where the cause is.** Westbound the ramp joins at km 2.7, but the road jams at **km 5.5**, where the two lanes
+  of the collector road come back and five lanes narrow to three. The extra vehicles pass the merge and fail at the next bottleneck.
+- **One ramp plus the main road stays fluid up to about 5,700 veh/h** in total (delay ≤ 35 s); from 6,000 veh/h on the delay rises quickly.
+- **Weaving costs little with aggressive drivers, a lot with mixed ones.** With joining and leaving vehicles crossing within 100 m,
+  aggressive drivers lose 3.5 s; with mixed drivers (calm ones wait for larger gaps) the ODTÜ loop lets only 91% of its demand in within the hour,
+  drivers there wait 138 s on average (84 s over all joining roads) and have 5 times more near misses.
+  This does not mean aggressive driving is better: it means small accepted gaps keep a short weaving section moving.
+- **Segment speed control reduces delay by 10–22% at ramps** (4.2, 4.3, 4.6, all certain). At the lane drop it reduces delay by 14% but
+  **raises moving collisions by 34% and near misses by 29%**. The predictive version (4.6) is not better than the simple rule.
+- **Motorcycles filter:** inside queues they move at 16–19 km/h while cars move at 13–16 km/h.
+- No vehicle was removed by SUMO in any of the 238 runs.
+
+## Week 4 scenarios
+
+| Code | What | Main road | Drivers | Twin |
+|---|---|---|---|---|
+| 4.1 | few vehicles from the on-ramp (240 veh/h) | low | calm | no ramp traffic |
+| 4.2 | busy on-ramp in the peak (1,500 veh/h) | high | mixed | no ramp traffic |
+| 4.3 | off-ramps at ODTÜ (east) and Bilkent (west) crawl at 5 km/h from min 25 to 45, twice the normal exit share | high | mixed | off-ramp open |
+| 4.4 | weaving: cloverleaf loops at Bilkent (east, 107 m) and ODTÜ (west, 92 m), joins 900 / 1,400 veh/h, three times the exit share | medium-high | aggressive | no joining or leaving traffic |
+| 4.5 | three lanes become two: east km 2.5–3.0, west km 5.0–5.35 | high | mixed | three lanes |
+| 4.6 | on-ramp at 400 veh/h, +1,100 veh/h for 10 min (min 25–35) | medium-high | mixed | no wave |
+
+Variants: `_vsl` segment speed control, `4.6_pred` predictive control, `4.4_mixed` mixed drivers. The ramp demand stops at 1,500 veh/h
+because the map feeds each studied ramp from one lane of the road behind it, which carries about 1,700 veh/h at most.
+
+## Week 4 results
+
+Mean of 10 seeds; difference to the twin with 95% interval of the same seeds.
+
+| Code | Delay, twin → scenario (s/veh) | Jammed road (km) | Near misses | Moving collisions |
+|---|---|---|---|---|
+| 4.1 | 9.0 → 8.9 (no difference) | 0.0 → 0.0 | 0.4 → 0.7 | 0 → 0 |
+| 4.2 | 52 → **117** (+65 [57, 73]) | 0.2 → 0.8 | 270 → 877 | 6 → 14 |
+| 4.3 | 94 → 110 (+16 [−0, +33], not certain) | 0.7 → 1.0 | 702 → 775 | 15 → 18 |
+| 4.4 | 17 → 21 (+3.5 [3.0, 4.0]) | 0.0 → 0.0 | 24 → 67 | 3 → 5 |
+| 4.4_mixed | – → 69 | 0.06 | 347 | 7 |
+| 4.5 | 85 → **245** (+160 [146, 173]) | 0.6 → **2.5** | 634 → 981 | 17 → 20 |
+| 4.6 | 28 → 45 (+17 [13, 20]) | 0.03 → 0.20 | 114 → 324 | 3 → 7 |
+
+The twin of 4.2 already has 52 s of delay: at high volume the road slows at Ümitköy (km 0.6) and at its end (km 8.4, two lanes) even without
+the ramp.
+
+![Impact](figures/week4/1_impact.png)
+
+![Time-space](figures/week4/2_time_space.png)
+
+![Speed profile](figures/week4/3_speed_profile.png)
+
+- **4.3:** a blocked off-ramp makes its drivers queue in the right lane of the main road. Eastbound (ODTÜ) the queue grows backwards to
+  Bilkent and the difference stays after the exit reopens. Westbound (Bilkent) it hardly matters, because the road jams at km 5.5 anyway.
+- **4.6:** ten minutes of extra ramp traffic are felt for about 15 more minutes eastbound; westbound the queue at km 5.5 has not gone when
+  the hour ends.
+
+![Over time](figures/week4/5_over_time.png)
+
+## How much can one on-ramp add?
+
+![Ramp limit](figures/week4/4_ramp_limit.png)
+
+| Main road \ ramp (veh/h) | 600 | 900 | 1,200 | 1,500 |
+|---|---|---|---|---|
+| 3,600 | 19 s | 20 | 21 | 22 |
+| 4,200 | 25 | 25 | 27 | 30 |
+| 4,800 | 32 | 35 | 48 | 67 |
+| 5,400 | 72 | 81 | 117 | 153 |
+
+Mean delay per vehicle, 45 minutes, 3 seeds. Up to about 5,700 veh/h in total the delay stays low; above it rises quickly. At 5,400 veh/h
+the main road slows even with a small ramp, because of its own bottlenecks.
+
+## Weaving
+
+![Weaving](figures/week4/7_weaving.png)
+
+## Segment speed control at ramps
+
+![Solutions](figures/week4/6_solutions.png)
+
+| Same seeds, with − without control | Delay | Moving collisions | Near misses |
+|---|---|---|---|
+| 4.2 busy on-ramp | **−21 s** [−27, −15], −18% | −2 [−5, +1], not certain | **−16%** |
+| 4.3 blocked off-ramp | **−24 s** [−37, −11], −22% | **−25%** | −8%, not certain |
+| 4.4 weaving | 0 | 0 | 0 |
+| 4.5 lane drop | **−33 s** [−44, −23], −14% | **+34% (worse)** | **+29% (worse)** |
+| 4.6 sudden wave | **−4 s** [−8, −0.4], −10% | −20%, not certain | **−16%** |
+| 4.6 predictive instead of none | −2 s, not certain | −20%, not certain | −4%, not certain |
+
+![Certainty](figures/week4/6b_certainty.png)
+
+**What this means.** At ramps the simple rule gives a small but certain gain in delay. At the lane drop it trades delay for safety; at the same
+time more drivers force their way into the next lane (254 → 297 per run). Why exactly is not yet analysed. The predictive rule looks
+at the flow at the ramp, but the westbound jam starts 2.8 km further at km 5.5, so it slows the wrong segments (eastbound speed 74 → 63 km/h
+without a gain). A learned controller must see neighbouring segments together and must be rewarded for safety too, not only for delay.
+
+![Control on the road](figures/week4/6c_solutions_time_space.png)
+
+## Motorcycles filter past the queue
+
+Motorcycles (3%) and couriers (1.5%) use a 1 m strip beside the leftmost lane of every main-road edge (`src/build_filter_lane.py`). When the
+traffic beside it is slower than 40 km/h, the strip may be used at 15 km/h above the speed of the queue (`src/filtering.py`; both numbers
+are assumptions). Cars cannot use it. SUMO's own sublane model was tested first and locked the road artificially, see
+[`docs/junction_model.md`](docs/junction_model.md).
+
+![Motorcycles](figures/week4/8_motorcycles.png)
+
+## Week 4 limitations
+
+1. **No ramp counts exist**, as in Week 3: ramp volumes, exit shares and the weaving volumes are assumptions.
+2. **The lane drop is invented** to test the scenario: the two places have three lanes in reality. Roadworks would look like this.
+3. **The weaving test uses aggressive drivers** (as in the scenario plan); the mixed-driver variant shows that the result depends on it.
+4. **Filtering is a simplification:** one strip, one speed rule; no motorcycle uses the gap between the right lanes, none changes strip
+   mid-queue. The two numbers (40 km/h, +15 km/h) are assumptions.
+5. **Week 3 has no filtering.** Numbers of Weeks 3 and 4 should not be compared directly; every scenario is compared with its own twin.
+6. **The ramp demand is capped at 1,500 veh/h** by the map (one feeding lane).
+7. **Queues reach the start of the map** in 4.5, so its delay is a lower bound.
+8. **Collisions** are SUMO records of vehicles touching; use them to compare scenarios. **Only rule-based control** with full compliance was tested.
+
+## Week 4: how to run
+
+```bash
+./run.sh network3 && ./run.sh network4       # Week 3 road, then the lane-drop road; both with the motorcycle strip
+./run.sh check                               # must print "problems: 0"
+python3 src/make_ramp_scenarios.py           # scenario files 4.x and sweep4/
+./run.sh corridor 4.5 --seed 1               # one run
+JOBS=6 bash src/run_week4.sh                 # all 238 runs (about 1.5 hours with 9 at a time), finished runs are skipped
+python3 src/analysis/week4.py                # all figures -> figures/week4/ (+ summary.csv, paired.csv, sweep.csv)
+python3 src/analysis/run_figures.py 4.5      # detailed figures of one run -> figures/4.5/uncontrolled_s1/
+python3 src/export_dataset.py 4              # learning table -> outputs/dataset_category4.csv.gz
+python3 src/analysis/make_week4_report_tr.py # Turkish results paper (PDF)
+```
+
+**Dataset:** `outputs/dataset_category4.csv.gz`, 616,680 rows from 238 runs, the same columns as Category 3 (one segment, one minute).
+Only 3.9% of its rows are jammed 5 minutes later, so a model for it needs class weights or resampling.
+
+**Figures of one run** (seed 1, every scenario): `1_overview.png` speed map and ramp queues, `2_fundamental_diagram.png`,
+`3_segment_speeds.png`, `4_travel_times.png`, `5_vehicle_classes.png`, `6_lane_use.png` (incl. the motorcycle strip),
+`7_lane_changes_and_safety.png`, `8_trajectories.png`. The same set exists for Week 3.
 
 ---
 
@@ -167,7 +331,7 @@ different answers. Small everyday brakes are also part of every Week 3 run (one 
    the result. Getting real ramp counts is the most valuable next step.
 2. **The daily profile is assumed**, see above.
 3. **Acceleration lanes** (180 m) and taking turns at their end are assumptions where the map has none.
-4. **Motorcycles do not ride between the lanes** here; they queue like cars. Solved from Week 4 on.
+4. **Motorcycles do not ride between the lanes** here; they queue like cars. Solved from Week 4 on (Week 3 is kept without it).
 5. **No traffic lights, bus stops, pedestrians or crashes.** Side-road traffic arrives at random, not in groups from a signal; buses and
    dolmuş do not stop.
 6. **Very long waits.** In the heaviest one-hour runs a single car can stand up to 10 minutes before a fork, in the day runs up to 14. About 2.6% of drivers in
@@ -188,7 +352,7 @@ python3 src/make_junction_scenarios.py     # scenario files 3.x and the volume s
 JOBS=5 bash src/run_week3.sh               # all 205 runs (about 3 hours), finished runs are skipped
 ./run.sh phantom --seeds 10                # phantom jam experiment
 python3 src/analysis/week3.py              # all figures -> figures/week3/
-python3 src/export_dataset.py              # learning table -> outputs/dataset_category3.csv.gz
+python3 src/export_dataset.py 3            # learning table -> outputs/dataset_category3.csv.gz
 python3 src/analysis/make_week3_report_tr.py   # Turkish results paper (PDF)
 ```
 
@@ -196,9 +360,7 @@ python3 src/analysis/make_week3_report_tr.py   # Turkish results paper (PDF)
 ramp queue, speed limit, and the speed 1 and 5 minutes later. Split by seed: 1–7 training, 8 validation, 9–10 test. The sweep and the day have seeds
 1–3 only and are therefore all training data.
 
-Figures of one run per scenario: `figures/<code>/uncontrolled_s1/` (`rule_s1` for the runs with control): `1_overview.png` speed map and
-ramp queues, `2_fundamental_diagram.png`, `3_segment_speeds.png`, `4_travel_times.png`, `5_vehicle_classes.png`, `6_lane_use.png`,
-`7_lane_changes_and_safety.png`, `8_trajectories.png` (`src/analysis/run_figures.py`).
+Figures of one run per scenario: `figures/<code>/uncontrolled_s1/` (`rule_s1` for the runs with control), eight figures each (list in the Week 4 section).
 
 **Week 3 sources:** [Sugiyama et al. 2008, ring experiment](https://doi.org/10.1088/1367-2630/10/3/033001) ·
 [SPECIALIST on the A12](https://infoscience.epfl.ch/record/155496) · [TomTom Traffic Index, Ankara](https://www.tomtom.com/traffic-index/ankara-traffic/) ·
@@ -1424,6 +1586,8 @@ Sustainable Urban Mobility Plan, then rerun weeks 1 and 2 with the calibrated mo
 
 - [`docs/vehicle_and_driver_model.md`](docs/vehicle_and_driver_model.md): vehicle classes and shares, driver
   profiles, rubbernecking, merge timing, chaos ratio, sources
+- [`docs/junction_model.md`](docs/junction_model.md): junctions, merging behaviour, motorcycles (Week 3)
+- [`docs/ramp_model.md`](docs/ramp_model.md): ramps, weaving, lane drop, filtering motorcycles, predictive control (Week 4)
 - [`docs/accident_model.md`](docs/accident_model.md): accident scenarios, mechanics, measures, limits
 - [`docs/tools_and_methods.md`](docs/tools_and_methods.md): software, SUMO models, measurement, measure
   definitions, experiment design

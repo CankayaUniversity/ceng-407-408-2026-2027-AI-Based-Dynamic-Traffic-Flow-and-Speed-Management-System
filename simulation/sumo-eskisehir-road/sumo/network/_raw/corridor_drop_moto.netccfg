@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2026-12-20T21:26:28.314536+03:00 by Eclipse SUMO netconvert 1.28.0
+-->
+
+<netconvertConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
+
+    <input>
+        <node-files value="/home/gokhanguler/SUMO_EskişehirYolu_Proje_v2_hafta4/sumo/network/_raw/corridor_drop_moto.nod.xml"/>
+        <edge-files value="/home/gokhanguler/SUMO_EskişehirYolu_Proje_v2_hafta4/sumo/network/_raw/corridor_drop_moto.edg.xml"/>
+        <connection-files value="/home/gokhanguler/SUMO_EskişehirYolu_Proje_v2_hafta4/sumo/network/_raw/corridor_drop_moto.con.xml"/>
+        <tllogic-files value="/home/gokhanguler/SUMO_EskişehirYolu_Proje_v2_hafta4/sumo/network/_raw/corridor_drop_moto.tll.xml"/>
+        <type-files value="/home/gokhanguler/SUMO_EskişehirYolu_Proje_v2_hafta4/sumo/network/_raw/corridor_drop_moto.typ.xml"/>
+    </input>
+
+    <processing>
+        <geometry.min-radius.fix.railways value="false"/>
+        <geometry.avoid-overlap value="false"/>
+        <geometry.max-grade.fix value="false"/>
+        <offset.disable-normalization value="true"/>
+    </processing>
+
+    <junctions>
+        <no-turnarounds value="true"/>
+        <junctions.limit-turn-speed value="-1.00"/>
+    </junctions>
+
+    <report>
+        <no-warnings value="true"/>
+    </report>
+
+</netconvertConfiguration>

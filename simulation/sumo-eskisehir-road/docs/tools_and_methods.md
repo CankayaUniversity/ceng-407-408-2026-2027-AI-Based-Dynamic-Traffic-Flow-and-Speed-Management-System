@@ -162,3 +162,15 @@ See the source lists of `vehicle_and_driver_model.md` and `accident_model.md`; s
 - **Jammed:** below 30 km/h in 100 m cells (length of jam), below 40 km/h in 500 m segments (share of time).
 - **Control comparison:** difference per seed, mean of 10 seeds, 95% t-interval.
 - **Phantom experiment:** IDM car following; everything else uses Krauss.
+
+## 15. Category 4 additions
+
+- **Programs:** `build_lane_drop.py` (3 → 2 lane network), `build_filter_lane.py` (motorcycle strip), `filtering.py` (strip speed every 5 s),
+  `make_ramp_scenarios.py`, `run_week4.sh`, `analysis/week4.py` (summary figures), `analysis/run_figures.py` (eight figures per run, Weeks 3 and 4),
+  `control/controllers.py: Predictive`.
+- **Certainty of a difference:** `figures/week4/paired.csv`, difference per seed, mean of 10 seeds, 95% t-interval; a difference is called
+  certain when the interval does not contain zero.
+- **Lane changes per reason** (`7_lane_changes_and_safety.png`): SUMO's reason field; strategic = must change (exit, merge, lane ends),
+  speedGain = to drive faster, the rest = keep right or make room.
+- **Near misses along the road:** the position of the minimum TTC is matched to the nearest point of the main road (within 25 m).
+

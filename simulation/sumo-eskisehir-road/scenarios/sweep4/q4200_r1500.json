@@ -1,0 +1,28 @@
+{
+  "code": "sweep4/q4200_r1500",
+  "name": "main 4200 veh/h, on-ramp 1500 veh/h",
+  "category": 4,
+  "category_name": "Ramps: merging, leaving, weaving, lane drop",
+  "demand": {
+    "east": 4200,
+    "west": 4200
+  },
+  "side_demand": {
+    "east": "none",
+    "west": "none"
+  },
+  "drivers": "mixed",
+  "events": [],
+  "filtering": {
+    "enabled": true,
+    "below_kmh": 40,
+    "extra_kmh": 15
+  },
+  "ramp_q": {
+    "28212297#2": 1500,
+    "279827414": 1500
+  },
+  "time": {
+    "measure_s": 2700
+  }
+}

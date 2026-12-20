@@ -1,0 +1,21 @@
+{
+  "code": "4.4_none",
+  "name": "4.4 without joining and leaving traffic",
+  "category": 4,
+  "category_name": "Ramps: merging, leaving, weaving, lane drop",
+  "demand": {
+    "east": "medium_high",
+    "west": "medium_high"
+  },
+  "side_demand": {
+    "east": "none",
+    "west": "none"
+  },
+  "drivers": "aggressive",
+  "events": [],
+  "filtering": {
+    "enabled": true,
+    "below_kmh": 40,
+    "extra_kmh": 15
+  }
+}
