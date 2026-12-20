@@ -1,24 +1,32 @@
-# SUMO Simulation of the Ankara Eskişehir Road — v2 (Week 2: Accidents)
+# SUMO Simulation of the Ankara Eskişehir Road — v2 (Weeks 2 and 3)
 
 **CENG 407/408 — AI-Based Dynamic Traffic Flow and Speed Management System**
 
 A parametric SUMO simulation of the Eskişehir Road in Ankara (Ümitköy – Söğütözü, both directions), built as a
 **digital twin**. The data are synthetic, but every input should copy the real road as closely as data allow:
 geometry, lanes, speed limits, traffic and drivers. Every remaining assumption is listed in
-[Limitations](#limitations).
+[Week 3 limitations](#week-3-limitations) and [Week 2 limitations](#limitations).
 
-Version 2 adds **Category 2: accidents and obstructions (scenarios 2.1–2.6)**. It also adds an **11-class vehicle
+Version 2 adds **Category 3: junctions and side roads (3.1–3.6)** and **Category 2: accidents and obstructions (scenarios 2.1–2.6)**. It also adds an **11-class vehicle
 mix** and two "nobody is a perfect driver" behaviours: **rubbernecking** in both directions and **late merging**
 at a blocked lane.
 
-> **Status (14 Dec 2026): simulation phase, week 2 complete.**
-> - 210 runs: 21 scenarios × 10 seeds.
-> - All runs use fixed speed limits, with no speed control.
+> **Status (20 Dec 2026): simulation phase, week 3 complete.**
+> - Week 2, accidents (Category 2): 210 runs. Week 3, junctions and side roads (Category 3): 205 runs.
 > - Week 1 (Category 1, normal traffic) results with the old 5-class mix are in the original project.
-> - Next steps: calibration with KGM/ABB data, the week-1 rerun with the v2 mix, and week 3 (Category 3: junctions
->   and aggressive merging from side roads).
+> - Next: week 4 (Category 4: ramps, weaving, lane drop), calibration with KGM/ABB data, then a revision of weeks 1–4.
 
-**Contents**
+**Contents, Week 3**
+- [Key findings](#week-3-key-findings)
+- [When does traffic jam?](#when-does-traffic-jam)
+- [How did it develop?](#how-did-it-develop-in-our-simulations)
+- [Results](#results)
+- [The solution: segments](#what-is-the-solution-splitting-the-road-into-segments)
+- [Phantom jams](#phantom-jams-the-general-thesis)
+- [Limitations](#week-3-limitations)
+- [How to run](#week-3-how-to-run)
+
+**Contents, Week 2**
 - [Key findings](#key-findings)
 - [What is new in v2](#what-is-new-in-v2)
 - [Layout](#repository-layout)
@@ -34,6 +42,172 @@ at a blocked lane.
 - [Sources](#sources)
 
 ---
+
+# Week 3: junctions and side roads
+
+Category 3 (scenarios 3.1–3.6) adds the real junctions between Ümitköy and Söğütözü: **27 joining roads and 27 exits** from
+OpenStreetMap, in both directions. 205 runs: 13 scenarios × 10 seeds, a whole working day × 3 seeds, and 24 combinations of
+main-road and side-road volume × 3 seeds. Details of the model: [`docs/junction_model.md`](docs/junction_model.md).
+
+![Map](figures/week3/0_map.png)
+
+## Week 3 key findings
+
+- **Side roads decide whether the road jams.** With the same main-road traffic, heavy side-road inflow (3.3) raises the mean
+  delay from 29 to **558 s** per vehicle and lowers the speed from 80 to **12 km/h**. Light and normal side-road traffic (3.1, 3.2)
+  costs almost nothing.
+- **The jam starts at the merges**, not everywhere at once: eastbound at Ümitköy (km 0.6), Bilkent (km 4.5–5.0) and before ODTÜ
+  (km 5.9); westbound at Bilkent (km 4.3) and where the collector road comes back (km 5.5). From there it grows backwards.
+- **It lasts longer than the rush.** In the simulated day the morning peak ends at 09:00–09:30, but eastbound traffic moves freely
+  again only at about 11:15.
+- **Segment speed control helps a little, it does not remove the jam:** 9% less delay in 3.3, 5% in the peak hour, and 20% and 15%
+  fewer moving collisions. In the peak hour it makes side-road drivers wait 8 s longer.
+- **A phantom jam needs no junction and no crash.** One car easing from 90 to 80 km/h stops on average 16 of the 120 cars behind it
+  when gaps are 25 m, and none when gaps are 2 seconds.
+
+## When does traffic jam?
+
+![When](figures/week3/5_when.png)
+
+**By volume.** The side roads move the limit:
+
+| Side roads | The main road stays fluid up to | It jams from |
+|---|---|---|
+| low | 4,800 veh/h (50 s delay) | 5,400 (139 s) |
+| medium | 4,200 (36 s) | 4,800 (111 s) |
+| high | 3,600 (51 s) | 4,200 (134 s) |
+| very high | – | already at 2,400 (363 s) |
+
+Between the last fluid and the first jammed step lie only 600 veh/h: the road does not get slower gradually, it tips over.
+
+**By time of day.** Eastbound (to the city) is below 40 km/h from about 08:15 to 11:00, lowest 18 km/h at 09:20; westbound (home)
+from 17:45 to 21:00, lowest 17 km/h at 19:10. At noon both directions run at 81–82 km/h. Near misses follow the jam: fewer than 20
+per 15 minutes around noon, up to 1,100 in the evening (measured on 10% of vehicles).
+*The hourly shape is an assumption* built on the published peak hours (07:30–09:30 and 17:30–19:30) and scaled to ABB's
+daily count, so the clock times are only as good as that shape. For comparison: TomTom gives 20.9 km/h as Ankara's rush-hour speed in 2025.
+
+## How did it develop in our simulations?
+
+![How it spreads](figures/week3/2_time_space.png)
+
+1. A merge carries more vehicles than the lanes after it can take. Speed falls there first.
+2. Arriving vehicles queue behind it: the red wedge grows upstream while the road after the merge is nearly empty.
+3. The queue reaches the next junction upstream. Now that merge and its exits are blocked too, and two local jams become one.
+4. The side roads fill. In 3.3, 19% of side-road demand could not enter within the hour, and the queue at ODTÜ was 1.3 km long.
+
+![Where](figures/week3/3_where.png)
+
+## Results
+
+Mean of 10 seeds. Twin = the same seed and traffic without the thing studied.
+
+| Code | What | Delay, twin → scenario (s/veh) | Speed, twin → scenario (km/h) | Jammed road (km) | Side-road delay (s) | Moving collisions, twin → scenario |
+|---|---|---|---|---|---|---|
+| 3.1 | light traffic, calm | 9 → 9 | 79 → 78 | 0.0 | 2 | 0 → 0 |
+| 3.2 | normal traffic, mixed | 21 → 21 | 82 → 79 | 0.0 | 1 | 0 → 4 |
+| 3.3 | heavy side inflow, mixed | 29 → **558** | 80 → **12** | 6.8 | 127 | 1 → 122 |
+| 3.4 | peak, aggressive | 22 → 106 | 88 → 43 | 1.4 | 2 | 7 → 23 |
+| 3.5 | peak, two exit roads jam | 353 → 417 | 17 → 15 | 6.1 | 50 | 70 → 74 |
+| 3.6 | normal + sudden side wave | 21 → 33 | 79 → 70 | 0.1 | 1 | 4 → 8 |
+
+![Impact](figures/week3/1_impact.png)
+
+- **3.4 is a coin toss.** The same volume gave delays from about 25 to 190 s depending on the seed: at this volume the road is at its
+  limit and small events decide. A mean alone hides that, so the figures show every seed.
+- **3.5:** the peak hour jams even with open exits. Two blocked exits add 64 s (+18%), nearly all of it eastbound at ODTÜ.
+- **3.6:** 10 minutes of extra vehicles are felt for about 20 minutes eastbound and 35 minutes westbound.
+
+![Over time](figures/week3/6_over_time.png)
+
+**Do the side roads empty?** Yes, until the main road itself is full. In 3.1, 3.2, 3.4 and 3.6 all side-road demand gets in, and the
+mean delay before joining is 1–2 s. In 3.3 and 3.5 the ramps wait because there is no space to join.
+
+![Ramps](figures/week3/4_ramps.png)
+
+## What is the solution? Splitting the road into segments
+
+The road is divided into 36 segments of about 500 m (18 per direction). Every 60 s each one can get its own speed limit: slow the
+traffic **before** it reaches the jam, so fewer vehicles arrive there and brake hard.
+
+![Solutions](figures/week3/7_solutions.png)
+
+Difference with control, same seeds (95% confidence interval in brackets):
+
+| | 3.3 heavy side inflow | Peak hour (3.5_open) |
+|---|---|---|
+| Delay | **−49 s** [−71, −26], −9% | **−18 s** [−29, −7], −5% |
+| Moving collisions | **−25** [−36, −13], −20% | −10 [−21, +1], −15%, not certain |
+| Near misses | **−7%** | **+4%** (worse) |
+| Side-road delay | **−9 s**, −7% | **+8 s**, +22% (worse) |
+
+**What this means.** The simple rule used here cannot create space: when more vehicles arrive than the merges can pass, the jam stays.
+It also reacts only after speed has dropped. The measured gain is therefore the **baseline the MARL agents have to beat**. They can
+act earlier, coordinate neighbouring segments and include the side roads in their reward, which this rule does not. Widening the road
+is construction work and outside the scope of the project.
+
+![Time-space with control](figures/week3/7b_solutions_time_space.png)
+
+## Phantom jams: the general thesis
+
+![Phantom jam](figures/week3/8_phantom_jam.png)
+
+Traffic can jam without any bottleneck. Each driver brakes a little harder than the one ahead, and the wave grows backwards.
+Sugiyama et al. showed it on a ring with 22 cars. In our experiment (120 cars, one lane, 10 seeds) the number of cars forced to stop is:
+
+| 25 m gaps | 5% automated | 10% automated | 20% or 30% automated | segment speed control | 2 s gaps |
+|---|---|---|---|---|---|
+| 16.4 | 11.3 | 2.8 | 0 | 0 | 0 |
+
+So against a wave, segment speed control works well; against a merge that is over capacity (above) it does not. The two need
+different answers. Small everyday brakes are also part of every Week 3 run (one per direction every 1–3 minutes).
+
+## Week 3 limitations
+
+1. **No ramp counts exist.** Volumes on side roads and the share of each exit are assumptions, and this week showed that they decide
+   the result. Getting real ramp counts is the most valuable next step.
+2. **The daily profile is assumed**, see above.
+3. **Acceleration lanes** (180 m) and taking turns at their end are assumptions where the map has none.
+4. **Motorcycles do not ride between the lanes** here; they queue like cars. Solved from Week 4 on.
+5. **No traffic lights, bus stops, pedestrians or crashes.** Side-road traffic arrives at random, not in groups from a signal; buses and
+   dolmuş do not stop.
+6. **Very long waits.** In the heaviest one-hour runs a single car can stand up to 10 minutes before a fork, in the day runs up to 14. About 2.6% of drivers in
+   3.3 miss their turn. SUMO removed 0–3 vehicles per one-hour run and 7–29 of the vehicles of a whole day.
+7. **Collisions** are SUMO records of vehicles touching or overlapping. Use them to compare scenarios, not as a forecast of real crashes.
+8. **Queues longer than the map.** Eastbound queues reach the start at Ümitköy, so the delay in 3.3 and 3.5 is a lower bound.
+9. **Phantom experiment:** one lane, cars only. With 25 m gaps speed drifts down slowly even without the first brake, and cars come to a standstill
+   only around car 100.
+10. **Only one control rule** was tested, with full compliance.
+
+## Week 3: how to run
+
+```bash
+./run.sh network3                          # build the network from OpenStreetMap
+./run.sh check                             # must print "problems: 0"
+python3 src/make_junction_scenarios.py     # scenario files 3.x and the volume sweep
+./run.sh corridor 3.3 --seed 1 [--gui]     # one run
+JOBS=5 bash src/run_week3.sh               # all 205 runs (about 3 hours), finished runs are skipped
+./run.sh phantom --seeds 10                # phantom jam experiment
+python3 src/analysis/week3.py              # all figures -> figures/week3/
+python3 src/export_dataset.py              # learning table -> outputs/dataset_category3.csv.gz
+python3 src/analysis/make_week3_report_tr.py   # Turkish results paper (PDF)
+```
+
+**Dataset for MARL / ANN:** `outputs/dataset_category3.csv.gz`, 610,200 rows (one segment, one minute) with speed, flow, density, neighbours,
+ramp queue, speed limit, and the speed 1 and 5 minutes later. Split by seed: 1–7 training, 8 validation, 9–10 test. The sweep and the day have seeds
+1–3 only and are therefore all training data.
+
+Figures of one run per scenario: `figures/<code>/uncontrolled_s1/` (`rule_s1` for the runs with control): `1_overview.png` speed map and
+ramp queues, `2_fundamental_diagram.png`, `3_segment_speeds.png`, `4_travel_times.png`, `5_vehicle_classes.png`, `6_lane_use.png`,
+`7_lane_changes_and_safety.png`, `8_trajectories.png` (`src/analysis/run_figures.py`).
+
+**Week 3 sources:** [Sugiyama et al. 2008, ring experiment](https://doi.org/10.1088/1367-2630/10/3/033001) ·
+[SPECIALIST on the A12](https://infoscience.epfl.ch/record/155496) · [TomTom Traffic Index, Ankara](https://www.tomtom.com/traffic-index/ankara-traffic/) ·
+[Ankara peak hours](https://www.yeniankara.com.tr/guncel/ankarada-trafigin-en-yogun-oldugu-saatler-hangileri-iste-yola-cikmadan-once-bilmeniz-gerekenler-181156) ·
+[gap acceptance, İzmir](https://gcris.okan.edu.tr/entities/publication/abffd0e6-5006-4128-a669-64ae3aec494b) · OpenStreetMap (ODbL)
+
+---
+
+# Week 2: accidents
 
 ## Key findings
 

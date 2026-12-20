@@ -140,3 +140,20 @@ def incident_behaviour(profile=None, heavy=None, distracted=False):
         share = min(FILMING["share_cap"], share * FILMING["share_mult"])
     return {"rubberneck_share": round(share, 3), "merge_warning_m": src["merge_warning_m"],
             "filming": bool(distracted)}
+
+# (Week 3) MERGING FROM SIDE ROADS ("boşluk bulduğu gibi girer"). SUMO's default minor-road driver waits politely for a
+# clear gap, so a ramp locks up while the main road flows past. On the Eskişehir Road nobody waits like that: every
+# profile, the calm one included, takes the first usable gap, and in slow traffic pushes its nose in so that the main
+# road has to let it in. ASSUMPTION (direction from field experience of the team; no Turkish gap data in seconds found).
+#   jmTimegapMinor      smallest time gap (s) accepted in front of / behind a main-road vehicle (SUMO default: 1)
+#   impatience          0-1, how far the driver is ready to make the main road brake (SUMO default: 0)
+#   lcTimeToImpatience  seconds of being blocked until the driver squeezes into the smallest possible gap when it has to
+#                       change lane (SUMO default: never); this is what empties the acceleration lanes
+# Ramps have acceleration lanes that end in a zipper (build_corridor.py), so no give-way line is left on any ramp.
+MERGE = {
+    "calm": dict(jmTimegapMinor=0.8, impatience=0.4, lcTimeToImpatience=15),
+    "normal": dict(jmTimegapMinor=0.6, impatience=0.6, lcTimeToImpatience=10),
+    "aggressive": dict(jmTimegapMinor=0.3, impatience=1.0, lcTimeToImpatience=4),
+    "cautious": dict(jmTimegapMinor=1.0, impatience=0.2, lcTimeToImpatience=25),
+    "heavy": dict(jmTimegapMinor=0.8, impatience=0.5, lcTimeToImpatience=15),
+}

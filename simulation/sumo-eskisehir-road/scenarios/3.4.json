@@ -1,0 +1,16 @@
+{
+  "code": "3.4",
+  "name": "Peak traffic, aggressive drivers",
+  "category": 3,
+  "category_name": "Junctions: main road and side roads",
+  "demand": {
+    "east": "high",
+    "west": "high"
+  },
+  "side_demand": {
+    "east": "high",
+    "west": "high"
+  },
+  "drivers": "aggressive",
+  "events": []
+}

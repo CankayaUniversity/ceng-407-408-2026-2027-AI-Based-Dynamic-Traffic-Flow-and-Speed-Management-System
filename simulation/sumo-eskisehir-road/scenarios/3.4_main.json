@@ -1,0 +1,16 @@
+{
+  "code": "3.4_main",
+  "name": "3.4 without side-road traffic",
+  "category": 3,
+  "category_name": "Junctions: main road and side roads",
+  "demand": {
+    "east": "high",
+    "west": "high"
+  },
+  "side_demand": {
+    "east": "none",
+    "west": "none"
+  },
+  "drivers": "aggressive",
+  "events": []
+}

@@ -152,3 +152,13 @@ See the source lists of `vehicle_and_driver_model.md` and `accident_model.md`; s
 5. **No bottleneck in Category 1:** congestion needs sudden braking, collisions, density or driver behaviour.
 6. **Category 2 without sublane model:** no lane filtering at crashes (`accident_model.md` §6).
 7. **Randomness:** 10 seeds per scenario (sweep 3); one seed is not enough to generalise.
+
+## 14. Category 3 additions
+
+- **Programs:** `build_corridor.py` (network), `check_corridor.py` (junction test), `corridor_demand.py` (who enters and leaves where),
+  `corridor_sim.py` (simulation), `analysis/corridor_metrics.py` (measures), `phantom.py` (phantom jam), `analysis/week3.py` (figures).
+- **Delay** = travel time lost against the driver's own free speed + time waited before entering the map.
+- **Main-road speed** = vehicle-kilometres / vehicle-hours, so slow places count with the time really spent there.
+- **Jammed:** below 30 km/h in 100 m cells (length of jam), below 40 km/h in 500 m segments (share of time).
+- **Control comparison:** difference per seed, mean of 10 seeds, 95% t-interval.
+- **Phantom experiment:** IDM car following; everything else uses Krauss.

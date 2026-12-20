@@ -74,7 +74,37 @@ class Rule:
         return raw
 
 
-CONTROLLERS = {c.name: c for c in (Uncontrolled, Rule)}
+class Predictive(Rule):
+    """Rule + a look at the ramps (Scenario Plan 4.6: lower the speed BEFORE the jam).
+    Expected flow at a merge = flow on the main road just before it + vehicles already on the ramp (they arrive within
+    about a minute). If that is more than the road after the merge can carry, the segments before the merge are slowed
+    although the speed is still high. The simulation passes the counts in measurement["_ramps"]."""
+    name = "predictive"
+    CAPACITY = 1850              # veh/h per lane after the merge. ASSUMPTION
+    LEVELS = [(1.10, 50), (1.0, 60), (0.9, 70)]          # expected flow / capacity -> limit of the segments before it
+    REACH = 3                    # segments before the merge
+
+    def __init__(self, segments, cfg):
+        super().__init__(segments, cfg)
+        self.up = {s["segment_id"]: s["upstream"] for s in segments}
+
+    def decide(self, t, measurement, limits):
+        ramps = measurement.pop("_ramps", {})
+        raw = super().decide(t, measurement, limits)
+        for r in ramps.values():
+            x = (r["main_flow"] + r["ramp_flow"]) / (self.CAPACITY * r["lanes"])
+            h = next((v for k, v in self.LEVELS if x >= k), None)
+            s = r["segment"]
+            for _ in range(self.REACH):
+                if h is None or s is None:
+                    break
+                if h < raw[s]:
+                    raw[s], self.raise_count[s] = h, 0
+                s = self.up[s]
+        return raw
+
+
+CONTROLLERS = {c.name: c for c in (Uncontrolled, Rule, Predictive)}
 
 
 def create(name, segments, cfg):

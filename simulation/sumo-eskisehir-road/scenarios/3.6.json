@@ -1,0 +1,30 @@
+{
+  "code": "3.6",
+  "name": "Sudden wave of vehicles from a side road",
+  "category": 3,
+  "category_name": "Junctions: main road and side roads",
+  "demand": {
+    "east": "medium",
+    "west": "medium"
+  },
+  "side_demand": {
+    "east": "medium",
+    "west": "medium"
+  },
+  "drivers": "mixed",
+  "events": [],
+  "side_waves": [
+    {
+      "ramp": "28212297#2",
+      "begin": 1500,
+      "end": 2100,
+      "extra_veh_h": 1200
+    },
+    {
+      "ramp": "279827414",
+      "begin": 1500,
+      "end": 2100,
+      "extra_veh_h": 1200
+    }
+  ]
+}

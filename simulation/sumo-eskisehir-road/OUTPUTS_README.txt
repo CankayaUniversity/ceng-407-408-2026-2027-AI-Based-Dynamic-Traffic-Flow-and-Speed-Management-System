@@ -39,6 +39,7 @@ Files in each run folder:
   ssm.xml.gz             surrogate safety conflicts (TTC, DRAC); only measured on the edges around the crash (ssm_edges.txt)
   collisions.xml         SUMO collisions
   events.csv             scripted events (crash, rubbernecking, sudden braking)
+                         Category 3 also: forced_lane_change (driver noses in), missed_turn (driver follows the wrong lane)
   waves.csv              detected congestion events / stop-and-go waves
   vtypes.json            vehicle/driver types with shares, rubbernecking share and merge-warning distance
   run_summary.json/csv   summary indicators of the run
@@ -47,3 +48,18 @@ Files in each run folder:
 figures/<scenario>/uncontrolled_s1/   per-run figures (seed 1), 11_accident.png = crash summary
 figures/week2/                        10-seed comparison figures + summary.csv (mean of 10 seeds)
 Week2_results_summary.pdf             short report of the results with the figures explained
+
+
+CATEGORY 3 (junctions and side roads) - outputs/3.*/<controller>_s<seed>/, outputs/sweep3/, outputs/phantom/
+  3.1-3.6            scenarios; <code>_main = twin without side-road traffic; 3.5_open = twin of 3.5; twin of 3.6 = 3.2
+  <code>_vsl   segment speed control;  3.7_day = 06:00-22:00;  sweep3/q<main veh/h>_<side roads>
+  segment_metrics.csv  500 m segment x 10 s (variable number of lanes: mean_lanes)
+  cell_metrics.csv     100 m cell x 10 s
+  ramp_timeline.csv    every 60 s: queue on each joining road
+  ramp_metrics.csv     each joining road: demand, entered, share served, delay, longest queue, longest stop
+  od_travel_times.csv  travel time and delay per origin, destination and route
+  flows.json           volume per origin-destination pair
+  run_summary.json     summary (mean_delay_s, jam_share_*, max_jam_km_*, through_time_*_min, ramp_delay_s ...)
+  near_misses          TTC < 1.5 s, measured on 10% of the vehicles
+outputs/dataset_category3.csv.gz   all runs in one table, one row = segment x minute (src/export_dataset.py)
+Networks: corridor.net.xml; corridor.json = segments and ramps

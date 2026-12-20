@@ -1,7 +1,7 @@
 # Dataset Description and Preprocessing — SUMO Eskişehir Road Project (v2)
 
-*Last update: 13 Dec 2026 · Scope: Category 1 (1.1–1.7), Category 2 (accidents), all runs uncontrolled (fixed
-limit).* Related: `vehicle_and_driver_model.md`, `accident_model.md`, `tools_and_methods.md`.
+*Last update: 20 Dec 2026 · Scope: Category 1 (1.1–1.7) and Category 2 (accidents), uncontrolled; Category 3 (junctions) in the
+last section.* Related: `vehicle_and_driver_model.md`, `accident_model.md`, `tools_and_methods.md`.
 
 ## 1. Summary
 
@@ -146,3 +146,19 @@ speed, lane.
 3. **Class imbalance:** collisions and waves are rare; zero in many runs.
 4. **SSM ignores lateral position.**
 5. **Entry effect** at high demand.
+
+## Category 3 (junctions and side roads)
+
+| Property | Value |
+|---|---|
+| Runs | 13 scenarios × 10 seeds + 1 working day × 3 + 24 volume combinations × 3 = **205** |
+| Network | `sumo/network/corridor.net.xml`: 8.8 km east, 8.9 km west, 36 segments, 27 joining roads, 27 exits, real lane changes |
+| Run length | 900 s warm-up + 3,600 s (sweep 2,700 s, day 56,700 s); vehicles still on the road at the end are counted with their delay so far |
+| Extra files | `ramp_timeline.csv`, `ramp_metrics.csv`, `od_travel_times.csv`, `flows.json` (fields in `OUTPUTS_README.txt`) |
+| Extra events | `phantom_brake`, `exit_road_jam_start/end`, `forced_lane_change`, `missed_turn` |
+| Near misses | 10% of vehicles, whole road, every run |
+| Empty `waves.csv` | no congestion event in that run (free-flowing scenarios), not missing data |
+
+**Learning table** `outputs/dataset_category3.csv.gz` (`src/export_dataset.py`): 610,200 rows, one row = one segment and one minute. State: speed,
+flow, density here, upstream and downstream, number of joins and exits, ramp queue. Action: speed limit. Targets: speed after 1 and 5 minutes,
+jam (< 40 km/h) after 5 minutes. Split by seed (1–7 training, 8 validation, 9–10 test), never by row, because rows of one run are not independent.

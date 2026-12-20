@@ -1,0 +1,16 @@
+{
+  "code": "3.2",
+  "name": "Main road and side roads, normal traffic",
+  "category": 3,
+  "category_name": "Junctions: main road and side roads",
+  "demand": {
+    "east": "medium",
+    "west": "medium"
+  },
+  "side_demand": {
+    "east": "medium",
+    "west": "medium"
+  },
+  "drivers": "mixed",
+  "events": []
+}

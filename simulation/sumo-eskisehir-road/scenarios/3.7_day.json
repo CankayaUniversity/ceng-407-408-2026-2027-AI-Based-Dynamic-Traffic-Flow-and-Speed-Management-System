@@ -1,0 +1,161 @@
+{
+  "code": "3.7_day",
+  "name": "A working day, 06:00-22:00",
+  "category": 3,
+  "category_name": "Junctions: main road and side roads",
+  "demand": {
+    "east": "high",
+    "west": "high"
+  },
+  "side_demand": {
+    "east": "high",
+    "west": "high"
+  },
+  "drivers": "mixed",
+  "events": [],
+  "profile": [
+    {
+      "begin": 0,
+      "end": 1800,
+      "east": 0.22,
+      "west": 0.132
+    },
+    {
+      "begin": 1800,
+      "end": 3600,
+      "east": 0.396,
+      "west": 0.22
+    },
+    {
+      "begin": 3600,
+      "end": 5400,
+      "east": 0.66,
+      "west": 0.396
+    },
+    {
+      "begin": 5400,
+      "end": 7200,
+      "east": 0.95,
+      "west": 0.572
+    },
+    {
+      "begin": 7200,
+      "end": 9000,
+      "east": 1.0,
+      "west": 0.634
+    },
+    {
+      "begin": 9000,
+      "end": 10800,
+      "east": 1.0,
+      "west": 0.616
+    },
+    {
+      "begin": 10800,
+      "end": 12600,
+      "east": 0.9,
+      "west": 0.546
+    },
+    {
+      "begin": 12600,
+      "end": 14400,
+      "east": 0.66,
+      "west": 0.484
+    },
+    {
+      "begin": 14400,
+      "end": 18000,
+      "east": 0.546,
+      "west": 0.458
+    },
+    {
+      "begin": 18000,
+      "end": 21600,
+      "east": 0.51,
+      "west": 0.484
+    },
+    {
+      "begin": 21600,
+      "end": 25200,
+      "east": 0.528,
+      "west": 0.528
+    },
+    {
+      "begin": 25200,
+      "end": 28800,
+      "east": 0.528,
+      "west": 0.546
+    },
+    {
+      "begin": 28800,
+      "end": 32400,
+      "east": 0.528,
+      "west": 0.546
+    },
+    {
+      "begin": 32400,
+      "end": 36000,
+      "east": 0.546,
+      "west": 0.581
+    },
+    {
+      "begin": 36000,
+      "end": 39600,
+      "east": 0.581,
+      "west": 0.66
+    },
+    {
+      "begin": 39600,
+      "end": 41400,
+      "east": 0.634,
+      "west": 0.9
+    },
+    {
+      "begin": 41400,
+      "end": 43200,
+      "east": 0.686,
+      "west": 1.0
+    },
+    {
+      "begin": 43200,
+      "end": 45000,
+      "east": 0.686,
+      "west": 1.0
+    },
+    {
+      "begin": 45000,
+      "end": 46800,
+      "east": 0.651,
+      "west": 1.0
+    },
+    {
+      "begin": 46800,
+      "end": 48600,
+      "east": 0.581,
+      "west": 0.9
+    },
+    {
+      "begin": 48600,
+      "end": 50400,
+      "east": 0.484,
+      "west": 0.634
+    },
+    {
+      "begin": 50400,
+      "end": 54000,
+      "east": 0.37,
+      "west": 0.484
+    },
+    {
+      "begin": 54000,
+      "end": 57600,
+      "east": 0.282,
+      "west": 0.37
+    }
+  ],
+  "time": {
+    "warmup_s": 900,
+    "measure_s": 56700
+  },
+  "_profile": "vehicles per day and direction (main road): east 46782, west 46787"
+}

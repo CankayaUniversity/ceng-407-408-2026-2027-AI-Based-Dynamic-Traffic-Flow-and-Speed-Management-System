@@ -1,0 +1,30 @@
+{
+  "code": "3.5",
+  "name": "Exit roads jam and the queue reaches the main road",
+  "category": 3,
+  "category_name": "Junctions: main road and side roads",
+  "demand": {
+    "east": "high",
+    "west": "high"
+  },
+  "side_demand": {
+    "east": "high",
+    "west": "high"
+  },
+  "drivers": "mixed",
+  "events": [],
+  "exit_blocks": [
+    {
+      "edge": "911620275#0",
+      "begin": 1500,
+      "end": 2700,
+      "speed_kmh": 5
+    },
+    {
+      "edge": "28212300",
+      "begin": 1500,
+      "end": 2700,
+      "speed_kmh": 5
+    }
+  ]
+}
