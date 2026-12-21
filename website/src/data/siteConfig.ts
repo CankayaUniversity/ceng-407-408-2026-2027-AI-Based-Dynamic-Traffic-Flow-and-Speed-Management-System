@@ -34,7 +34,7 @@ export const siteConfig: SiteConfig = {
   department: 'Department of Computer Engineering',
   courses: 'CENG 407 / CENG 408',
   year: 2026,
-  githubUrl: '',
+  githubUrl: 'https://github.com/CankayaUniversity/ceng-407-408-2026-2027-AI-Based-Dynamic-Traffic-Flow-and-Speed-Management-System',
   githubWikiUrl: '',
   srsDocumentUrl: '',
   sddTestPlanUrl: '',
