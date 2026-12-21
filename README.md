@@ -160,6 +160,14 @@ The [`simulation/sumo-eskisehir-road/`](simulation/sumo-eskisehir-road/) folder 
 
 Results, limitations and run instructions are in the [simulation README](simulation/sumo-eskisehir-road/README.md).
 
+The safety filter has unit tests that run without SUMO:
+
+```bash
+pip install pytest
+cd simulation/sumo-eskisehir-road
+python -m pytest
+```
+
 ## Technologies
 
 | Category | Technologies |
