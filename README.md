@@ -147,6 +147,19 @@ The [`website/`](website/) folder contains the project website (React, TypeScrip
 
 The SUMO outputs (about 3.1 GB) and the generated animation files are not stored in Git. They are downloaded from Google Drive and built locally as described in [`website/README.md`](website/README.md).
 
+## Traffic Simulation
+
+The [`simulation/sumo-eskisehir-road/`](simulation/sumo-eskisehir-road/) folder contains the SUMO model of the corridor, the scenario files, the analysis scripts and the result figures.
+
+| Category | Scenarios | What it simulates | Runs |
+|---|---|---|---|
+| 1 | 1.1–1.7 | Normal traffic on the main road | 94 (with the chaos sweep) |
+| 2 | 2.1–2.6 | Accidents and blocked lanes | 210 |
+| 3 | 3.1–3.6 | Junctions and side roads | 205 |
+| 4 | 4.1–4.6 | Ramps, weaving and lane drop | 238 |
+
+Results, limitations and run instructions are in the [simulation README](simulation/sumo-eskisehir-road/README.md).
+
 ## Technologies
 
 | Category | Technologies |
