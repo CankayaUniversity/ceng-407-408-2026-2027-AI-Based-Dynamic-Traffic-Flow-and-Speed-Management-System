@@ -95,7 +95,6 @@ long-running Python process that needs WebSocket support, so production needs:
 - `src/data/siteConfig.ts`: `simulationDashboardPath = '/simulation/'`; the "Simulation" nav item has `fullPageLoad: true`.
 - `src/components/AppLink.tsx`: renders such items as a plain `<a href="/simulation/">` (full page load, not a React Router `Link`). Used by `Navbar.tsx` (desktop + mobile), `Footer.tsx`, `NotFound.tsx` and the Home hero button ("Simulation Dashboard").
 - `src/router.tsx`: `simulation/*` and the old alias `dashboard` render `src/components/FullPageRedirect.tsx`. React only renders those paths when routing to Streamlit is missing. `/dashboard` then does one `window.location.replace('/simulation/')`; on `/simulation/` itself it shows the "not reachable" explanation, so it cannot loop.
-- The old placeholder page `src/pages/Simulation.tsx` (+ `src/data/simulationContent.ts`) is no longer routed. It was left in place (unused) and can be deleted.
 - The dashboard links back with a relative `<a href="/">` "← Back to website" in the sidebar and in every page header.
 - `DashboardLayout.tsx`, `/dashboard/replay` and `/dashboard/compare` **do not exist in this repository**, so no "Simulation" link could be added next to Replay/Compare. When they are added, link with `<a href="/simulation/">` (or `AppLink` with `fullPageLoad`).
 
