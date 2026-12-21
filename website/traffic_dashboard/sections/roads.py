@@ -4,7 +4,6 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-import data_loading as dl
 import labels
 import map_layers as ml
 import ui_common as ui
