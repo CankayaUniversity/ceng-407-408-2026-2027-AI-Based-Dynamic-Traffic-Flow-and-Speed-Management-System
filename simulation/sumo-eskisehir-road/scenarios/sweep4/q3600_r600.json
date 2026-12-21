@@ -1,0 +1,28 @@
+{
+  "code": "sweep4/q3600_r600",
+  "name": "main 3600 veh/h, on-ramp 600 veh/h",
+  "category": 4,
+  "category_name": "Ramps: merging, leaving, weaving, lane drop",
+  "demand": {
+    "east": 3600,
+    "west": 3600
+  },
+  "side_demand": {
+    "east": "none",
+    "west": "none"
+  },
+  "drivers": "mixed",
+  "events": [],
+  "filtering": {
+    "enabled": true,
+    "below_kmh": 40,
+    "extra_kmh": 15
+  },
+  "ramp_q": {
+    "28212297#2": 600,
+    "279827414": 600
+  },
+  "time": {
+    "measure_s": 2700
+  }
+}

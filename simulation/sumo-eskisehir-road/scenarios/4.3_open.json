@@ -1,0 +1,25 @@
+{
+  "code": "4.3_open",
+  "name": "4.3 with an open off-ramp",
+  "category": 4,
+  "category_name": "Ramps: merging, leaving, weaving, lane drop",
+  "demand": {
+    "east": "high",
+    "west": "high"
+  },
+  "side_demand": {
+    "east": "low",
+    "west": "low"
+  },
+  "drivers": "mixed",
+  "events": [],
+  "filtering": {
+    "enabled": true,
+    "below_kmh": 40,
+    "extra_kmh": 15
+  },
+  "exit_factor": {
+    "911620275#0": 2.0,
+    "28212300": 2.0
+  }
+}

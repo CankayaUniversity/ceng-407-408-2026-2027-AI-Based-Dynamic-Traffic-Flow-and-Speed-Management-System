@@ -1,0 +1,25 @@
+{
+  "code": "4.2",
+  "name": "Busy on-ramp in the peak",
+  "category": 4,
+  "category_name": "Ramps: merging, leaving, weaving, lane drop",
+  "demand": {
+    "east": "high",
+    "west": "high"
+  },
+  "side_demand": {
+    "east": "none",
+    "west": "none"
+  },
+  "drivers": "mixed",
+  "events": [],
+  "filtering": {
+    "enabled": true,
+    "below_kmh": 40,
+    "extra_kmh": 15
+  },
+  "ramp_q": {
+    "28212297#2": 1500,
+    "279827414": 1500
+  }
+}

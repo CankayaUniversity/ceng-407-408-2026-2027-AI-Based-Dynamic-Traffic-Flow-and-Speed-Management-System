@@ -1,7 +1,7 @@
 # Dataset Description and Preprocessing — SUMO Eskişehir Road Project (v2)
 
-*Last update: 20 Dec 2026 · Scope: Category 1 (1.1–1.7) and Category 2 (accidents), uncontrolled; Category 3 (junctions) in the
-last section.* Related: `vehicle_and_driver_model.md`, `accident_model.md`, `tools_and_methods.md`.
+*Last update: 20 Dec 2026 · Scope: Category 1 (1.1–1.7) and Category 2 (accidents), uncontrolled; Categories 3 (junctions) and 4 (ramps) in the
+last sections.* Related: `vehicle_and_driver_model.md`, `accident_model.md`, `tools_and_methods.md`.
 
 ## 1. Summary
 
@@ -162,3 +162,21 @@ speed, lane.
 **Learning table** `outputs/dataset_category3.csv.gz` (`src/export_dataset.py`): 610,200 rows, one row = one segment and one minute. State: speed,
 flow, density here, upstream and downstream, number of joins and exits, ramp queue. Action: speed limit. Targets: speed after 1 and 5 minutes,
 jam (< 40 km/h) after 5 minutes. Split by seed (1–7 training, 8 validation, 9–10 test), never by row, because rows of one run are not independent.
+
+## Category 4 (ramps, weaving, lane drop)
+
+| Property | Value |
+|---|---|
+| Runs | 19 scenarios × 10 seeds + 16 volume combinations × 3 seeds = **238**, none with removed vehicles |
+| Networks | `corridor_moto` (Week 3 road + motorcycle strip), `corridor_drop_moto` (4.5) |
+| Run length | as Category 3 (sweep4: 2,700 s) |
+| New in `run_summary.json` | `queue_speed_moto_kmh`, `queue_speed_car_kmh` (empty without a queue) |
+| Lanes | the 1 m motorcycle strip is not counted in `mean_lanes`; in `fcd.xml.gz` it is the highest lane index of an edge |
+| Controllers | `uncontrolled`, `rule`, `predictive` (folder name `<controller>_s<seed>`) |
+
+**Learning table** `outputs/dataset_category4.csv.gz` (`python3 src/export_dataset.py 4`): 616,680 rows, same columns and split as
+Category 3. 3.9% of the rows are jammed 5 minutes later (Category 3: 17%).
+
+**Baselines on the test seeds (9–10)**, mean absolute error of the speed: persistence 2.40 km/h after 1 minute and 3.28 after 5 minutes;
+damped trend 3.00 and 3.91 (Category 3: persistence 2.46 / 3.70, damped trend 3.03 / 4.27). A forecaster has to beat persistence.
+

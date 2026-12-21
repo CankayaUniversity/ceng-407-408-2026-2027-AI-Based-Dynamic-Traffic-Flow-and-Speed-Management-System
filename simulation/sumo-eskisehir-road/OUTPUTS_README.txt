@@ -63,3 +63,13 @@ CATEGORY 3 (junctions and side roads) - outputs/3.*/<controller>_s<seed>/, outpu
   near_misses          TTC < 1.5 s, measured on 10% of the vehicles
 outputs/dataset_category3.csv.gz   all runs in one table, one row = segment x minute (src/export_dataset.py)
 Networks: corridor.net.xml; corridor.json = segments and ramps
+
+
+CATEGORY 4 (ramps, weaving, lane drop) - outputs/4.*/<controller>_s<seed>/, outputs/sweep4/q<main veh/h>_r<ramp veh/h>/
+  4.1-4.6   scenarios; twins: 4.1_none, 4.2_none, 4.3_open, 4.4_none, 4.5_open, 4.6_none
+  <code>_vsl  segment speed control;  4.6_pred  predictive control;  4.4_mixed  mixed drivers
+  same files as Category 3; motorcycles filter on a 1 m strip (highest lane index of a main-road edge in fcd.xml.gz)
+  run_summary.json  + queue_speed_moto_kmh, queue_speed_car_kmh
+outputs/dataset_category4.csv.gz   all runs in one table (src/export_dataset.py 4)
+Networks: corridor_moto.net.xml, corridor_drop_moto.net.xml (+ .json)
+
