@@ -1,0 +1,49 @@
+{
+  "code": "2.6_ML",
+  "name": "Crash clearance and recovery (middle + left lanes)",
+  "base_code": "2.6",
+  "lane_variant": "ML",
+  "category": 2,
+  "category_name": "Main road only – accidents and obstructions",
+  "priority": "P1",
+  "purpose": "Recovery time after staged clearance",
+  "demand": {
+    "east": "medium_high",
+    "west": "medium_high"
+  },
+  "drivers": "mixed",
+  "time": {
+    "measure_s": 4800,
+    "warmup_s": 1800
+  },
+  "teleport_s": 600,
+  "sublane": {
+    "enabled": false,
+    "_about": "OFF in Category 2: SL2015 gridlocks at a lane closure (see make_accident_scenarios.py)"
+  },
+  "events": [
+    {
+      "type": "accident",
+      "direction": "east",
+      "km": 25.3,
+      "lanes": [
+        1,
+        2
+      ],
+      "start_s": 2400,
+      "clear_s": 4500,
+      "_about": "middle + left lane(s) blocked at km 5.25 after Ümitköy, eastbound; lane 1 reopens at 3600 s, all lanes at 4500 s",
+      "reopen": [
+        {
+          "t": 3600,
+          "lanes": [
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "network": {
+    "east_upstream_km": 20
+  }
+}

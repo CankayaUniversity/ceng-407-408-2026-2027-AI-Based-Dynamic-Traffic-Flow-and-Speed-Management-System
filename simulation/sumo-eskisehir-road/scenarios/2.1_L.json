@@ -1,0 +1,37 @@
+{
+  "code": "2.1_L",
+  "name": "One-lane crash, calm traffic (left lane)",
+  "base_code": "2.1",
+  "lane_variant": "L",
+  "category": 2,
+  "category_name": "Main road only – accidents and obstructions",
+  "priority": "P0",
+  "purpose": "Onset of the queue",
+  "demand": {
+    "east": "low",
+    "west": "low"
+  },
+  "drivers": "calm",
+  "time": {
+    "measure_s": 4800,
+    "warmup_s": 600
+  },
+  "teleport_s": 600,
+  "sublane": {
+    "enabled": false,
+    "_about": "OFF in Category 2: SL2015 gridlocks at a lane closure (see make_accident_scenarios.py)"
+  },
+  "events": [
+    {
+      "type": "accident",
+      "direction": "east",
+      "km": 5.25,
+      "lanes": [
+        2
+      ],
+      "start_s": 1200,
+      "clear_s": 3300,
+      "_about": "left lane(s) blocked at km 5.25 after Ümitköy, eastbound"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "code": "sweep3/q5400_medium",
+  "name": "main 5400 veh/h, side roads medium",
+  "category": 3,
+  "category_name": "Junctions: main road and side roads",
+  "demand": {
+    "east": 5400,
+    "west": 5400
+  },
+  "side_demand": {
+    "east": "medium",
+    "west": "medium"
+  },
+  "drivers": "mixed",
+  "events": [],
+  "time": {
+    "measure_s": 2700
+  }
+}

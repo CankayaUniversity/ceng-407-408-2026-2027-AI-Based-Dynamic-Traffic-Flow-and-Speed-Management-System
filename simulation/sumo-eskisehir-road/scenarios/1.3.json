@@ -1,13 +1,13 @@
 {
-  "kod": "1.3",
-  "ad": "Normal günlük trafik",
-  "kategori": 1,
-  "kategori_adi": "Sadece ana yol – Normal trafik",
-  "oncelik": "P0",
-  "test_amaci": "Referans seyahat süresi ve kapasite",
-  "talep": {
-    "dogu": "orta",
-    "bati": "orta"
+  "code": "1.3",
+  "name": "Normal daily traffic",
+  "category": 1,
+  "category_name": "Main road only – normal traffic",
+  "priority": "P0",
+  "purpose": "Reference travel time and capacity",
+  "demand": {
+    "east": "medium",
+    "west": "medium"
   },
-  "suruculer": "sakin"
+  "drivers": "calm"
 }

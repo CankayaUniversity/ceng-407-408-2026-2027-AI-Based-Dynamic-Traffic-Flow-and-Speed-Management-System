@@ -1,0 +1,17 @@
+{
+  "code": "3.5_open_vsl",
+  "name": "Peak hour + segment speed control",
+  "category": 3,
+  "category_name": "Junctions: main road and side roads",
+  "demand": {
+    "east": "high",
+    "west": "high"
+  },
+  "side_demand": {
+    "east": "high",
+    "west": "high"
+  },
+  "drivers": "mixed",
+  "events": [],
+  "controller": "rule"
+}

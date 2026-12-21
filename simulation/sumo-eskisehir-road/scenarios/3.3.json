@@ -1,0 +1,16 @@
+{
+  "code": "3.3",
+  "name": "Heavy inflow from the side roads",
+  "category": 3,
+  "category_name": "Junctions: main road and side roads",
+  "demand": {
+    "east": "medium_high",
+    "west": "medium_high"
+  },
+  "side_demand": {
+    "east": "very_high",
+    "west": "very_high"
+  },
+  "drivers": "mixed",
+  "events": []
+}

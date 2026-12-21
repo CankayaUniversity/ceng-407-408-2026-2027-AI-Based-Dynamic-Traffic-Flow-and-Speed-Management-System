@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2026-12-20T17:36:55.770322+03:00 by Eclipse SUMO netconvert 1.28.0
+<netconvertConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
+
+    <input>
+        <sumo-net-file value="/home/gokhanguler/ankara_eskisehir.net.xml"/>
+    </input>
+
+    <output>
+        <output-file value="/home/gokhanguler/SUMO_EskişehirYolu_Proje_v2/sumo/network/_raw/corridor.tmp.net.xml"/>
+        <plain-output-prefix value="/home/gokhanguler/SUMO_EskişehirYolu_Proje_v2/sumo/network/_raw/corridor"/>
+    </output>
+
+    <processing>
+        <geometry.min-radius.fix.railways value="false"/>
+        <geometry.avoid-overlap value="false"/>
+        <geometry.max-grade.fix value="false"/>
+        <offset.disable-normalization value="true"/>
+    </processing>
+
+    <tls_building>
+        <tls.discard-loaded value="true"/>
+    </tls_building>
+
+    <edge_removal>
+        <keep-edges.input-file value="/home/gokhanguler/SUMO_EskişehirYolu_Proje_v2/sumo/network/_raw/corridor.keep.txt"/>
+    </edge_removal>
+
+    <junctions>
+        <no-turnarounds value="true"/>
+    </junctions>
+
+    <report>
+        <no-warnings value="true"/>
+    </report>
+
+</netconvertConfiguration>
+-->
+
+<tlLogics version="1.20" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/tllogic_file.xsd">
+</tlLogics>

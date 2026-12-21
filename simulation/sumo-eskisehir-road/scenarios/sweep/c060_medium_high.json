@@ -1,37 +1,37 @@
 {
-  "kod": "sweep/c060_medium_high",
-  "ad": "Delilik 0.6, talep orta_yuksek, ani fren",
-  "kategori": "deney",
-  "test_amaci": "Delilik oranının trafiğe etkisi (tarama)",
-  "talep": {
-    "dogu": "orta_yuksek",
-    "bati": "orta_yuksek"
+  "code": "sweep/c060_medium_high",
+  "name": "Chaos sweep: chaos ratio 0.6, demand medium-high, sudden braking",
+  "category": "experiment",
+  "purpose": "Effect of the chaos ratio on traffic (sweep)",
+  "demand": {
+    "east": "medium_high",
+    "west": "medium_high"
   },
-  "suruculer": {
-    "sakin": 0.15,
+  "drivers": {
+    "calm": 0.15,
     "normal": 0.25,
-    "agresif": 0.6
+    "aggressive": 0.6
   },
-  "olaylar": [
+  "events": [
     {
-      "tip": "ani_fren",
-      "_aciklama": "VARSAYIM: yolun ortasında (8-12. segment) rastgele bir noktada HER ŞERİTTE birer araç aniden 10 km/sa'e kadar frenler (2.5 sn), 4 sn yavaş gider, sonra normale döner (yola düşen cisim, radar, kaza merakı gibi). Tek araçlık fren 3 şeritte etrafından dolaşılıp hiç dalga üretmediği için kesit freni seçildi. Her yönde 1.5-2.5 dakikada bir.",
-      "yonler": [
-        "dogu",
-        "bati"
+      "type": "sudden_braking",
+      "_about": "ASSUMPTION: in the middle of the road (segments 8-12), at a random point ONE vehicle in EVERY lane suddenly brakes to 10 km/h (2.5 s), drives slowly for 4 s, then returns to normal (object on the road, speed camera, curiosity). Single-vehicle braking is bypassed on 3 lanes and produced no waves, so a cross-section brake was chosen. Every 1.5-2.5 min per direction.",
+      "directions": [
+        "east",
+        "west"
       ],
-      "segmentler": [
+      "segments": [
         8,
         12
       ],
-      "aralik_s": [
+      "interval_s": [
         90,
         150
       ],
-      "hedef_hiz_kmh": 10,
-      "fren_suresi_s": 2.5,
-      "yavas_kalma_s": 4,
-      "tum_seritler": true
+      "target_speed_kmh": 10,
+      "brake_s": 2.5,
+      "slow_s": 4,
+      "all_lanes": true
     }
   ]
 }

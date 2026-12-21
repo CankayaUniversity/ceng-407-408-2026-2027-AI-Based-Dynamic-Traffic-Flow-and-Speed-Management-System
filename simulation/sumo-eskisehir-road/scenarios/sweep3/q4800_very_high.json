@@ -1,0 +1,19 @@
+{
+  "code": "sweep3/q4800_very_high",
+  "name": "main 4800 veh/h, side roads very_high",
+  "category": 3,
+  "category_name": "Junctions: main road and side roads",
+  "demand": {
+    "east": 4800,
+    "west": 4800
+  },
+  "side_demand": {
+    "east": "very_high",
+    "west": "very_high"
+  },
+  "drivers": "mixed",
+  "events": [],
+  "time": {
+    "measure_s": 2700
+  }
+}

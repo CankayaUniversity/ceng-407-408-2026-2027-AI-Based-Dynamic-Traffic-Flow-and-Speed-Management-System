@@ -1,0 +1,25 @@
+{
+  "code": "2.3_none",
+  "name": "No-accident twin of 2.3 (same demand and drivers)",
+  "base_code": "2.3",
+  "lane_variant": "none",
+  "category": 2,
+  "category_name": "Main road only – accidents and obstructions",
+  "priority": "-",
+  "purpose": "Reference without accident for the same seeds",
+  "demand": {
+    "east": "medium",
+    "west": "medium"
+  },
+  "drivers": "aggressive",
+  "time": {
+    "measure_s": 4800,
+    "warmup_s": 600
+  },
+  "teleport_s": 600,
+  "sublane": {
+    "enabled": false,
+    "_about": "OFF in Category 2: SL2015 gridlocks at a lane closure (see make_accident_scenarios.py)"
+  },
+  "events": []
+}

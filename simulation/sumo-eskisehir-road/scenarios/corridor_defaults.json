@@ -1,0 +1,59 @@
+{
+  "_about": "Defaults of the corridor with junctions (Categories 3-4); merged on top of defaults.json.",
+  "code": "corridor_defaults",
+  "name": "corridor defaults",
+  "corridor": "corridor",
+  "time": {
+    "warmup_s": 900,
+    "measure_s": 3600,
+    "step_s": 0.5,
+    "control_start_s": 600
+  },
+  "demand": {
+    "east": "medium",
+    "west": "medium"
+  },
+  "side_demand": {
+    "east": "medium",
+    "west": "medium"
+  },
+  "main_entry_share": {
+    "east": 1.0,
+    "west": 0.65,
+    "_about": "west starts as the 3 -> 2 lane Ismet Inonu Bulvari; the rest of its volume joins from the Konya Yolu and Sogutozu ramps"
+  },
+  "end_flow": {
+    "east": 0.6,
+    "west": 1.0,
+    "_about": "share of the demand level still on the road at its end (eastbound ends with 2 lanes)"
+  },
+  "merge_behaviour": "forced",
+  "sublane": {
+    "enabled": false
+  },
+  "ssm_share": 0.1,
+  "teleport_s": 300,
+  "impatient_drivers": true,
+  "phantom_braking": {
+    "enabled": true,
+    "every_s": [
+      60,
+      180
+    ],
+    "drop_kmh": [
+      10,
+      30
+    ],
+    "hold_s": [
+      2,
+      4
+    ],
+    "_about": "ASSUMPTION: one everyday braking event per direction every 1-3 min"
+  },
+  "filtering": {
+    "enabled": false,
+    "below_kmh": 40,
+    "extra_kmh": 15,
+    "_about": "motorcycles ride past the queue on a 1 m strip (src/filtering.py, src/build_filter_lane.py). Off in Week 3, used from Week 4 on."
+  }
+}
