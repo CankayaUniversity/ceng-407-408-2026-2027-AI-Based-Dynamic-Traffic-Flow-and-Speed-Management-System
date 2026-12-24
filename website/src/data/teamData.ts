@@ -99,9 +99,10 @@ export const teamGroups: TeamGroup[] = [
     members: [
       {
         name: 'Şükrü Yavuz Yardımcı',
-        role: 'Requirements',
-        responsibility: 'Requirements documentation (SRS)',
-        blurb: 'Authors the Software Requirements Specification, keeping functional and non-functional requirements traceable.',
+        role: 'Requirements & Verification',
+        responsibility: 'Requirements (SRS), testing and verification',
+        blurb:
+          'Authors the Software Requirements Specification and the safety filter test suite that checks the controller limits against it.',
         links: { ...emptyLinks(), github: 'https://github.com/yavuzyrdmci' },
       },
       {
