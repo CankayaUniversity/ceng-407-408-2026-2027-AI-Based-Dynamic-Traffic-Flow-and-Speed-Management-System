@@ -7,55 +7,79 @@ Two apps share one origin:
 | `/`, `/project`, `/team`, … | Project website | React 19 + TypeScript + Vite + Tailwind (`src/`) |
 | `/simulation/` | **Eskişehir Road Simulation** dashboard | Python + Streamlit + Plotly + PyDeck + Pandas/NumPy (`traffic_dashboard/`) |
 
-The dashboard only reads the SUMO results in `sumo-eskisehir-road/` (never writes there, never starts SUMO).
+The dashboard reads recorded SUMO results from Weeks 1–4 and leaves the raw archive unchanged.
 Users always open it through the website URL, e.g. `http://localhost:5173/simulation/` in development. Streamlit
 listens on `127.0.0.1:8503` internally and the browser never gets a redirect to that port.
 
-## Requirements
+## Quick start on Windows
 
-- Node.js + npm (tested with Node 26.1.0 / npm 11.13.0)
-- Python ≥ 3.10 (tested with 3.14.3; Streamlit 1.67.0, Plotly 7.2.0, PyDeck 0.9.3, pandas 3.0.6, NumPy 2.5.4)
-- No internet access is needed to run it (only `npm install` / `pip install` download packages). See *Offline use* below.
+Install [Python 3.11 or later](https://www.python.org/downloads/) and [Node.js 24 LTS with npm](https://nodejs.org/).
+The dashboard reads precomputed results, so viewing them does not require a SUMO installation.
+Allow about 75 GB of disk space for the ZIP, the extracted data, packages and all cached replays.
 
-## Install
+1. Clone the project from a short working directory.
 
-From the repository root:
+   ```powershell
+   git clone https://github.com/CankayaUniversity/ceng-407-408-2026-2027-AI-Based-Dynamic-Traffic-Flow-and-Speed-Management-System.git traffic
+   cd traffic\website
+   ```
 
-```bash
-npm install
-python -m pip install -r traffic_dashboard/requirements.txt
+2. [Download the SUMO archive from Google Drive](https://drive.google.com/drive/folders/1lcx9uZGRGfoAZlzso9htaSYAHnhKGu3b?usp=drive_link). Choose
+   `SUMO_tum_ciktilar_hafta1-4_2026-12-21.zip` and extract it into [outputs/](outputs/README.md).
+   The recommended paths are `outputs/hafta1/outputs/` through `outputs/hafta4/outputs/`.
+   The original folder inside the ZIP can also stay in place.
+3. Double-click [setup.bat](setup.bat) to create a Python environment in `.venv`, install the Node.js and
+   Python packages, and check the four week folders. The first installation requires internet access.
+4. Double-click [start-site.bat](start-site.bat). The launcher opens the [dashboard](http://localhost:5173/simulation/)
+   when the two local servers are ready. The [project website](http://localhost:5173/) is served on the same port.
+5. Keep the launcher open during use. [stop-site.bat](stop-site.bat) signals this project's launcher to shut down its two servers.
+
+## Four-week SUMO archive
+
+The dashboard first checks `website/outputs/`. A complete release shows **747 runs and 113 scenarios**.
+To reuse an existing archive elsewhere, set `ESKISEHIR_WEEKS_ROOT` to the folder containing the four week
+directories before launch. This explicit setting takes priority. Restart the dashboard after moving data.
+
+| Week | Scenarios | Runs | Vehicle position records |
+| --- | ---: | ---: | ---: |
+| 1 · Main road and driver mix | 19 | 94 | 6 at 1 s |
+| 2 · Accidents and lane closures | 21 | 210 | 21 at 1 s |
+| 3 · Junctions and side roads | 38 | 205 | 205 at 10 s |
+| 4 · Ramps, weaving and lane drops | 35 | 238 | 238 at 10 s |
+
+Only `haftaN/outputs/` counts toward the 747 runs. Separate reruns and the video export stay outside the
+catalogue. Week 1 uses the original website network. Weeks 2–4 use the network named by the recorded SUMO
+command under `../simulation/sumo-eskisehir-road/sumo/network/`. Keep both source folders available.
+
+The quick check reports the number of runs per week. For a full check of identifiers, network geometry
+and all recorded segment intervals, run the following from `website/` after setup.
+
+```powershell
+.\.venv\Scripts\python.exe tools\check_archive.py
 ```
 
-A virtual environment is optional, e.g. `python -m venv .venv`, then `.venv\Scripts\activate` (Windows) or `source .venv/bin/activate` (Linux/macOS) before the pip command.
+Use `--replays` only if you have generated all 470 vehicle replays. On first use, the player generates
+the selected runs as needed. The other 277 runs show recorded road speeds.
 
-## Simulation data (Google Drive)
+Older installations can keep their separate Week 1 data in `sumo-eskisehir-road/SUMO_outputs_full/outputs/`.
+If the dashboard only shows 94 runs, check the [four-week archive layout](outputs/README.md) and restart it.
+If you set `ESKISEHIR_SIM_ROOT` for a standalone installation, unset it or set `ESKISEHIR_WEEKS_ROOT` explicitly.
 
-The raw SUMO outputs (`sumo-eskisehir-road/SUMO_outputs_full/outputs/`, about 3.1 GB, 94 runs) are too large for
-GitHub and are **not in this repository**. The dashboard needs them; the website works without them.
+## Manual installation on macOS or Linux
 
-1. Open the **[SUMO_outputs_full folder on Google Drive](https://drive.google.com/drive/folders/1tJfF_eIN7EHKHXyfps8OqQ1LhF8jT09R?usp=sharing)** and download it. For large folders, Drive may create several zip files.
-2. Extract all of them into `sumo-eskisehir-road/` so that this file exists:
+From `website/`, follow the archive instructions above and run the following commands.
 
-   ```
-   sumo-eskisehir-road/SUMO_outputs_full/outputs/1.7/uncontrolled_s4/manifest.json
-   ```
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r traffic_dashboard/requirements.txt
+npm ci
+python tools/check_inputs.py
+```
 
-   Check that the folder is not nested twice (`SUMO_outputs_full/SUMO_outputs_full/…`), which some unzip tools do.
+## Run in development (two terminals, both from `website/`)
 
-Without the data, `/simulation/` shows "No simulation runs were found in …". The folder is listed in `.gitignore`, so
-it is not committed again. The files in each run folder are described in
-[`sumo-eskisehir-road/SUMO_outputs_full/OUTPUTS_README.txt`](sumo-eskisehir-road/SUMO_outputs_full/OUTPUTS_README.txt).
-
-## Start / stop on Windows (double-click)
-
-- `start-site.bat` starts the dashboard and the website in two windows ("… keep open") and opens
-  http://localhost:5173/ when it is ready. If the site is already running it only opens the browser.
-- `stop-site.bat` stops both (whatever listens on ports 5173 and 8503) and closes those two windows.
-
-They run `npm.cmd`, so PowerShell's script policy (which blocks `npm.ps1`) does not get in the way. No internet is
-needed once `npm install` and `pip install` have been run.
-
-## Run in development (two terminals, both from the repository root)
+Activate the virtual environment in Terminal 1 before running Streamlit.
 
 ```bash
 # Terminal 1 — dashboard (reads traffic_dashboard/.streamlit/config.toml: baseUrlPath "simulation", 127.0.0.1:8503)
@@ -80,7 +104,7 @@ npm run build      # tsc -b && vite build → dist/   (no Python involved)
 `dist/` is only the website. **Uploading `dist/` to a static host does not run the dashboard.** The dashboard is a
 long-running Python process that needs WebSocket support, so production needs:
 
-1. **Streamlit running as a service** on the server: `python -m streamlit run traffic_dashboard/app.py` from the repository root (it needs `traffic_dashboard/` and `sumo-eskisehir-road/`). Example systemd unit: [`deploy/eskisehir-simulation.service`](deploy/eskisehir-simulation.service).
+1. **Streamlit running as a service** on the server: `python -m streamlit run traffic_dashboard/app.py` from the `website/` directory with the same archive and network paths. Example systemd unit: [`deploy/eskisehir-simulation.service`](deploy/eskisehir-simulation.service).
 2. **A reverse proxy that sends `/simulation` to Streamlit before the SPA fallback.** Example: [`deploy/nginx.conf`](deploy/nginx.conf). It contains:
    - `location = /simulation` → relative 301 to `/simulation/` (stays on the same host)
    - `location ^~ /simulation/` → `proxy_pass http://127.0.0.1:8503;` (no URI, so the prefix is kept), `proxy_http_version 1.1`, `Upgrade`/`Connection` headers for the WebSocket, `Host`, `proxy_buffering off`, long read timeout
@@ -102,16 +126,15 @@ long-running Python process that needs WebSocket support, so production needs:
 
 All files are under `traffic_dashboard/`.
 
-| Section (URL) | File | Data sources (`sumo-eskisehir-road/SUMO_outputs_full/outputs/<run>/`) |
+| Section (URL) | File | Data sources (`outputs/haftaN/outputs/<run>/`) |
 |---|---|---|
 | Entry point, sidebar (run, time, dark map), navigation, disabled Forecast | `app.py` | `manifest.json`, `segment_metrics.csv` |
-| 1. Overview (`/simulation/overview`, default) | `sections/overview.py` | `segment_metrics.csv`, `tripinfo.xml`, `demand.rou.xml`, `run_summary.json`, `statistics.xml` |
-| 2. Simulation Replay (`/simulation/replay`) | `sections/replay.py` | `trajectories.csv.gz` (vehicles), `segment_metrics.csv` (road colours), `fcd.xml.gz` (lane counts) |
+| 1. Overview (`/simulation/overview`, default) | `sections/overview.py` | `segment_metrics.csv`, `tripinfo.xml[.gz]`, `demand.rou.xml`, `run_summary.json`, `statistics.xml` |
+| 2. Simulation Replay (`/simulation/replay`) | `sections/replay.py` | `trajectories.csv.gz`, `segment_metrics.csv`, `fcd.xml.gz` (lane positions or counts) |
 | 3. Traffic Heatmap (`/simulation/heatmap`) | `sections/heatmap.py` (incl. shared road `details()`) | `segment_metrics.csv`, `cell_metrics.csv` + `cells.json` |
 | 4. Time Analysis (`/simulation/time-analysis`) | `sections/time_analysis.py` | `segment_metrics.csv`, `manifest.json` |
 | 5. Roads & Junctions (`/simulation/roads`) | `sections/roads.py` | `sumo/network/*.net.xml`, segment table JSON, `segment_metrics.csv` |
 | 6. Scenario Comparison (`/simulation/comparison`) | `sections/comparison.py` | `run_summary.json` + `manifest.json` of every run |
-| 7. Forecast — Temporarily unavailable | `app.py` (disabled button, no page, no model) | — |
 | Data loading (XML via stdlib `xml.etree`, CSV, JSON) | `data_loading.py` | all of the above |
 | Metrics (network speed, vehicle counts, bottlenecks, seed pairing, …) | `metrics.py` | — |
 | Map layers, view fitting, vehicle positioning | `map_layers.py` | — |
@@ -126,24 +149,14 @@ Environment variables: `ESKISEHIR_SIM_ROOT` (alternative location of `sumo-eskis
 
 ## Vehicle animation (Simulation Replay)
 
-Runs with 1 s vehicle positions play in **2. Simulation Replay** as an in-browser animation: the offline
-OpenStreetMap basemap with its surroundings, the lanes of the SUMO network drawn on top, and every vehicle as a rectangle coloured by its
-speed relative to the posted limit. **Compare two runs** plays one chosen run above a second one, on one clock and
-one map view, with the live difference in mean speed and stopped vehicles.
+Open `/simulation/replay` through the website. The player prepares a local copy under
+`public/animations/<run>/` on first use. It reads trajectory CSV files for Weeks 1–2 and converts lane
+position samples in FCD to map coordinates using the matching network for Weeks 3–4.
+All 470 converted runs together use about 5 GB. These files are excluded from Git.
 
-1. Convert a run once (writes `public/animations/<run>/` and updates `public/animations/index.json`):
-
-   ```bash
-   py tools/build_animation.py sumo-eskisehir-road/SUMO_outputs_full/outputs/1.7/uncontrolled_s4
-   ```
-
-   The run needs `trajectories.csv.gz` (simulation.py `--yorunge`) or an FCD file with x/y. The output folder name
-   is the run path with `/` replaced by `-`; the dashboard uses the same rule to find it. Like the SUMO outputs, `public/animations/` is not committed (`.gitignore`): build it locally for each run you want to animate (about 35 MB per run).
-2. Open `/simulation/replay` through the website. The player (`traffic_dashboard/vehicle_player.py`,
-   `traffic_dashboard/assets/vehicle_player.js`) fetches the frames from the website's `/animations/` path, so it
-   does not work when Streamlit is opened directly on port 8503. MapLibre GL 5 and deck.gl 9 load from the
-   website's `public/vendor/`.
-   Runs without animation files keep the older road-colour replay.
+Use **Show recorded positions only** to disable interpolation. **Compare** synchronizes two selected
+runs on the same clock and map. For the 277 runs without positions, the road colors follow the recorded
+segment speeds. The offline street map covers the city section of the extended Week 2 network.
 
 The old `/animation` page of the website redirects to `/simulation/replay`.
 
@@ -170,24 +183,27 @@ the website:
 
 ## Data notes and assumptions
 
-- **Runs.** Every `outputs/**/uncontrolled_s<seed>/manifest.json` is one run (94 found). The run ID shown is its folder path, e.g. `1.7/uncontrolled_s4`. There is no `.sumocfg`; run parameters come from `manifest.json` (`senaryo`, `komut`). The default run is `1.7/uncontrolled_s4`, and the default time is the interval with the lowest network speed in the measurement window.
-- **Time** is elapsed simulation time in seconds (runs cover about 0–4,700 s, i.e. ~1.3 h, not a day). The page is therefore titled "Time Analysis", not "24-Hour Analysis", and no peak-hour comparison is shown. Road values are 10 s interval averages labelled by interval end.
+- The full archive opens at `4.6_pred/predictive_s1`. Standalone Week 1 opens at `1.7/uncontrolled_s4`.
+  The initial time is the lowest vehicle-weighted speed during the measurement window.
+- The 10 s road intervals are labelled by end time. Week 3 includes a 16-hour working day.
+- Weeks 3–4 record vehicle counts directly. Their 100 m speed samples represent snapshots on a continuous
+  distance grid. Occupancy and trip-based speed are absent from these exports. The dashboard keeps
+  directional speeds, delay and ramp queues separate from trip-based measures.
 - **No observation ≠ 0.** An empty speed in `segment_metrics.csv` (no vehicle in the interval) is drawn gray and labelled "No observation". A measured 0 km/h is a normal value at the red end of the scale.
 - **Vehicles.** Planned (demand flows), inserted, active and arrived are counted separately from `demand.rou.xml` and `tripinfo.xml`.
-- **Coordinates (assumption).** The `.net.xml` has no projection string (`projParameter="!"`). `sumo-eskisehir-road/src/build_network.py` builds it in UTM zone 36N, so coordinates are converted with EPSG:32636 (pure-Python inverse, after a check that the result lies in Türkiye). If that check fails, or with `ESKISEHIR_NET_CRS=local`, maps use local coordinates without a basemap. The map starts fitted to the network bounds.
-- **Replay.** Vehicle positions exist only where `trajectories.csv.gz` was recorded: 1.3/s7, 1.5/s4, 1.6/s10, 1.7/s4, sweep c000_high/s1 and c020_high/s1 (1 s, 600–4,200 s). Positions are interpolated along the lane shape from km + lane. Other runs replay road colours only, and their `fcd.xml.gz` has no x/y, so only per-lane vehicle counts are shown. Loading a trajectory file takes about 4–5 s the first time.
-  - Playback updates the map every 0.5 s and adds playback speed × 0.5 s of simulated time per update (×10 = 5 s per update). The map keeps the user's zoom and pan while playing and is not dimmed while the next frame is built.
-  - On runs with trajectories, road bands follow each carriageway (its median-side edge, lane count × lane spacing from the lane shapes, about 9.6 m), so vehicle dots stay on their band at every zoom level. Other maps keep a fixed-width band beside the centre line.
-  - Vehicle tooltips are only sent while paused. While playing, each update carries positions and vehicle classes only (about 0.1 MB instead of 0.5 MB at 1,590 s).
-  - The Run list marks the 6 runs that have positions with "with vehicles", and the sidebar says under the list whether the selected run has them. On a run without positions, Replay shows a warning and "Show vehicles: …" buttons for the runs of the same scenario that have positions (or for all 6 when the scenario has none).
-  - Switching runs while on the Replay page keeps the replay time, so the same moment can be compared across seeds. Switching on another page starts the replay at the sidebar's selected time.
-- **Traffic lights.** The network has no `<tlLogic>` (all junctions are `priority` or `dead_end`), so no signal information is shown.
+- Coordinates use WGS84 / UTM zone 36N, declared by the corridor networks and inferred for the main road.
+  Set `ESKISEHIR_NET_CRS=local` to view local coordinates without the street map.
 
 ## Verification
 
-Done on Windows (PowerShell), 30 Nov 2026, with the versions listed above.
+The December release includes `tools/check_inputs.py` for a quick folder check and `tools/check_archive.py`
+for validation of all 18,745,846 segment observations. For another extraction, restart the dashboard before comparing totals.
 
-### Verified
+### Historical Week 1 checks
+
+The following checks were performed on Windows on 30 Nov 2026.
+
+#### Verified
 
 - `npm run build` (`tsc -b && vite build`) succeeds without Python. There are no React tests in the repository, so none were run.
 - The exact commands from "Run in development" (`python -m streamlit run traffic_dashboard/app.py` on the default port 8503, plain `npm run dev`) serve the dashboard at `http://localhost:5173/simulation/`. Most browser checks below were done the same way with Streamlit on port 8513 and `STREAMLIT_URL` set.
@@ -203,7 +219,7 @@ Done on Windows (PowerShell), 30 Nov 2026, with the versions listed above.
   - Dashboard: details line "53.39 km/h · flow 2,520.0 veh/h · density 27.25 veh/km/lane · occupancy 17.16 %"; chart tooltip "1,590 s: 53.39 km/h"; map tooltip "Mean speed: 53.4 km/h"; bottleneck table 53.4; downloaded CSV row `1580.0,1590.0,…,53.39,2520.0,27.25,17.16,measured`.
 - Headless Streamlit `AppTest` runs of all six sections without exceptions for `1.7/uncontrolled_s4` (trajectories), `1.1/uncontrolled_s1` (no trajectories → road colours + FCD lane counts) and `sweep/c020_high/uncontrolled_s1`. A temporary single-run copy (via `ESKISEHIR_SIM_ROOT`, original data untouched) shows "One recorded run is available; scenario comparison requires at least two."
 
-### Not tested
+#### Not tested
 
 - nginx and the systemd unit in `deploy/` were written but **not run** (no nginx on the test machine). The same routing was verified only through the Vite proxy.
 - HTTPS / `wss://`, a non-root deployment prefix, and hosting platforms other than nginx.
