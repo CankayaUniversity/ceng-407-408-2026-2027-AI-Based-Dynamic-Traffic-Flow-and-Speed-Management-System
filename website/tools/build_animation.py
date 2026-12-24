@@ -8,11 +8,12 @@ The page draws whatever network it is given, so the output is independent of the
   meta.json      timeline, vehicle types, vehicle table, events, scenario description
   chunk_NNNN.bin vehicle positions (x, y, heading, speed) for CHUNK_FRAMES frames, gzip-compressed
 
-Vehicle positions come from one of two sources, checked in this order:
+Vehicle positions come from one of three sources, checked in this order:
 
   1. fcd.xml(.gz) that contains x/y (SUMO --fcd-output with x,y,angle; any network, incl. ramps/junctions)
-  2. trajectories.csv.gz written by simulation.py --yorunge (t, arac, tip, yon, km, hiz_kmh, serit),
+  2. trajectories.csv.gz in Turkish or English, including Week 2 accident runs,
      mapped onto the lane geometry through the network's <name>.segments.json table
+  3. Week 3/4 FCD samples with a lane ID and position along that lane
 
 Only the standard library is used. The run folder is read, never written.
 """
@@ -225,7 +226,7 @@ def fcd_has_xy(path: Path) -> bool:
     return bool(m and b' x="' in m.group(0))
 
 
-def frames_from_fcd(path: Path):
+def frames_from_fcd(path: Path, geoms=None):
     """Yield (time, [(vehicle id, type, x, y, angle, speed km/h), ...]) per timestep."""
     with open_binary(path) as f:
         t, rows = None, []
@@ -233,8 +234,14 @@ def frames_from_fcd(path: Path):
             if ev == "start" and el.tag == "timestep":
                 t, rows = float(el.get("time")), []
             elif ev == "end" and el.tag == "vehicle":
-                rows.append((el.get("id"), el.get("type", ""), float(el.get("x")), float(el.get("y")),
-                             float(el.get("angle", 0)), float(el.get("speed", 0)) * 3.6))
+                if geoms is None:
+                    x, y, angle = float(el.get("x")), float(el.get("y")), float(el.get("angle", 0))
+                else:
+                    lane = geoms.get(el.get("lane"))
+                    if lane is None or el.get("pos") is None:
+                        raise ValueError(f"Missing lane geometry or position for {el.get('lane')} at {t}s")
+                    x, y, angle = lane.at(float(el.get("pos")))
+                rows.append((el.get("id"), el.get("type", ""), x, y, angle, float(el.get("speed", 0)) * 3.6))
                 el.clear()
             elif ev == "end" and el.tag == "timestep":
                 yield t, rows
@@ -247,8 +254,9 @@ def load_segments(net_path: Path) -> dict[str, list[tuple[float, str]]]:
         fail(f"trajectories.csv.gz needs the segment table {seg_path.name} next to the network")
     data = json.loads(seg_path.read_text(encoding="utf-8"))
     by_dir: dict[str, list[tuple[float, str]]] = {}
-    for s in data.get("segmentler", data if isinstance(data, list) else []):
-        by_dir.setdefault(s["yon"], []).append((float(s["bas_m"]), s["segment_id"]))
+    for s in data if isinstance(data, list) else data.get("segmentler", data.get("segments", [])):
+        direction = s.get("yon", s.get("direction"))
+        by_dir.setdefault(direction, []).append((float(s.get("bas_m", s.get("start_m"))), s["segment_id"]))
     for v in by_dir.values():
         v.sort()
     return by_dir
@@ -259,27 +267,30 @@ def frames_from_trajectories(path: Path, net_path: Path, geoms: dict[str, LaneGe
     starts = {d: [b for b, _ in v] for d, v in segs.items()}
     missing = 0
     with open_text(path) as f:
-        reader = csv.DictReader(f)
+        reader = csv.reader(f)
+        header = next(reader)
+        if header not in (["t", "vehicle", "vtype", "direction", "km", "speed_kmh", "lane"],
+                          ["t", "arac", "tip", "yon", "km", "hiz_kmh", "serit"]):
+            raise ValueError(f"Unexpected trajectory columns: {header}")
         t, rows = None, []
-        for r in reader:
-            tt = float(r["t"])
+        for timestamp, vehicle, vtype, d, km, speed, lane in reader:
+            tt = float(timestamp)
             if tt != t:
                 if t is not None:
                     yield t, rows
                 t, rows = tt, []
-            d = r["yon"]
-            m = float(r["km"]) * 1000
+            m = float(km) * 1000
             i = bisect.bisect_right(starts.get(d, []), m) - 1
             if i < 0:
                 missing += 1
                 continue
             bas, edge = segs[d][i]
-            g = geoms.get(f"{edge}_{r['serit']}")
+            g = geoms.get(f"{edge}_{lane}")
             if g is None:
                 missing += 1
                 continue
             x, y, ang = g.at(m - bas)
-            rows.append((r["arac"], r["tip"], x, y, ang, float(r["hiz_kmh"])))
+            rows.append((vehicle, vtype, x, y, ang, float(speed)))
         if t is not None:
             yield t, rows
     if missing:
@@ -322,7 +333,7 @@ def write_chunk(path: Path, first: int, frames: list[list[tuple]]):
     buf.write(struct.pack(f"<{n}f", *ys))
     buf.write(struct.pack(f"<{n}H", *ang))
     buf.write(struct.pack(f"<{n}B", *spd))
-    path.write_bytes(gzip.compress(buf.getvalue(), compresslevel=6))
+    path.write_bytes(gzip.compress(buf.getvalue(), compresslevel=2))
 
 
 def read_events(run_dir: Path, geoms: dict[str, LaneGeom], ox, oy):
@@ -330,25 +341,26 @@ def read_events(run_dir: Path, geoms: dict[str, LaneGeom], ox, oy):
     if not p.exists():
         return []
     out = []
+    by_edge = {lid.rsplit("_", 1)[0]: g for lid, g in geoms.items()}
     with open(p, encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
-            edge = r.get("segment_id", "")
-            lane = next((g for lid, g in geoms.items() if lid.rsplit("_", 1)[0] == edge), None)
+            edge = r.get("segment_id", r.get("edge", ""))
+            lane = by_edge.get(edge)
             if lane is None:
                 continue
             x, y, _ = lane.at(lane.length / 2)
             out.append({"t": float(r["sim_time_s"]), "type": r.get("event_type", ""), "edge": edge,
-                        "x": r2(x - ox), "y": r2(y - oy), "text": r.get("aciklama", "")})
+                        "x": r2(x - ox), "y": r2(y - oy), "text": r.get("aciklama", r.get("description", ""))})
     return out
 
 
 def scenario_info(manifest: dict | None, run_dir: Path) -> dict:
-    s = (manifest or {}).get("senaryo", {})
+    s = (manifest or {}).get("senaryo", (manifest or {}).get("scenario", {}))
     return {
-        "code": s.get("kod", ""),
-        "name": s.get("ad", ""),
-        "category": s.get("kategori_adi", ""),
-        "purpose": s.get("test_amaci", ""),
+        "code": s.get("kod", s.get("code", "")),
+        "name": s.get("ad", s.get("name", "")),
+        "category": s.get("kategori_adi", s.get("category_name", "")),
+        "purpose": s.get("test_amaci", s.get("purpose", "")),
         "runId": (manifest or {}).get("run_id", run_dir.name),
     }
 
@@ -360,6 +372,7 @@ def main():
     ap.add_argument("--out", default=str(DEFAULT_OUT))
     ap.add_argument("--id", help="output folder name (default: derived from the run folder path)")
     ap.add_argument("--title", help="display title (default: scenario code + name + seed)")
+    ap.add_argument("--no-index", action="store_true", help="Build one independent replay for Streamlit")
     args = ap.parse_args()
 
     run_dir = Path(args.run_dir).resolve()
@@ -384,6 +397,8 @@ def main():
         source, frames = "fcd", frames_from_fcd(fcd)
     elif traj.exists():
         source, frames = "trajectories", frames_from_trajectories(traj, net_path, geoms)
+    elif fcd is not None and (manifest or {}).get("scenario", {}).get("corridor"):
+        source, frames = "lane_positions", frames_from_fcd(fcd, geoms)
     else:
         fail("this run has no vehicle positions. Re-run it with simulation.py --yorunge, or with SUMO "
              "--fcd-output and --fcd-output.attributes x,y,angle,speed,lane (period 1 s or less).")
@@ -487,6 +502,8 @@ def main():
     (out_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")),
                                        encoding="utf-8")
 
+    if args.no_index:
+        return
     index_path = out_dir.parent / "index.json"
     index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else []
     index = [e for e in index if e.get("id") != run_id]

@@ -18,7 +18,8 @@ import pandas as pd
 import streamlit as st
 
 import labels
-from paths import OUTPUTS_DIR, SCENARIOS_DIR, network_files
+import weekly
+from paths import OUTPUT_ROOTS, SCENARIOS_DIR, network_files, week_of
 
 RUN_FOLDER = re.compile(r"^(?P<control>[a-z]+)_s(?P<seed>\d+)$")
 
@@ -28,29 +29,34 @@ RUN_FOLDER = re.compile(r"^(?P<control>[a-z]+)_s(?P<seed>\d+)$")
 def discover_runs() -> pd.DataFrame:
     """Every run folder outputs/<scenario>/<control>_s<seed>/ that contains a manifest.json."""
     rows = []
-    if OUTPUTS_DIR.is_dir():
-        for manifest in sorted(OUTPUTS_DIR.rglob("manifest.json")):
+    for week, root in OUTPUT_ROOTS.items():
+        for manifest in sorted(root.rglob("manifest.json")):
             folder = manifest.parent
             m = RUN_FOLDER.match(folder.name)
             if not m:
                 continue
-            group = folder.parent.relative_to(OUTPUTS_DIR).as_posix()
+            group = folder.parent.relative_to(root).as_posix()
+            if week_of(group) != week:
+                continue
+            position_s = 1 if (folder / "trajectories.csv.gz").is_file() else (
+                10 if week in (3, 4) and (folder / "fcd.xml.gz").is_file() else 0)
             rows.append({
-                "run_key": folder.relative_to(OUTPUTS_DIR).as_posix(),
+                "run_key": folder.relative_to(root).as_posix(),
+                "week": week,
                 "group": group,
                 "control": m["control"],
                 "seed": int(m["seed"]),
-                "has_trajectories": (folder / "trajectories.csv.gz").exists(),
+                "has_trajectories": bool(position_s), "position_s": position_s,
             })
-    df = pd.DataFrame(rows, columns=["run_key", "group", "control", "seed", "has_trajectories"])
+    df = pd.DataFrame(rows, columns=["run_key", "group", "control", "seed", "week", "has_trajectories", "position_s"])
     if df.empty:
         return df
     df["group_title"] = df["group"].map(group_title)
-    return df.sort_values(["group", "control", "seed"], key=_natural_key).reset_index(drop=True)
+    return df.sort_values(["week", "group", "control", "seed"], key=_natural_key).reset_index(drop=True)
 
 
 def _natural_key(col: pd.Series) -> pd.Series:
-    if col.dtype == object:
+    if pd.api.types.is_string_dtype(col):
         return col.map(lambda s: tuple(int(p) if p.isdigit() else p for p in re.split(r"(\d+)", s)))
     return col
 
@@ -63,11 +69,19 @@ def group_title(group: str) -> str:
 
 @functools.lru_cache(maxsize=None)
 def _group_title(group: str) -> str:
-    manifest = next(iter(sorted((OUTPUTS_DIR / group).glob("*/manifest.json"))), None)
+    manifest = next(iter(sorted(run_dir(group).glob("*/manifest.json"))), None)
     if manifest is None:
         return labels.SCENARIO_TITLE.get(group, group)
     with open(manifest, encoding="utf-8") as f:
-        s = json.load(f).get("senaryo", {})
+        m = json.load(f)
+    if "scenario" in m:
+        name = m["scenario"]["name"]
+        if group.endswith(("_pred", "_vsl")) and " + " in name:
+            base, method = name.split(" + ", 1)
+            if base[:1].isdigit():
+                name = f"{group_title(base)} · {method}"
+        return name
+    s = m.get("senaryo", {})
     drivers = s.get("suruculer")
     mix = s.get("surucu_karisimlari", {}).get(drivers) if isinstance(drivers, str) else drivers
     name = labels.scenario_name(s.get("talep", {}), drivers, mix, s.get("olaylar", []))
@@ -75,9 +89,16 @@ def _group_title(group: str) -> str:
 
 
 def scenario_label(group: str) -> str:
-    """Name for pickers: plain name first, the scenario code in brackets for matching the reports."""
-    code = group.split("/")[-1] if group.startswith("sweep/") else group
-    return f"{group_title(group)}  ({code})"
+    """Show the scenario code first, so it stays visible in the narrow sidebar."""
+    return f"{group} · {group_title(group)}"
+
+
+def related_groups(group: str, groups: list[str]) -> list[str]:
+    family = group.split("_")[0]
+    same = [g for g in groups if g.split("_")[0] == family]
+    same.sort(key=lambda g: (g != family, not g.endswith(("_vsl", "_pred"))))
+    week = [g for g in groups if week_of(g) == week_of(group)]
+    return list(dict.fromkeys([group, *same, *week]))[:3]
 
 
 def run_label(run_key: str, with_scenario: bool = True) -> str:
@@ -85,12 +106,12 @@ def run_label(run_key: str, with_scenario: bool = True) -> str:
     group, folder = run_key.rsplit("/", 1)
     m = RUN_FOLDER.match(folder)
     seed, control = (m["seed"], m["control"]) if m else (folder, "")
-    tail = f"run {seed}" + ("" if control in ("", "uncontrolled", "kontrolsuz") else f" · {control}")
+    tail = f"run {seed}" + ("" if with_scenario or control in ("", "uncontrolled", "kontrolsuz") else f" · {control}")
     return f"{scenario_label(group)} — {tail}" if with_scenario else "R" + tail[1:]
 
 
 def run_dir(run_key: str) -> Path:
-    return OUTPUTS_DIR / run_key
+    return OUTPUT_ROOTS[week_of(run_key)] / run_key
 
 
 def run_files(run_key: str) -> dict[str, bool]:
@@ -98,14 +119,14 @@ def run_files(run_key: str) -> dict[str, bool]:
     names = ["manifest.json", "run_summary.json", "segment_metrics.csv", "edgedata.xml", "cell_metrics.csv",
              "cells.json", "fcd.xml.gz", "trajectories.csv.gz", "tripinfo.xml", "statistics.xml",
              "demand.rou.xml", "events.csv", "waves.csv", "collisions.xml"]
-    return {n: (d / n).exists() for n in names}
+    return {n: (d / n).exists() or (n.endswith(".xml") and (d / (n + ".gz")).exists()) for n in names}
 
 
 # --------------------------------------------------------------------------- run configuration
 @st.cache_data(show_spinner=False)
 def load_manifest(run_key: str) -> dict:
     with open(run_dir(run_key) / "manifest.json", encoding="utf-8") as f:
-        return json.load(f)
+        return weekly.normalize_manifest(json.load(f))
 
 
 @st.cache_data(show_spinner=False)
@@ -114,7 +135,7 @@ def load_run_summary(run_key: str) -> dict | None:
     if not p.exists():
         return None
     with open(p, encoding="utf-8") as f:
-        return json.load(f)
+        return weekly.normalize_summary(json.load(f))
 
 
 @st.cache_data(show_spinner=False)
@@ -195,7 +216,7 @@ def run_config(run_key: str) -> RunConfig:
         demand=s.get("talep", {}),
         demand_levels={k: v for k, v in s.get("talep_seviyeleri_arac_saat", {}).items() if not k.startswith("_")},
         drivers=drivers,
-        chaos_ratio=float(mix.get("agresif", 0.0)) if isinstance(mix, dict) else None,
+        chaos_ratio=float(s.get("aggressive_share", mix.get("agresif", 0.0))) if isinstance(mix, dict) else None,
         vehicle_mix=s.get("araclar", {}),
         events=s.get("olaylar", []),
         car_following=s.get("takip_modeli", ""),
@@ -270,8 +291,7 @@ def load_network(net_path: str) -> Network:
 def load_segments(seg_path: str) -> pd.DataFrame:
     with open(seg_path, encoding="utf-8") as f:
         data = json.load(f)
-    df = pd.DataFrame(data["segmentler"])
-    return df.sort_values(["yon", "sira"]).reset_index(drop=True)
+    return weekly.segments(data)
 
 
 def network_for_run(run_key: str) -> tuple[Network, pd.DataFrame]:
@@ -280,23 +300,30 @@ def network_for_run(run_key: str) -> tuple[Network, pd.DataFrame]:
 
 
 # --------------------------------------------------------------------------- road measurements
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=6)
 def load_segment_metrics(run_key: str) -> pd.DataFrame:
     """segment_metrics.csv: 500 m segment x measurement interval. sim_time_s is the interval END.
     An empty mean_speed_kmh means no vehicle was on the segment (no observation) and stays NaN."""
-    df = pd.read_csv(run_dir(run_key) / "segment_metrics.csv")
+    df = pd.read_csv(run_dir(run_key) / "segment_metrics.csv").rename(
+        columns={"direction": "yon", "start_km": "bas_km"})
+    if "occupancy_pct" not in df:
+        df["occupancy_pct"] = np.nan
     df["valid"] = df["valid"].astype(str).str.lower().eq("true")
     return df
 
 
-@st.cache_data(show_spinner=False)
+def _open_xml(run_key: str, name: str):
+    path = run_dir(run_key) / name
+    return path.open("rb") if path.is_file() else gzip.open(str(path) + ".gz", "rb")
+
+
+@st.cache_data(show_spinner=False, max_entries=2)
 def load_edgedata(run_key: str) -> pd.DataFrame:
     """Raw SUMO edgeData intervals (source of segment_metrics.csv): begin, end, edge, sampledSeconds, ..."""
-    p = run_dir(run_key) / "edgedata.xml"
     rows = []
     num = ("sampledSeconds", "speed", "laneDensity", "occupancy", "departed", "arrived", "entered", "left",
            "distance", "timeLoss")
-    for _, el in ET.iterparse(p, events=("end",)):
+    for _, el in ET.iterparse(_open_xml(run_key, "edgedata.xml"), events=("end",)):
         if el.tag != "interval":
             continue
         b, e = float(el.get("begin")), float(el.get("end"))
@@ -316,21 +343,28 @@ def load_cells(run_key: str) -> pd.DataFrame | None:
     if not p.exists():
         return None
     with open(p, encoding="utf-8") as f:
-        return pd.DataFrame(json.load(f))
+        return pd.DataFrame(json.load(f)).rename(columns={
+            "cell_id": "hucre_id", "direction": "yon", "start_km": "km_bas", "length_m": "uzunluk_m"})
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=3)
 def load_cell_metrics(run_key: str) -> pd.DataFrame | None:
     p = run_dir(run_key) / "cell_metrics.csv"
-    return pd.read_csv(p) if p.exists() else None
+    if not p.is_file():
+        return None
+    df = pd.read_csv(p).rename(columns={"cell_id": "hucre_id", "direction": "yon", "start_km": "km_bas"})
+    if "hucre_id" not in df:
+        df["hucre_id"] = df["yon"] + "_" + (df["km_bas"] * 10).round().astype(int).astype(str)
+        df["density_veh_km_lane"] = np.nan
+    return df
 
 
 # --------------------------------------------------------------------------- vehicles
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=4)
 def load_tripinfo(run_key: str) -> pd.DataFrame:
     """One row per vehicle. depart < 0: never inserted; arrival < 0: not arrived (write-unfinished)."""
     rows = []
-    for _, el in ET.iterparse(run_dir(run_key) / "tripinfo.xml", events=("end",)):
+    for _, el in ET.iterparse(_open_xml(run_key, "tripinfo.xml"), events=("end",)):
         if el.tag != "tripinfo":
             continue
         rows.append({
@@ -368,6 +402,8 @@ def load_planned_flows(run_key: str) -> pd.DataFrame:
                 n = float(f.get("number"))
             elif f.get("vehsPerHour") is not None:
                 n = float(f.get("vehsPerHour")) * (e - b) / 3600
+            elif f.get("period", "").startswith("exp("):
+                n = (e - b) * float(f.get("period")[4:-1])
             elif f.get("period") is not None:
                 n = (e - b) / float(f.get("period"))
             else:
@@ -451,8 +487,9 @@ def load_trajectories(run_key: str) -> Trajectories | None:
     p = run_dir(run_key) / "trajectories.csv.gz"
     if not p.exists():
         return None
-    df = pd.read_csv(p, dtype={"t": "float64", "arac": "str", "tip": "category", "yon": "category",
-                               "km": "float32", "hiz_kmh": "float32", "serit": "int8"})
+    df = pd.read_csv(p, header=0, names=["t", "arac", "tip", "yon", "km", "hiz_kmh", "serit"],
+                     dtype={"t": "float64", "arac": "category", "tip": "category", "yon": "category",
+                            "km": "float32", "hiz_kmh": "float32", "serit": "int8"})
     df = df.sort_values("t", kind="stable")
     t = df["t"].to_numpy()
     times, starts = np.unique(t, return_index=True)
@@ -462,19 +499,28 @@ def load_trajectories(run_key: str) -> Trajectories | None:
                         times=times, starts=starts)
 
 
+@st.cache_data(show_spinner=False, max_entries=12)
+def load_run_table(run_key: str, filename: str) -> pd.DataFrame:
+    path = run_dir(run_key) / filename
+    return pd.read_csv(path) if path.is_file() and path.stat().st_size > 2 else pd.DataFrame()
+
+
 # --------------------------------------------------------------------------- events
 @st.cache_data(show_spinner=False)
 def load_events(run_key: str) -> pd.DataFrame:
     p = run_dir(run_key) / "events.csv"
     if not p.exists():
         return pd.DataFrame(columns=["sim_time_s", "segment_id", "event_type", "arac", "aciklama"])
-    return pd.read_csv(p)
+    return pd.read_csv(p).rename(columns={"edge": "segment_id", "vehicle": "arac", "description": "aciklama"})
 
 
 @st.cache_data(show_spinner=False)
 def load_waves(run_key: str) -> pd.DataFrame:
     p = run_dir(run_key) / "waves.csv"
-    return pd.read_csv(p) if p.exists() else pd.DataFrame()
+    if not p.is_file() or p.stat().st_size < 5:
+        return pd.DataFrame()
+    return pd.read_csv(p).rename(columns={"kind": "type", "start_km": "from_km", "end_km": "to_km",
+                                         "backward_speed_kmh": "upstream_speed_kmh"})
 
 
 @st.cache_data(show_spinner=False)
@@ -505,7 +551,7 @@ def load_all_summaries() -> pd.DataFrame:
         s = load_run_summary(r.run_key) or {}
         c = run_config(r.run_key)
         rows.append({
-            "run_key": r.run_key, "scenario": r.group, "scenario_title": r.group_title, "seed": r.seed,
+            "run_key": r.run_key, "week": r.week, "scenario": r.group, "scenario_title": r.group_title, "seed": r.seed,
             "control": labels.CONTROL.get(c.control, c.control),
             "demand": labels.demand_text(c.demand, c.demand_levels),
             "drivers": labels.driver_text(c.drivers),

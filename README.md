@@ -129,23 +129,33 @@ Final model selection will be refined during implementation and experimental eva
 
 ## Project Website and Simulation Dashboard
 
-The [`website/`](website/) folder contains the project website (React, TypeScript, Vite) and the recorded-results simulation dashboard (Streamlit), served together at `/simulation/`. The dashboard shows the SUMO outputs of the D3 runs; it does not run or control SUMO live.
+The [website](website/) and [simulation dashboard](website/README.md) share one local address.
+The dashboard displays **747 recorded SUMO runs across 113 scenarios** from Weeks 1–4.
+Viewing the results requires Python and Node.js. SUMO is needed only to run new simulations.
+
+### Run the dashboard on Windows
+
+1. Install [Python 3.11 or later](https://www.python.org/downloads/) and [Node.js 24 LTS](https://nodejs.org/).
+2. Clone the repository into a short path such as `C:\traffic`.
+3. [Download the four-week SUMO ZIP from Google Drive](https://drive.google.com/drive/folders/1lcx9uZGRGfoAZlzso9htaSYAHnhKGu3b?usp=drive_link) and extract it into [website/outputs/](website/outputs/README.md).
+4. Open `website/setup.bat` once. Then open `website/start-site.bat` to launch the [dashboard](http://localhost:5173/simulation/).
+5. Keep the launcher window open while using the site. Use `website/stop-site.bat` to stop it.
+
+The [installation guide](website/README.md) covers other platforms, disk space and verification.
 
 | Dashboard section | What it shows |
 |---|---|
 | Overview | Key figures of a run, a road map coloured by mean speed with automatic time playback, and a scenario catalogue to filter all scenarios, read what each one simulates and compare their inputs and results |
-| Simulation Replay | Every vehicle of a run animated on its lane over the map, coloured by speed, with sudden-braking and speed-drop events marked; **Compare two runs** plays two runs on one clock and one view |
+| Simulation Replay | Play recorded positions or road speeds and compare two recordings on one clock |
 | Traffic Heatmap | Speed, density, occupancy and flow per segment over time |
 | Time Analysis | Network-level time series and events |
 | Roads & Junctions | Segment and junction details on the map |
 | Scenario Comparison | Results of different scenarios and runs side by side |
 
-- **Vehicle animation:** the six runs recorded with one-second vehicle trajectories (scenarios 1.3, 1.5, 1.6, 1.7 and two chaos-sweep runs) can be converted with `website/tools/build_animation.py` and replayed in the browser.
+- **Vehicle playback** uses 1-second trajectories in 27 runs and 10-second lane positions in 443 runs. The other 277 runs show segment speeds. You can turn interpolation off to view only recorded positions.
 - **Readable scenario names:** scenarios are named from their settings, e.g. *Busy traffic, mixed drivers (20% aggressive), sudden braking (1.7)*.
 - **Works offline:** the map (OpenStreetMap data around Eskişehir Road), the map libraries (MapLibre GL, deck.gl) and the fonts are part of the repository, so the website and the dashboard need no internet connection when they run.
-- **Start / stop on Windows:** `website/start-site.bat` starts the website and the dashboard and opens http://localhost:5173/; `website/stop-site.bat` stops both.
-
-The SUMO outputs (about 3.1 GB) and the generated animation files are not stored in Git. They are downloaded from Google Drive and built locally as described in [`website/README.md`](website/README.md).
+- **Storage** for the four-week ZIP is about 26.9 GB. Extracted files use about 36.9 GB. The locally generated vehicle replays use up to about 5 GB for this archive. Git excludes both the raw data and the replay cache.
 
 ## Traffic Simulation
 

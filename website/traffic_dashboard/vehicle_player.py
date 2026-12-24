@@ -13,6 +13,10 @@ Nothing is loaded from the internet: the map libraries, the fonts and the basema
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
+import tempfile
+import threading
 from functools import lru_cache
 from pathlib import Path
 
@@ -60,6 +64,31 @@ def _anim_dir(run_key: str) -> Path | None:
 
 def has_animation(run_key: str) -> bool:
     return _anim_dir(run_key) is not None
+
+
+_build_lock = threading.Lock()
+
+
+def prepare(run_key: str) -> None:
+    """Build into a temporary directory so a second session cannot read a partial replay."""
+    import data_loading as dl
+    from paths import network_files
+
+    net, _ = network_files(dl.run_config(run_key).network_settings)
+    root = ANIMATIONS_DIRS[0]
+    name = animation_id(run_key)
+    with _build_lock:
+        if has_animation(run_key):
+            return
+        root.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=root) as tmp:
+            result = subprocess.run(
+                [sys.executable, str(REPO_ROOT / "tools" / "build_animation.py"), str(dl.run_dir(run_key)),
+                 "--net", str(net), "--out", tmp, "--id", name, "--no-index"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace")
+            if result.returncode:
+                raise ValueError(result.stderr[-300:])
+            (Path(tmp) / name).rename(root / name)
 
 
 @lru_cache(maxsize=8)
@@ -171,7 +200,8 @@ _BODY = """
 
 
 def render(run_keys: list[str], geo: Georef, start_t: float, dark: bool, speed: int = 5, autoplay: bool = True,
-           height: int | None = None, labels: list[str] | None = None, show_names: bool = True) -> None:
+           height: int | None = None, labels: list[str] | None = None, show_names: bool = True,
+           interpolate: bool = True) -> None:
     """Player for one run, or two runs on one clock (Case 1 above, Case 2 below)."""
     cfg = {
         "base": ANIMATIONS_URL,
@@ -181,6 +211,7 @@ def render(run_keys: list[str], geo: Georef, start_t: float, dark: bool, speed: 
         "dark": bool(dark),
         "speed": int(speed),
         "autoplay": bool(autoplay),
+        "interpolate": interpolate,
         **_affine(run_keys[0], geo),
     }
     cfg["eventNames"] = EVENT_TYPE
@@ -188,7 +219,7 @@ def render(run_keys: list[str], geo: Georef, start_t: float, dark: bool, speed: 
     if geo.mode == "geo" and basemap.available():
         cfg["basemap"] = {"style": basemap.maplibre_style(dark), "labels": basemap.label_specs(dark)}
     if height is None:
-        height = 860 if len(run_keys) > 1 else 690
+        height = 740 if len(run_keys) > 1 else 575
     html = f"""<!DOCTYPE html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="{MAPLIBRE}.css">
 <style>{_font_faces()}{_CSS}</style>

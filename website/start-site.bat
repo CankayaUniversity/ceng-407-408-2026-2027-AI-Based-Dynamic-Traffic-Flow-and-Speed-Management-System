@@ -1,41 +1,18 @@
 @echo off
-rem Eskisehir Road traffic project: starts the dashboard (Streamlit) and the website (Vite), then opens the site.
-rem Double-click to run. Close everything with stop-site.bat (or close the two windows). No internet needed.
-title Eskisehir Road - start
+setlocal
 cd /d "%~dp0"
+title Eskisehir Road - keep this window open
+set "PYTHONUTF8=1"
+if not exist ".venv\Scripts\python.exe" goto setup
+if not exist "node_modules\vite\bin\vite.js" goto setup
+".venv\Scripts\python.exe" tools\check_inputs.py
+if errorlevel 1 echo Starting with the available data. See outputs\README.md for the full archive.
+".venv\Scripts\python.exe" tools\run_site.py %*
+if errorlevel 1 goto failed
+exit /b 0
 
-set SITE=http://localhost:5173
-
-rem Already running: just open the browser
-curl -s -o nul %SITE% && (
-    echo The site is already running, opening the browser...
-    start "" %SITE%
-    exit /b
-)
-
-where py >nul 2>nul || (echo ERROR: Python ^(py^) was not found. & pause & exit /b 1)
-where npm.cmd >nul 2>nul || (echo ERROR: Node.js ^(npm^) was not found. & pause & exit /b 1)
-
-echo Starting the simulation dashboard...
-start "Simulation dashboard (Streamlit) - keep open" cmd /k py -m streamlit run traffic_dashboard/app.py
-
-echo Starting the website...
-start "Website (Vite) - keep open" cmd /k npm.cmd run dev -- --port 5173 --strictPort
-
-echo Waiting for the site to be ready...
-set /a tries=0
-:wait
-timeout /t 1 /nobreak >nul
-curl -s -o nul %SITE% && goto ready
-set /a tries+=1
-if %tries% lss 60 goto wait
-echo The site did not start within 60 seconds. Check the error in the "Website" window.
-pause
+:setup
+echo Run setup.bat first. It installs the website and dashboard packages.
+:failed
+if /i not "%~1"=="--no-browser" pause
 exit /b 1
-
-:ready
-rem short pause so the dashboard is up as well
-timeout /t 3 /nobreak >nul
-start "" %SITE%
-echo Site is open: %SITE%   (Simulation is in the top menu)
-timeout /t 5 >nul

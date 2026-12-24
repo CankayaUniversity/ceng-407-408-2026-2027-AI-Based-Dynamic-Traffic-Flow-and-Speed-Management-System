@@ -45,41 +45,33 @@ def render() -> None:
     counts = mt.vehicle_counts(trips, flows, ctx.times)
     now = ts[ts["sim_time_s"] == ctx.t].iloc[0]
     cnow = counts[counts["sim_time_s"] == ctx.t].iloc[0]
-    sel = f"Selected interval · {ui.interval_label(ctx)}"
-    st.markdown(f"**Selected time:** {ui.time_label(ctx.t)} — phase: *{ui.phase_name(ctx, ctx.t)}*")
-
-    row = ui.kpi_row()
-    c = [row] * 6
-    ui.kpi(c[0], "Mean speed on road", now["mean_speed_kmh"], "km/h", sel,
-           help="Vehicle-weighted mean of segment speeds (segment_metrics.csv). Segments with no vehicle are excluded.")
-    ui.kpi(c[1], "Vehicles on road", now["vehicles_present"], "veh", sel, fmt="{:,.0f}",
-           help="Time-averaged vehicles present in the interval: Σ density × lanes × length (from edgedata laneDensity).")
-    ui.kpi(c[2], "Congested length", now["congested_km"], "km", sel, fmt="{:,.1f}",
-           help=f"Total length of segments with mean speed below {cfg.congestion_threshold_kmh:.0f} km/h "
-                "(threshold from the run's olcum.dalga_hiz_esigi_kmh).")
-    ui.kpi(c[3], "Active vehicles", cnow["active"], "veh", f"At {ctx.t:,.0f} s (instant)", fmt="{:,.0f}",
-           help="Inserted minus arrived up to the selected time (tripinfo.xml).")
-    ui.kpi(c[4], "Mean trip speed", summary.get("ort_hiz_kmh"), "km/h", "Entire run · trips departing in measurement window",
-           help="run_summary.json ort_hiz_kmh: routeLength / duration over completed trips.")
-    ui.kpi(c[5], "Congestion events", summary.get("sikisiklik_olayi"), "events", "Entire run · measurement window",
-           fmt="{:,.0f}", help="run_summary.json sikisiklik_olayi: 100 m cells below 50 km/h for ≥ 30 s (waves.csv).")
-
-    veh = stats.get("vehicles", {})
-    st.caption(
-        f"Vehicles, entire run — planned: **{counts['planned'].iloc[-1]:,.0f}** (demand.rou.xml flows) · "
-        f"inserted: **{(trips['depart'] >= 0).sum():,}** · arrived: **{((trips['arrival'] >= 0) & ~trips['vaporized']).sum():,}** "
-        f"(tripinfo.xml) · SUMO statistics.xml loaded/inserted/running: {veh.get('loaded', '–')}/{veh.get('inserted', '–')}/"
-        f"{veh.get('running', '–')}. Run duration: {ctx.times.max():,.0f} s elapsed "
-        f"(warm-up 0–{cfg.measure_start:,.0f} s, measurement {cfg.measure_start:,.0f}–{cfg.measure_end:,.0f} s, then drain).")
-
-    # The corridor is ~9.4 km long and <1 km tall, so the map gets the full width; the table goes below it.
-    st.subheader("Network — mean speed, selected interval", anchor=False)
+    a, b, c, d = st.columns(4, gap="small")
+    speed = now["mean_speed_kmh"]
+    a.metric("Mean speed", f"{speed:,.1f} km/h" if np.isfinite(speed) else "—", border=True,
+             help="Mean segment speed weighted by the number of vehicles present.")
+    b.metric("Main-road vehicles", f"{now['vehicles_present']:,.0f}", border=True,
+             help="Average number present during the selected interval.")
+    c.metric("Congested length", f"{now['congested_km']:,.1f} km", border=True,
+             help=f"Sum of both directions below {cfg.congestion_threshold_kmh:g} km/h.")
+    d.metric("Active vehicles", f"{cnow['active']:,.0f}", border=True,
+             help="Vehicles inserted minus those that have arrived, including side roads.")
+    st.subheader(f"Road speeds · {ui.interval_label(ctx)} · {ui.phase_name(ctx, ctx.t)}", anchor=False)
     scale = ml.color_scale("mean_speed_kmh", ctx.seg["mean_speed_kmh"], cfg.speed_limit_kmh)
     layer = ml.road_layer(ctx.paths, ctx.seg_now, scale, layer_id="overview_roads", pickable=True)
-    st.pydeck_chart(ml.deck([layer], ml.fit_view(ctx.net, ctx.geo, height_px=420), ctx.geo, ctx.dark, height=420),
-                    height=420, key="overview_map")
+    st.pydeck_chart(ml.deck([layer], ml.fit_view(ctx.net, ctx.geo, width_px=790, height_px=360),
+                            ctx.geo, ctx.dark, height=360), height=360, key="overview_map")
     ui.legend(scale)
-    st.caption(ctx.geo.note + " Each direction is drawn slightly to the right of its centre line.")
+    if "up20km" in ctx.net.path:
+        st.caption("The eastbound approach extends 20 km beyond the original corridor. "
+                   "Road speeds cover the full route. The offline street map covers the city section.")
+    with st.expander("Run details and map source"):
+        veh = stats.get("vehicles", {})
+        st.write(f"Estimated demand {counts['planned'].iloc[-1]:,.0f} vehicles · "
+                 f"Inserted {veh.get('inserted', '–')} · Arrived {counts['arrived'].iloc[-1]:,.0f}")
+        st.write(f"Measurement window {cfg.measure_start:,.0f}–{cfg.measure_end:,.0f} s · "
+                 f"Last interval {ctx.times.max():,.0f} s · {len(ctx.segments)} main-road segments")
+        st.caption(ctx.geo.note + " Each direction is drawn slightly to the right of its centre line.")
+    _run_results(ctx, summary)
 
     st.subheader("Bottlenecks", anchor=False)
     left, right = st.columns([1, 2], vertical_alignment="bottom")
@@ -134,6 +126,46 @@ def render() -> None:
     scenario_catalog.render(ctx.run_key.rsplit("/", 1)[0])
 
 
+def _run_results(ctx: ui.Ctx, summary: dict) -> None:
+    st.subheader("Run results", anchor=False)
+    if "served_share" in summary:
+        fields = ["mean_delay_s", "mean_speed_east_kmh", "mean_speed_west_kmh", "ramp_max_queue_m"]
+    elif "acc_max_queue_km" in summary:
+        fields = ["ort_hiz_kmh", "acc_max_queue_km", "acc_recovery_time_min", "acc_discharge_veh_h"]
+    else:
+        fields = ["ort_hiz_kmh", "ort_seyahat_suresi_s", "sikisiklik_olayi", "dalga_sayisi"]
+    for col, field in zip(st.columns(4, gap="small"), fields):
+        label, unit, _ = labels.SUMMARY_FIELDS[field]
+        v = summary.get(field)
+        col.metric(label, "—" if v is None else f"{v:,.1f} {unit}", border=True)
+    if "served_share" in summary:
+        st.caption(f"Demand served {summary['served_share']:.1%} · "
+                   f"Congestion events {summary['sikisiklik_olayi']} · Near misses {summary['near_misses']}")
+        ramp = dl.load_run_table(ctx.run_key, "ramp_metrics.csv")
+        if not ramp.empty:
+            with st.expander("Ramp demand, queues and delays"):
+                st.dataframe(ramp.sort_values(["max_queue_m", "demand_veh_h"], ascending=False),
+                             hide_index=True, height=300)
+    if "acc_max_queue_km" in summary:
+        df = dl.load_run_table(ctx.run_key, "accident_timeline.csv")
+        if not df.empty:
+            fig = go.Figure()
+            for col, name, color in [("queue_km", "Accident direction", "#b94721"),
+                                     ("opposite_queue_km", "Opposite direction", "#0072b2")]:
+                fig.add_scatter(x=df.sim_time_s, y=df[col], name=name, line_color=color)
+            ui.mark_time(fig, ctx.t)
+            st.plotly_chart(ui.style_fig(fig, 275, "Queue (km)"), key="accident_queue")
+    if ctx.cfg.control in ("rule", "predictive"):
+        df = dl.load_run_table(ctx.run_key, "control_log.csv")
+        if not df.empty:
+            with st.expander("Speed limits applied by the controller"):
+                limits = df.pivot(index="segment_id", columns="sim_time_s", values="safe_limit_kmh")
+                fig = go.Figure(go.Heatmap(x=limits.columns, y=limits.index, z=limits.values,
+                                            colorbar_title="km/h", colorscale="Viridis"))
+                ui.mark_time(fig, ctx.t)
+                st.plotly_chart(ui.style_fig(fig, 440, "Segment"), key="controlled_limits")
+
+
 def _time_player(ctx: ui.Ctx) -> None:
     """Play / pause for the selected time. Each tick sets the sidebar time for the next run (app.py reads
     _pending_time before drawing the slider) and reruns the page."""
@@ -154,7 +186,7 @@ def _time_player(ctx: ui.Ctx) -> None:
             ss.ov_last_tick = time.monotonic()
             st.rerun()
     with c2:
-        st.select_slider("Playback speed (simulated seconds per real second)", PLAY_SPEEDS, value=60,
+        st.select_slider("Playback speed", PLAY_SPEEDS, value=60,
                          key="ov_speed", format_func=lambda v: f"×{v}", persist_state="session")
     with c3:
         st.caption(f"{'▶ Playing' if ss.ov_playing else '❚❚ Paused'} · {ui.time_label(ctx.t)} of "

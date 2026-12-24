@@ -4,9 +4,8 @@ Runs that were converted with tools/build_animation.py play in the browser (vehi
 speed-coloured rectangle on its lane, on top of the basemap, with an optional BEFORE/AFTER view of two runs.
 The section below describes the older server-side replay, still used for runs without animation files.
 
-Vehicles are drawn only from trajectories.csv.gz (1 s, km along the direction + lane). The FCD of these runs
-has no position attribute, so for runs without trajectories the replay animates road colours instead and
-reports FCD vehicle counts per lane as a table.
+Vehicles come from 1 s trajectories or 10 s FCD lane-position samples. Where neither exists the replay
+animates road colours and optionally reports vehicle counts per lane.
 """
 from __future__ import annotations
 
@@ -52,6 +51,13 @@ def render() -> None:
     ctx = ui.context()
     ss = st.session_state
     ui.header("Simulation Replay", ctx)
+    info = dl.discover_runs().set_index("run_key").loc[ctx.run_key]
+    if info.has_trajectories and not vp.has_animation(ctx.run_key):
+        with st.spinner("Preparing vehicle playback from the saved SUMO samples…"):
+            try:
+                vp.prepare(ctx.run_key)
+            except (OSError, ValueError) as exc:
+                st.warning(f"Could not prepare playback. {exc}")
     if vp.has_animation(ctx.run_key):
         _animated(ctx)
         return
@@ -99,9 +105,9 @@ def render() -> None:
             f"**Road aggregation:** {ctx.dt:g} s (segment_metrics.csv)"
             + (f"  \n**FCD sampling:** {ctx.cfg.fcd_period_s:g} s, speeds and lanes only" if ctx.cfg.fcd_period_s else ""))
 
-    if traj is None:
+    if traj is None and not info.has_trajectories:
         _no_vehicles_notice(ctx)
-    else:
+    elif traj is not None:
         st.caption(f"Vehicle positions exist from {traj.times.min():,.0f} s to {traj.times.max():,.0f} s elapsed "
                    "(the measurement window). Outside it only road colours are shown.")
 
@@ -118,10 +124,14 @@ def _run_label(run_key: str) -> str:
 def _animated(ctx: ui.Ctx) -> None:
     """Browser-side animation of the sidebar run, or of two freely chosen runs (Case 1 above, Case 2 below)."""
     ss = st.session_state
-    animated = [k for k in dl.discover_runs()["run_key"] if vp.has_animation(k)]
-    c1, c2, c3 = st.columns([1.1, 2, 2], vertical_alignment="bottom")
+    runs = dl.discover_runs()
+    samples = runs.set_index("run_key")["position_s"].to_dict()
+    animated = [key for key, dt in samples.items() if dt]
+    c1, c2, c3 = st.columns([1.55, 2, 2], vertical_alignment="bottom")
     with c1:
         mode = st.segmented_control("View", ["Single run", "Compare two runs"], key="replay_view_mode",
+                                    format_func=lambda x: "Single" if x == "Single run" else "Compare",
+                                    required=True,
                                     default="Single run", disabled=len(animated) < 2,
                                     help="Compare two runs plays two runs one above the other, on one clock and one "
                                          "map view. Both runs are chosen here, independently of the sidebar.")
@@ -130,9 +140,9 @@ def _animated(ctx: ui.Ctx) -> None:
             ss.replay_case1 = ctx.run_key
         if ss.get("replay_case2") not in animated:
             # default partner: another run of the same family (e.g. the other chaos-sweep run), else the next one
-            family = ss.replay_case1.split("/")[0]
+            family = ss.replay_case1.split("/")[0].split("_")[0]
             rest = [k for k in animated if k != ss.replay_case1]
-            ss.replay_case2 = next((k for k in rest if k.split("/")[0] == family), rest[0])
+            ss.replay_case2 = next((k for k in rest if k.split("/")[0].split("_")[0] == family), rest[0])
         with c2:
             case1 = st.selectbox("Case 1 (top)", animated, key="replay_case1", format_func=_run_label)
         with c3:
@@ -141,40 +151,46 @@ def _animated(ctx: ui.Ctx) -> None:
             st.warning("Case 1 and Case 2 are the same run; pick a different run for one of them.",
                        icon=":material/warning:")
         elif "uncontrolled" in case1 and "uncontrolled" in case2:
-            st.info("Both runs are uncontrolled, so this compares two traffic conditions, not the effect of speed "
-                    "control. Once a VSL-controlled run is recorded with vehicle positions and converted, it appears "
-                    "in these lists.", icon=":material/info:")
+            st.caption("Both runs use fixed limits. Differences can reflect demand, network and driver settings.")
         keys = [case1, case2]
     else:
-        st.caption("Every vehicle of the run, replayed second by second on its lane. Colour shows its speed "
-                   "relative to the posted limit, so queues and backward-moving waves are visible as they form. "
-                   "Drag to pan, Ctrl + scroll to zoom, Space to play/pause, ←/→ to jump 10 s.")
         keys = [ctx.run_key]
+    for key in keys:
+        if not vp.has_animation(key):
+            with st.spinner("Preparing the comparison from recorded vehicle positions…"):
+                try:
+                    vp.prepare(key)
+                except (OSError, ValueError) as exc:
+                    st.warning(f"Could not prepare the selected comparison. {exc}")
+                    return
+    periods = " / ".join(f"{p} s" for p in dict.fromkeys(samples[k] for k in keys))
+    exact = st.checkbox("Show recorded positions only", key="replay_exact",
+                        help="Keep each sample on screen until the next recorded sample.")
+    note = "recorded frames" if exact else "interpolated motion between samples"
+    st.caption(f"Sampling interval {periods} · {note} · Space to play or pause · Ctrl + scroll to zoom")
     # The player starts at the sidebar's selected time (start of that road interval).
     vp.render(keys, ctx.geo, start_t=ctx.t - ctx.dt, dark=ctx.dark, labels=[dl.run_label(k) for k in keys],
-              show_names=st.session_state.get("map_names", True))
-    st.caption("Vehicle positions: 1 s samples (trajectories.csv.gz), smoothly interpolated in between. "
-               "Lanes drawn from the SUMO network (" + ctx.geo.note + ") "
-               "Basemap © OpenStreetMap contributors.")
+              show_names=st.session_state.get("map_names", True), interpolate=not exact)
+    st.caption("Vehicle colors indicate speed. Basemap © OpenStreetMap contributors.")
+
 
 
 def _no_vehicles_notice(ctx: ui.Ctx) -> None:
     """Runs without trajectories.csv.gz have no vehicle positions; offer the runs that do, same scenario first."""
     runs = dl.discover_runs()
-    veh = runs[runs["has_trajectories"]]
-    same = veh[veh["group"] == ctx.run_key.rsplit("/", 1)[0]]
-    st.warning(
-        f"**No vehicle dots for this run.** Only {len(veh)} of the {len(runs)} recorded runs saved vehicle positions "
-        "(trajectories.csv.gz). This run's fcd.xml.gz has speeds and lanes but no positions, so the map shows road "
-        "colours from the segment measurements only.", icon=":material/visibility_off:")
-    st.caption("Same scenario with vehicle positions:" if not same.empty else
-               "No run of this scenario recorded vehicle positions. Runs that did:")
-    with st.container(horizontal=True, wrap=True, gap="small"):
-        for i, r in enumerate((same if not same.empty else veh).itertuples()):
-            if st.button(f"Show vehicles: run {r.seed}" if not same.empty else f"Show vehicles: {dl.run_label(r.run_key)}", key=f"btn_vehicle_run_{i}",
-                         icon=":material/directions_car:", help="Switches the run and keeps the replay time."):
-                st.session_state._pending_run = r.run_key
+    info = runs.set_index("run_key").loc[ctx.run_key]
+    veh = runs[runs["has_trajectories"] & (runs["week"] == info.week)]
+    same = veh[veh["group"] == info.group]
+    st.caption("This run recorded speeds and lanes without exact vehicle locations. "
+               "Replay shows road speeds. Select a run below to see individual vehicles.")
+    if not veh.empty:
+        options = (same if not same.empty else veh)["run_key"].tolist()
+        with st.container(horizontal=True, vertical_alignment="bottom"):
+            key = st.selectbox("Runs with positions", options, format_func=dl.run_label, key="replay_alternative")
+            if st.button("Show vehicles", icon=":material/directions_car:"):
+                st.session_state._pending_run = key
                 st.rerun()
+
 
 
 def _player(ctx: ui.Ctx, traj, timeline: np.ndarray, step: float, run_every):
@@ -240,7 +256,7 @@ def _player(ctx: ui.Ctx, traj, timeline: np.ndarray, step: float, run_every):
 
     fcd = None
     if traj is None and dl.run_files(ctx.run_key)["fcd.xml.gz"]:
-        with st.expander("FCD vehicle counts per lane at the nearest FCD sample (no positions)"):
+        if st.checkbox("Load vehicle counts per lane at the nearest recorded sample", key="replay_fcd"):
             fcd = dl.load_fcd(ctx.run_key)
             ft = np.unique(fcd["time"])
             t = float(ft[int(np.abs(ft - st.session_state.replay_t).argmin())])

@@ -3,7 +3,7 @@
 // Plays the files written by tools/build_animation.py (public/animations/<id>/: meta.json, network.json,
 // chunk_NNNN.bin) entirely in the browser: MapLibre draws the offline OpenStreetMap basemap (CFG.basemap, files
 // served by the website from /vendor/basemap/), deck.gl draws the lanes and one rectangle per vehicle on top,
-// interpolated between the 1 s samples, and the place / road names. Nothing is fetched from the internet.
+// optionally interpolated between samples, and the place / road names. Nothing is fetched from the internet.
 // One side = single run; two sides = Case 1 above, Case 2 below, one clock, one camera.
 /* global maplibregl, deck, CFG */
 ;(function () {
@@ -242,9 +242,10 @@
     stats.inRange = true
     const i = Math.min(meta.frames - 1, Math.max(0, Math.floor(f)))
     const a = store.frame(i)
-    const b = i + 1 < meta.frames ? store.frame(i + 1) : null
+    const interpolate = CFG.interpolate && i + 1 < meta.frames
+    const b = interpolate ? store.frame(i + 1) : null
     store.prefetch(i)
-    if (!a || (!b && i + 1 < meta.frames)) stats.buffering = true
+    if (!a || (!b && interpolate)) stats.buffering = true
     if (!a) return { layers: [], stats }
     const frac = Math.min(1, Math.max(0, f - i))
 
