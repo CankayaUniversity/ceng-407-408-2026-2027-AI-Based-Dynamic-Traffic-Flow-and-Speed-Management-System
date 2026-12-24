@@ -35,7 +35,7 @@ export const siteConfig: SiteConfig = {
   courses: 'CENG 407 / CENG 408',
   year: 2026,
   githubUrl: 'https://github.com/CankayaUniversity/ceng-407-408-2026-2027-AI-Based-Dynamic-Traffic-Flow-and-Speed-Management-System',
-  githubWikiUrl: '',
+  githubWikiUrl: 'https://github.com/CankayaUniversity/ceng-407-408-2026-2027-AI-Based-Dynamic-Traffic-Flow-and-Speed-Management-System/wiki',
   srsDocumentUrl: 'https://github.com/CankayaUniversity/ceng-407-408-2026-2027-AI-Based-Dynamic-Traffic-Flow-and-Speed-Management-System/blob/main/SRS.pdf',
   sddTestPlanUrl: '',
   userManualUrl: '',
