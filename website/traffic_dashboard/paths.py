@@ -5,16 +5,70 @@ from pathlib import Path
 DASHBOARD_DIR = Path(__file__).resolve().parent
 REPO_ROOT = DASHBOARD_DIR.parent
 
-# The simulation folder is the only data source. It is read, never written.
+# The original Week 1 network is kept for backwards compatibility.
 SIM_ROOT = Path(os.environ.get("ESKISEHIR_SIM_ROOT", REPO_ROOT / "sumo-eskisehir-road")).resolve()
 OUTPUTS_DIR = SIM_ROOT / "SUMO_outputs_full" / "outputs"
 NETWORK_DIR = SIM_ROOT / "sumo" / "network"
 SCENARIOS_DIR = SIM_ROOT / "scenarios"
 ASSETS_DIR = DASHBOARD_DIR / "assets"
+V2_NETWORK_DIR = REPO_ROOT.parent / "simulation" / "sumo-eskisehir-road" / "sumo" / "network"
+WEEKS = {1: "Main road", 2: "Accidents", 3: "Junctions", 4: "Ramps & weaving"}
+
+
+ARCHIVE_NAME = "SUMO_tum_ciktilar_hafta1-4"
+DATA_DIR = REPO_ROOT / "outputs"
+EXPECTED_RUNS = {1: 94, 2: 210, 3: 205, 4: 238}
+
+
+def find_archive(base: Path) -> Path | None:
+    """Accept the four week directories and the common ZIP extraction layouts."""
+    if not base.is_dir():
+        return None
+    candidates = [base, base / ARCHIVE_NAME]
+    for folder in sorted(base.glob(ARCHIVE_NAME + "*"), reverse=True):
+        if folder.is_dir():
+            candidates.extend((folder, folder / ARCHIVE_NAME))
+    partial = None
+    for candidate in dict.fromkeys(candidates):
+        weeks = [(candidate / f"hafta{w}" / "outputs").is_dir() for w in WEEKS]
+        if all(weeks):
+            return candidate
+        if any(weeks) and partial is None:
+            partial = candidate
+    return partial
+
+
+def _weekly_root() -> Path | None:
+    configured = os.environ.get("ESKISEHIR_WEEKS_ROOT")
+    if configured:
+        base = Path(configured).expanduser().resolve()
+        return find_archive(base) or base
+    if os.environ.get("ESKISEHIR_SIM_ROOT"):
+        return None
+    # Prefer this checkout. Older installations kept the ZIP beside the project.
+    return find_archive(DATA_DIR) or find_archive(REPO_ROOT.parent) or find_archive(REPO_ROOT.parent.parent)
+
+
+WEEKLY_ROOT = _weekly_root()
+OUTPUT_ROOTS = ({w: WEEKLY_ROOT / f"hafta{w}" / "outputs" for w in WEEKS}
+                if WEEKLY_ROOT else {1: OUTPUTS_DIR})
+
+
+def week_of(key: str) -> int:
+    prefix = key.split("/")[0]
+    if prefix.startswith("sweep"):
+        return int(prefix[5:] or 1)
+    return int(prefix.split(".")[0])
 
 
 def network_files(network_settings: dict | None) -> tuple[Path, Path]:
-    """Net and segment table for a manifest's `ag` block (same naming rule as src/common.py: ag_adi)."""
+    if network_settings and "net_file" in network_settings:
+        net = V2_NETWORK_DIR / Path(network_settings["net_file"]).name
+        stem = net.name.removesuffix(".net.xml")
+        seg = net.with_name(stem + (".json" if stem.startswith("corridor") else ".segments.json"))
+        if not (net.is_file() and seg.is_file()):
+            raise FileNotFoundError(f"Missing SUMO network or segment table for {stem} in {V2_NETWORK_DIR}")
+        return net, seg
     if network_settings:
         kind = {"anayol": "mainroad"}.get(network_settings.get("tip"), network_settings.get("tip"))
         name = f"{kind}_{network_settings.get('serit')}lane_{network_settings.get('segment_m')}m"

@@ -31,7 +31,10 @@ def phase_of(t, warmup_end: float, measure_end: float):
 def with_geometry(seg: pd.DataFrame, segments: pd.DataFrame) -> pd.DataFrame:
     info = segments[["segment_id", "serit", "uzunluk_m", "yasal_limit_kmh", "sira"]]
     out = seg.merge(info, on="segment_id", how="left")
-    out["vehicles_present"] = out["density_veh_km_lane"] * out["serit"] * out["uzunluk_m"] / 1000.0
+    if "vehicles" in out:
+        out["vehicles_present"] = out["vehicles"]
+    else:
+        out["vehicles_present"] = out["density_veh_km_lane"] * out["serit"] * out["uzunluk_m"] / 1000.0
     return out
 
 
@@ -133,6 +136,7 @@ def aggregate_bins(seg: pd.DataFrame, segments: pd.DataFrame, bin_s: float) -> p
         density_veh_km_lane=("density_veh_km_lane", "mean"), occupancy_pct=("occupancy_pct", "mean"),
         samples=("sim_time_s", "count"), observed=("mean_speed_kmh", lambda s: s.notna().sum())).reset_index()
     a["mean_speed_kmh"] = np.where(a["_w"] > 0, a["_ws"] / a["_w"].where(a["_w"] > 0), np.nan)
+    a["vehicles"] = a["_w"] / a["samples"]
     return a.drop(columns=["_ws", "_w"]).rename(columns={"bin_end": "sim_time_s"})
 
 

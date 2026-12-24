@@ -13,8 +13,7 @@ import streamlit as st
 
 import data_loading as dl
 import labels
-
-CATEGORY = {"1": "Main road only — normal traffic", "deney": "Experiment — chaos sweep"}
+from paths import WEEKS, week_of
 
 # English versions of each scenario's test_amaci (purpose) from sumo-eskisehir-road/scenarios/*.json.
 PURPOSE = {
@@ -31,7 +30,8 @@ PURPOSE = {
 
 RESULT_FIELDS = ["ort_hiz_kmh", "ort_seyahat_suresi_s", "ort_zaman_kaybi_s", "throughput_arac_saat",
                  "sikisiklik_olayi", "dalga_sayisi", "en_uzun_kuyruk_km", "ttc_olayi_100_arac",
-                 "serit_degistirme_100_arac_km", "acil_fren"]
+                 "serit_degistirme_100_arac_km", "acil_fren", "mean_delay_s", "mean_speed_east_kmh",
+                 "mean_speed_west_kmh", "ramp_max_queue_m", "acc_max_queue_km", "served_share"]
 
 
 def _event_text(e: dict) -> str:
@@ -58,7 +58,7 @@ def _drivers(senaryo: dict) -> str:
 
 def _demand_level(c: dl.RunConfig) -> str:
     lv = {c.demand.get(k) for k in ("dogu", "bati")} - {None}
-    return " / ".join(labels.DEMAND.get(x, x) for x in sorted(lv)) or "–"
+    return " / ".join(str(labels.DEMAND.get(x, x)) for x in sorted(lv, key=str)) or "–"
 
 
 @st.cache_data(show_spinner=False)
@@ -70,13 +70,12 @@ def catalogue() -> pd.DataFrame:
         first = g.iloc[0]["run_key"]
         c = dl.run_config(first)
         s = dl.load_manifest(first).get("senaryo", {})
-        cat = str(s.get("kategori", ""))
         mix = ", ".join(f"{labels.VEHICLE_CLASS.get(k, k)} {v * 100:.0f}%" for k, v in c.vehicle_mix.items()
                         if not str(k).startswith("_"))
         rows.append({
             "scenario": group,
             "title": dl.group_title(group),
-            "category": CATEGORY.get(cat, cat or "–"),
+            "category": f"Week {week_of(group)} · {WEEKS[week_of(group)]}",
             "purpose": PURPOSE.get(group, PURPOSE["sweep"] if group.startswith("sweep/") else s.get("test_amaci", "")),
             "demand_level": _demand_level(c),
             "Demand": labels.demand_text(c.demand, c.demand_levels),
@@ -88,7 +87,7 @@ def catalogue() -> pd.DataFrame:
             "Car-following model": c.car_following or "–",
             "Sublane model (lane splitting, gradual lane change)": "on" if c.sublane else "off",
             "Distracted drivers (phone use)": "on" if s.get("dikkatsizlik", {}).get("acik") else "off",
-            "Road": f"{c.lanes} lanes per direction, {c.segment_m:.0f} m segments, limit {c.speed_limit_kmh:.0f} km/h",
+            "Road": c.network_settings.get("net_file", "Main road · 3 lanes per direction").removesuffix(".net.xml"),
             "Timing": f"warm-up {c.warmup_s:,.0f} s · measurement {c.measure_s:,.0f} s · drain up to {c.drain_s:,.0f} s",
             "Recorded runs": ", ".join(str(x) for x in sorted(g["seed"].tolist())),
             "Runs with vehicle positions": int(g["has_trajectories"].sum()),
@@ -172,7 +171,7 @@ def render(current_group: str) -> None:
     options = view["scenario"].tolist()
     titles = dict(zip(cat["scenario"], cat["title"]))
     if "cat_selected" not in ss:
-        ss.cat_selected = [s for s in dict.fromkeys([current_group, "1.3", "1.7", "1.5"]) if s in titles][:3]
+        ss.cat_selected = dl.related_groups(current_group, list(titles))
     ss.cat_selected = list(dict.fromkeys(ss.cat_selected))
     # A selection hidden by the filters stays selected; the widget only offers what the filters allow.
     kept = [s for s in ss.cat_selected if s not in options]
@@ -226,7 +225,8 @@ def render(current_group: str) -> None:
 
     # results side by side
     summary = dl.load_all_summaries()
-    fields = [f for f in RESULT_FIELDS if f in summary.columns]
+    subset = summary[summary["scenario"].isin(chosen)]
+    fields = [f for f in RESULT_FIELDS if f in summary.columns and subset[f].notna().any()]
     means = summary[summary["scenario"].isin(chosen)].groupby("scenario")[fields].mean().reindex(chosen)
     n = summary[summary["scenario"].isin(chosen)].groupby("scenario").size().reindex(chosen)
     table = means.T

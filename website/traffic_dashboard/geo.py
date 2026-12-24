@@ -60,6 +60,8 @@ def detect_georef(location: dict) -> Georef:
     proj = location.get("projParameter", "!")
     if os.environ.get("ESKISEHIR_NET_CRS", "").lower() == "local":
         return Georef("local", "Local SUMO coordinates (forced by ESKISEHIR_NET_CRS=local); no basemap.", origin)
+    if "+proj=utm" in proj and "+zone=36" in proj and "+datum=WGS84" in proj:
+        return Georef("geo", "WGS84 / UTM zone 36N from the SUMO network.", origin)
     if proj and proj != "!":
         note = f"The network has its own projection ({proj}); it is not interpreted here, so a local view is shown."
         return Georef("local", note, origin)

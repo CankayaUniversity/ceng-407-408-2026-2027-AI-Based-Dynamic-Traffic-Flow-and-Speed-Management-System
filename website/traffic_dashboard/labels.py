@@ -9,6 +9,8 @@ DIRECTION = {
     "bati": "Westbound (Söğütözü → Ümitköy)",
 }
 DIRECTION_SHORT = {"dogu": "Eastbound", "bati": "Westbound"}
+DIRECTION.update(east=DIRECTION["dogu"], west=DIRECTION["bati"])
+DIRECTION_SHORT.update(east="Eastbound", west="Westbound")
 
 DEMAND = {"dusuk": "low", "orta": "medium", "orta_yuksek": "medium-high", "yuksek": "high"}
 DRIVER = {"sakin": "calm", "normal": "normal", "agresif": "aggressive", "karma": "mixed", "temkinli": "cautious"}
@@ -20,6 +22,13 @@ EVENT_TYPE = {
 }
 WAVE_TYPE = {"geri_yayilan": "backward wave", "buyuyen_kuyruk": "growing queue", "sabit": "stationary"}
 CONTROL = {"kontrolsuz": "uncontrolled (fixed limit)", "uncontrolled": "uncontrolled (fixed limit)"}
+CONTROL.update(rule="Rule-based speed control", predictive="Predictive speed control")
+EVENT_TYPE.update(accident="Accident", accident_planned="Planned accident", phantom_brake="Sudden braking",
+                  lane_blocked="Lane blocked", lane_reopened="Lane reopened", accident_cleared="Accident cleared",
+                  accident_vehicle="Accident vehicle", speed_drop_start="Speed drop started",
+                  speed_drop_end="Speed drop ended", forced_lane_change="Forced lane change",
+                  missed_turn="Missed turn", rubberneck="Rubbernecking", merge_request="Merge request")
+DEMAND.update(medium_high="medium-high", very_high="very high")
 
 # Plain-language scenario names are built from each scenario's own settings (see scenario_name), so a new scenario
 # gets a readable name without being listed here. The original titles below are kept for reference/reports:
@@ -54,7 +63,7 @@ SUMMARY_FIELDS = {
     "segment_ici_hiz_dalgalanmasi_kmh": ("Within-segment speed fluctuation", "km/h", "lower"),
     "ort_kuyruk_km": ("Mean queue length (speed < 30 km/h)", "km", "lower"),
     "en_uzun_kuyruk_km": ("Longest queue (speed < 30 km/h)", "km", "lower"),
-    "sikisiklik_olayi": ("Congestion events (< 50 km/h, ≥ 30 s)", "events", "lower"),
+    "sikisiklik_olayi": ("Congestion events", "events", "lower"),
     "dalga_sayisi": ("Backward waves", "waves", "lower"),
     "ort_dalga_genligi_kmh": ("Mean congestion-event amplitude", "km/h", "lower"),
     "ttc_olayi_100_arac": ("TTC < 1.5 s events", "per 100 veh", "lower"),
@@ -70,9 +79,24 @@ SUMMARY_FIELDS = {
     "delilik_sagdan_sollama_payi": ("Passing on the right (share of lane changes)", "share", "lower"),
 }
 
+SUMMARY_FIELDS.update({
+    "mean_delay_s": ("Mean delay", "s/veh", "lower"),
+    "served_share": ("Demand served", "share", "higher"),
+    "mean_speed_east_kmh": ("Mean eastbound speed", "km/h", "higher"),
+    "mean_speed_west_kmh": ("Mean westbound speed", "km/h", "higher"),
+    "max_jam_km_east": ("Longest eastbound jam", "km", "lower"),
+    "max_jam_km_west": ("Longest westbound jam", "km", "lower"),
+    "ramp_max_queue_m": ("Longest ramp queue", "m", "lower"),
+    "ramp_delay_s": ("Ramp delay", "s", "lower"),
+    "acc_max_queue_km": ("Longest accident queue", "km", "lower"),
+    "acc_recovery_time_min": ("Accident recovery time", "min", "lower"),
+    "acc_discharge_veh_h": ("Accident discharge flow", "veh/h", "higher"),
+    "near_misses": ("Near misses", "events", "lower"),
+})
+
 SEGMENT_METRICS = {
     "mean_speed_kmh": ("Mean speed", "km/h"),
-    "flow_veh_h": ("Flow (vehicles leaving)", "veh/h"),
+    "flow_veh_h": ("Traffic flow", "veh/h"),
     "density_veh_km_lane": ("Density", "veh/km/lane"),
     "occupancy_pct": ("Occupancy", "%"),
 }
@@ -105,6 +129,9 @@ def demand_text(demand: dict, levels: dict) -> str:
         if lvl is None:
             continue
         vph = levels.get(lvl)
+        if isinstance(lvl, (int, float)):
+            parts.append(f"{DIRECTION_SHORT[d]} {lvl:,} veh/h")
+            continue
         parts.append(f"{DIRECTION_SHORT[d]} {DEMAND.get(lvl, lvl)}" + (f" ({vph:,} veh/h)" if vph else ""))
     return " · ".join(parts)
 
