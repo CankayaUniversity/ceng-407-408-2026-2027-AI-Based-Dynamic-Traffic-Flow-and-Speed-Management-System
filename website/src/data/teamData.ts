@@ -102,7 +102,7 @@ export const teamGroups: TeamGroup[] = [
         role: 'Requirements',
         responsibility: 'Requirements documentation (SRS)',
         blurb: 'Authors the Software Requirements Specification, keeping functional and non-functional requirements traceable.',
-        links: emptyLinks(),
+        links: { ...emptyLinks(), github: 'https://github.com/yavuzyrdmci' },
       },
       {
         name: 'Ömer Alpşahin',
