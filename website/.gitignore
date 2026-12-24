@@ -17,7 +17,11 @@ __pycache__/
 *.py[cod]
 .venv/
 
-# Raw SUMO outputs (~3.1 GB): download from Google Drive, see README "Simulation data"
+# Keep only the download instructions in Git.
+/outputs/*
+!/outputs/README.md
+
+# Standalone Week 1 data
 sumo-eskisehir-road/SUMO_outputs_full/outputs/
 # generated from those outputs by tools/build_animation.py (~35 MB per run)
 public/animations/
