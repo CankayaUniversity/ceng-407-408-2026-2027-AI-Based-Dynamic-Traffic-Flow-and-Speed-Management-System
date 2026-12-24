@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type ProxyOptions } from 'vite'
@@ -13,7 +15,42 @@ const simulationProxy: Record<string, ProxyOptions> = {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  server: { proxy: simulationProxy },
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      name: 'sumo-replay-files',
+      // Vite caches its public file list at startup. Streamlit publishes new
+      // recordings while the dev server is running, including on the first visit.
+      configureServer(server) {
+        server.middlewares.use('/animations', async (req, res, next) => {
+          const path = req.url?.split('?')[0] ?? ''
+          const match = /^\/([a-zA-Z0-9][a-zA-Z0-9_.-]*)\/(meta\.json|network\.json|chunk_\d+\.bin)$/.exec(path)
+          if (!match || (req.method !== 'GET' && req.method !== 'HEAD')) return next()
+          try {
+            const body = await readFile(join(server.config.publicDir, 'animations', match[1], match[2]))
+            res.setHeader('Content-Type', path.endsWith('.json') ? 'application/json' : 'application/octet-stream')
+            res.setHeader('Content-Length', body.byteLength)
+            res.end(req.method === 'HEAD' ? undefined : body)
+          } catch (err) {
+            if ((err as NodeJS.ErrnoException).code !== 'ENOENT') return next(err)
+            res.statusCode = 404
+            res.end()
+          }
+        })
+      },
+    },
+  ],
+  server: {
+    proxy: simulationProxy,
+    // The read-only SUMO dataset and Python environment are not website assets.
+    watch: { ignored: ['**/outputs/**', '**/.venv/**', '**/public/animations/**'] },
+    fs: {
+      deny: [
+        '.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**',
+        '**/outputs/**', '**/.venv/**',
+      ],
+    },
+  },
   preview: { proxy: simulationProxy },
 })
