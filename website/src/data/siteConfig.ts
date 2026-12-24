@@ -100,6 +100,20 @@ export const documentationLinks: DocumentationLink[] = [
     phase: 'CENG 407',
   },
   {
+    id: 'final-report',
+    label: 'CENG 407 Final Report',
+    description: 'Combined report of the first term: problem definition, requirements, data, methodology and baseline results.',
+    href: repoFile('Final_Project_Report.pdf'),
+    phase: 'CENG 407',
+  },
+  {
+    id: 'appendix-a',
+    label: 'Report Appendix A',
+    description: 'Mandatory project report supplement form for CENG 407.',
+    href: repoFile('Project_Report_Appendix_A.pdf'),
+    phase: 'CENG 407',
+  },
+  {
     id: 'repo',
     label: 'GitHub Repository',
     description: 'Source code for the SUMO/TraCI simulation, VSL controllers and the web platform.',
