@@ -1,0 +1,6 @@
+# Python packages for the analysis scripts and the tests.
+# traci and sumolib are not listed: they come with SUMO 1.28 (see README.md, "How to run").
+numpy
+matplotlib
+reportlab    # PDF reports in src/analysis/make_*_report*.py
+pytest       # tests/

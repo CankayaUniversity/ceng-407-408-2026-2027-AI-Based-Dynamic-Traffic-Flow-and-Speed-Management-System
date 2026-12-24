@@ -449,6 +449,7 @@ OUTPUTS_README.txt  description of every raw output file (shipped with the outpu
 
 SUMO 1.28 (Flatpak `org.eclipse.sumo`) runs the simulation. The system Python with matplotlib and numpy draws the
 figures. The two PDF reports also need `reportlab`.
+Install the Python packages with `python3 -m pip install -r requirements.txt`.
 
 ```bash
 python3 src/make_accident_scenarios.py                       # writes scenarios/2.x_*.json
