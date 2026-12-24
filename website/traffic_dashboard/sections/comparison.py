@@ -27,14 +27,16 @@ def render() -> None:
     groups = summary.drop_duplicates("scenario")[["scenario", "scenario_title"]]
     titles = dict(zip(groups["scenario"], groups["scenario_title"]))
     current = ctx.run_key.rsplit("/", 1)[0]
-    st.session_state.setdefault("cmp_scenarios", [s for s in ["1.3", "1.5", "1.7"] if s in titles] or [current])
+    st.session_state.setdefault("cmp_scenarios", dl.related_groups(current, list(titles)))
     c1, c2 = st.columns([3, 2])
     with c1:
         chosen = st.multiselect("Scenarios", list(titles), key="cmp_scenarios", persist_state="session",
                                 format_func=dl.scenario_label, max_selections=8)
     with c2:
-        fields = [k for k in labels.SUMMARY_FIELDS if k in summary.columns]
-        metrics = st.multiselect("Metrics", fields, default=[m for m in DEFAULT_METRICS if m in fields],
+        sub = summary[summary["scenario"].isin(chosen)]
+        fields = [k for k in labels.SUMMARY_FIELDS if k in sub and sub[k].notna().any()]
+        defaults = ["mean_delay_s", "mean_speed_east_kmh", "ramp_max_queue_m", *DEFAULT_METRICS]
+        metrics = st.multiselect("Metrics", fields, default=[m for m in defaults if m in fields],
                                  key="cmp_metrics", persist_state="session",
                                  format_func=lambda k: f"{labels.SUMMARY_FIELDS[k][0]} ({labels.SUMMARY_FIELDS[k][1]})")
     if len(chosen) < 2:
@@ -46,14 +48,15 @@ def render() -> None:
 
     seeds = mt.seed_pairing(summary, chosen)
     paired = st.toggle("Same run numbers only", value=True, key="cmp_paired", persist_state="session",
-                       help="Use only run numbers that exist in every selected scenario. Run N of every scenario uses the "
-                            "same random traffic, so this compares like with like.")
+                       help="Use the same random seed across scenarios. Traffic demand and geometry can still differ.")
     sub = summary[summary["scenario"].isin(chosen)]
     if paired:
         sub = sub[sub["seed"].isin(seeds)]
     if sub.empty:
         st.warning("The selected scenarios share no run number. Turn off 'Same run numbers only' to compare all runs.")
         return
+    if sub["week"].nunique() > 1:
+        st.caption("Road layouts, measurement windows and reported metrics vary by week. Missing results stay blank.")
     st.caption(f"Run numbers used: {', '.join(map(str, sorted(sub['seed'].unique())))}"
                + (" (shared by every selected scenario)." if paired else " (all recorded runs; not paired).")
                + " Values are entire-run summaries from each run's run_summary.json "
@@ -88,9 +91,9 @@ def render() -> None:
         ui.style_fig(fig, height=300, y_title=unit, x_title="Scenario")
         # Scenario names such as "1.3" must stay labels, not positions on a numeric axis.
         fig.update_xaxes(type="category", categoryorder="array", categoryarray=list(chosen))
-        fig.update_layout(showlegend=False, hovermode="closest",
-                          title=dict(text=f"{name} ({unit})" + (f" — {better} is better" if better else ""), font_size=13))
+        fig.update_layout(showlegend=False, hovermode="closest", margin_t=8)
         with cols[i % len(cols)]:
+            st.markdown(f"**{name}**" + (f" · {better} is better" if better else ""))
             st.plotly_chart(fig, key=f"cmp_chart_{m}")
 
     st.subheader("All runs", anchor=False)

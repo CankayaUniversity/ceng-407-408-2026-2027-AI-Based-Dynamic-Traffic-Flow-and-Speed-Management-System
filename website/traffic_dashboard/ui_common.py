@@ -13,6 +13,7 @@ import labels
 import map_layers as ml
 import metrics as mt
 from geo import Georef, detect_georef
+from paths import WEEKS, week_of
 
 NOTICE = "SUMO simulation data · Not live traffic."
 PHASE_FILL = {"Warm-up": "rgba(100,116,139,0.10)", "Drain": "rgba(100,116,139,0.10)"}
@@ -52,6 +53,8 @@ def context() -> Ctx:
     run_key = ss["run_key"]
     cfg = dl.run_config(run_key)
     net, segments = dl.network_for_run(run_key)
+    # Use the full speed range for the approach where the posted limit changes.
+    cfg.speed_limit_kmh = float(segments["yasal_limit_kmh"].max())
     geo = detect_georef(net.location)
     from paths import network_files
     net_path, seg_path = network_files(cfg.network_settings)
@@ -59,6 +62,10 @@ def context() -> Ctx:
     times = mt.time_axis(seg)
     return Ctx(run_key, cfg, net, segments, geo, _paths(str(net_path), str(seg_path), geo.mode, geo.note, geo.origin),
                seg, times, mt.interval_length(times), float(ss["sel_time"]), bool(ss.get("map_dark", False)))
+
+
+def available_metrics(ctx: Ctx) -> list[str]:
+    return [key for key in labels.SEGMENT_METRICS if ctx.seg[key].notna().any()]
 
 
 def time_label(t: float) -> str:
@@ -75,18 +82,28 @@ def phase_name(ctx: Ctx, t: float) -> str:
 
 
 def header(title: str, ctx: Ctx | None = None, subtitle: str | None = None) -> None:
-    st.html('<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:0.875rem">'
-            '<span style="opacity:0.7">Eskişehir Road Simulation</span>'
+    runs = dl.discover_runs()
+    st.html('<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:0.84rem">'
+            f'<span style="color:#475569;font-weight:600">Eskişehir Road &nbsp; / &nbsp; SUMO archive &nbsp; · &nbsp; {len(runs):,} runs &nbsp; · &nbsp; {runs["group"].nunique()} scenarios</span>'
             '<a href="/" target="_self" style="font-weight:600;text-decoration:none;white-space:nowrap">'
             '← Back to website</a></div>')
     st.title(title, anchor=False)
-    st.info(NOTICE, icon=":material/info:")
     if ctx is not None:
         c = ctx.cfg
-        st.caption(
-            f"**{dl.group_title(ctx.run_key.rsplit('/', 1)[0])}** · run {c.seed} · "
-            f"{labels.CONTROL.get(c.control, c.control)} · scenario code {c.scenario_code} "
-            f"(folder `{ctx.run_key}`)")
+        week = week_of(ctx.run_key)
+        if title == "Overview":
+            counts = runs.groupby("week").size().to_dict()
+            def switch(w):
+                st.session_state._pending_run = st.session_state.week_defaults[w]
+
+            for col, (w, n) in zip(st.columns(len(counts), gap="small"), counts.items()):
+                col.button(f"{w} · {WEEKS[w]}  ({n})", key=f"week_{w}", width="stretch",
+                           type="primary" if week == w else "secondary", on_click=switch, args=(w,))
+        group = ctx.run_key.rsplit("/", 1)[0]
+        control = labels.CONTROL.get(c.control, c.control)
+        title_text = dl.group_title(group)
+        suffix = "" if "speed control" in title_text.lower() else f" &nbsp; · &nbsp; {control}"
+        st.markdown(f"**{group} · {title_text}** &nbsp; · &nbsp; Run {c.seed}{suffix}")
     if subtitle:
         st.caption(subtitle)
 

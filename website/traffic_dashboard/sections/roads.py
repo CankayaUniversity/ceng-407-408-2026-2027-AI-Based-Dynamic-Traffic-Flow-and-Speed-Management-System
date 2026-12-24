@@ -24,12 +24,15 @@ def _on_map_select() -> None:
 def _metrics_for(ctx: ui.Ctx, edge_ids: list[str]) -> pd.DataFrame:
     now = ctx.seg_now.set_index("segment_id")
     e = ctx.net.edges.set_index("id")
+    segments = ctx.paths.set_index("id")["segment_id"]
     rows = []
     for eid in edge_ids:
-        r = now.loc[eid] if eid in now.index else None
+        sid = segments.get(eid)
+        r = now.loc[sid] if sid in now.index else None
         rows.append({
             "Road (edge ID)": eid,
-            "Direction": labels.DIRECTION_SHORT.get(eid.split("_")[0], ""),
+            "Segment": sid,
+            "Direction": labels.DIRECTION_SHORT.get(sid.split("_")[0], "") if sid else "",
             "From → to junction": f"{e.at[eid, 'from']} → {e.at[eid, 'to']}",
             "Lanes": int(e.at[eid, "lanes"]),
             "Mean speed (km/h)": None if r is None else r["mean_speed_kmh"],
@@ -44,11 +47,14 @@ def render() -> None:
     ss = st.session_state
     ui.header("Roads & Junctions", ctx)
 
-    edge_ids = ctx.segments["segment_id"].tolist()
+    segments = ctx.paths.set_index("id")["segment_id"].to_dict()
+    edge_ids = sorted(segments, key=lambda eid: not segments[eid])
     junction_ids = ctx.net.junctions["id"].tolist()
     ss.setdefault("roads_kind", "edge")
-    ss.setdefault("roads_edge", edge_ids[0])
-    ss.setdefault("roads_junction", junction_ids[0])
+    if ss.get("roads_edge") not in edge_ids:
+        ss.roads_edge = edge_ids[0]
+    if ss.get("roads_junction") not in junction_ids:
+        ss.roads_junction = junction_ids[0]
 
     c1, c2 = st.columns([1, 3], vertical_alignment="bottom")
     with c1:
@@ -57,7 +63,7 @@ def render() -> None:
     with c2:
         if ss.roads_kind == "edge":
             st.selectbox("SUMO edge ID — type to search", edge_ids, key="roads_edge",
-                         format_func=lambda s: f"{s} · {labels.DIRECTION_SHORT[s.split('_')[0]]}")
+                         format_func=lambda s: f"{s} · {segments[s] or 'Connecting road'}")
         else:
             jt = ctx.net.junctions.set_index("id")["type"]
             st.selectbox("Junction ID — type to search", junction_ids, key="roads_junction",
@@ -122,4 +128,7 @@ def render() -> None:
         st.caption("No connected roads.")
     st.caption("Connections come from <connection> elements in the .net.xml (internal junction lanes excluded). "
                "The two directions are separate carriageways and are not connected to each other.")
-    details(ctx, eid, key_prefix="roads")
+    if segments[eid]:
+        details(ctx, segments[eid], key_prefix="roads")
+    else:
+        st.caption("This connecting road has no main-road segment measurement.")

@@ -1,8 +1,4 @@
-"""4. Time Analysis — time–space diagrams and per-direction time series over the run's real time span.
-
-Titled "24-Hour Analysis" only if the data covers a full day (it does not for these runs: ~1.3 h).
-No peak-hour comparison is made: the runs have a constant demand rate, so there are no peaks to compare.
-"""
+"""4. Time Analysis — time–space diagrams and per-direction time series over the recorded run."""
 from __future__ import annotations
 
 import numpy as np
@@ -27,19 +23,18 @@ def render() -> None:
     ui.header(title_for(span), ctx)
     st.markdown(
         f"Data covers **{ctx.times.min() - ctx.dt:,.0f}–{ctx.times.max():,.0f} s elapsed** "
-        f"({span / 3600:.2f} h of simulated time) in {ctx.dt:g} s intervals. This is not a full day, so no "
-        "hour-of-day or peak-hour comparison is shown. Demand in this run is a constant rate "
-        f"({labels.demand_text(ctx.cfg.demand, ctx.cfg.demand_levels)}) from 0 to {ctx.cfg.measure_end:,.0f} s.")
+        f"({span / 3600:.2f} h of simulated time) in {ctx.dt:g} s intervals. "
+        + ("Working day from 06:00 to 22:00." if ctx.run_key.startswith("3.7_day/") else
+           f"Main-road demand settings · {labels.demand_text(ctx.cfg.demand, ctx.cfg.demand_levels)}"))
 
     c1, c2, c3 = st.columns(3)
     with c1:
         dirs = sorted(ctx.segments["yon"].unique())
         direction = st.segmented_control("Direction", ["both"] + dirs, default="both", required=True,
                                          key="time_direction", persist_state="session",
-                                         format_func=lambda d: "Both" if d == "both" else labels.DIRECTION[d],
-                                         help="Derived from the segment table's 'yon' field (one SUMO edge per direction segment).")
+                                         format_func=lambda d: "Both" if d == "both" else labels.DIRECTION_SHORT[d])
     with c2:
-        metric = st.selectbox("Metric", list(labels.SEGMENT_METRICS), key="time_metric", persist_state="session",
+        metric = st.selectbox("Metric", ui.available_metrics(ctx), key="time_metric", persist_state="session",
                               format_func=lambda m: f"{labels.SEGMENT_METRICS[m][0]} ({labels.SEGMENT_METRICS[m][1]})")
     with c3:
         options = [ctx.dt * k for k in (1, 3, 6, 30) if ctx.dt * k <= span / 4]
@@ -64,13 +59,16 @@ def render() -> None:
     for yon in show:
         d = g[g["yon"] == yon]
         if metric == "mean_speed_kmh":
-            s = d.groupby("sim_time_s").apply(mt.weighted_speed, include_groups=False)
+            valid = d["mean_speed_kmh"].notna()
+            weights = d["vehicles_present"].where(valid, 0)
+            totals = weights.groupby(d["sim_time_s"]).sum()
+            s = (d["mean_speed_kmh"] * weights).groupby(d["sim_time_s"]).sum() / totals.where(totals > 0)
             how = "vehicle-weighted mean over segments"
         else:
             s = d.groupby("sim_time_s")[metric].mean()
             how = "mean over segments"
         fig.add_trace(go.Scatter(x=s.index, y=s.values, name=labels.DIRECTION[yon], connectgaps=False,
-                                 line=dict(color="#0072b2" if yon == "dogu" else "#cc3311"),
+                                 line=dict(color="#0072b2" if yon in ("dogu", "east") else "#cc3311"),
                                  hovertemplate=f"%{{y:.1f}} {unit}"))
     ui.mark_phases(fig, ctx)
     ui.mark_time(fig, ctx.t)
@@ -84,7 +82,7 @@ def render() -> None:
         if not events.empty:
             e = events.assign(event=events["event_type"].map(labels.EVENT_TYPE).fillna(events["event_type"]))
             st.dataframe(e[["sim_time_s", "segment_id", "event"]].rename(columns={
-                "sim_time_s": "Time (s elapsed)", "segment_id": "Segment", "event": "Event"}), hide_index=True, height=240)
+                "sim_time_s": "Time (s elapsed)", "segment_id": "Segment / edge", "event": "Event"}), hide_index=True, height=240)
         else:
             st.caption("No events recorded for this run.")
         if not waves.empty:

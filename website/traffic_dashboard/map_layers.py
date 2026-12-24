@@ -1,13 +1,12 @@
 """PyDeck layers built from the real network geometry (edge/lane shapes in the .net.xml).
 
-Roads: one PathLayer feature per SUMO edge (= 500 m segment), coloured by a metric. A segment with no
+Roads: one PathLayer feature per SUMO edge, coloured by its parent segment. A segment with no
 observation is drawn gray and labelled "No observation"; a measured 0 km/h gets the normal colour scale.
 Each carriageway is shifted half a line width to the right of its direction of travel (PathStyleExtension
 offset, a screen-space rendering aid) so the two directions do not draw on top of each other.
 
 Vehicles: positions are only drawn when they are known. trajectories.csv.gz gives km along the direction
-of travel and the lane index, which is interpolated along that lane's shape. FCD in these runs has no
-position, so no vehicle dots are drawn from it.
+of travel and the lane index. The browser player also supports FCD lane-position samples.
 """
 from __future__ import annotations
 
@@ -54,7 +53,7 @@ class ColorScale:
 
     def rgb(self, values) -> list[list[int]]:
         v = np.asarray(values, dtype=float)
-        frac = np.clip((v - self.vmin) / (self.vmax - self.vmin or 1), 0, 1)
+        frac = np.nan_to_num(np.clip((v - self.vmin) / (self.vmax - self.vmin or 1), 0, 1))
         xs = np.array([s[0] for s in self.stops])
         cols = np.array([s[1] for s in self.stops], dtype=float)
         out = np.stack([np.interp(frac, xs, cols[:, i]) for i in range(3)], axis=1).round().astype(int)
@@ -113,7 +112,10 @@ def _to_map(xy: np.ndarray, geo: Georef) -> list:
 def edge_paths(net: Network, segments: pd.DataFrame, geo: Georef) -> pd.DataFrame:
     """path: edge centre line. inner_path: left (median-side) boundary of the carriageway, built from the
     leftmost lane's shape; carriageway_m: lanes × lane spacing. Both come from the lane shapes in the .net.xml."""
-    e = net.edges.merge(segments, left_on="id", right_on="segment_id", how="left")
+    # A physical road retains its SUMO ID for Roads & Junctions. Several physical
+    # roads can share the same measurement segment. Ramps have no segment value.
+    e = net.edges.merge(segments.explode("edges"), left_on="id", right_on="edges", how="left", validate="1:1")
+    e["segment_id"] = e["segment_id"].fillna("")
     lanes = {k: g.sort_values("index") for k, g in net.lanes.groupby("edge")}
     paths, inner, width = [], [], []
     for eid, shape in zip(e["id"], e["shape"]):
@@ -144,6 +146,19 @@ def _cut(xy: np.ndarray, a: float, b: float) -> np.ndarray:
 def cell_paths(net: Network, segments: pd.DataFrame, cells: pd.DataFrame, geo: Georef) -> pd.DataFrame:
     """Geometry of the 100 m detector cells (cells.json): cut from each edge's centre line by km position."""
     shapes = dict(zip(net.edges["id"], net.edges["shape"]))
+    if "edge_start_m" in segments:
+        # Weeks 3/4 measure snapshots on a continuous 100 m grid. Split a
+        # cell across boundaries so each piece follows the correct edge.
+        pieces = []
+        for s in segments.itertuples():
+            for eid, start, length in zip(s.edges, s.edge_start_m, s.edge_len_m):
+                xy = np.array(shapes[eid])
+                scale = polyline_lengths(xy)[-1] / length
+                for i in range(math.floor(start / 100), math.ceil((start + length) / 100)):
+                    part = _cut(xy, (100 * i - start) * scale, (100 * (i + 1) - start) * scale)
+                    pieces.append({"hucre_id": f"{s.yon}_{i}", "segment_id": s.segment_id, "yon": s.yon,
+                                   "km_bas": i / 10, "path": _to_map(part, geo)})
+        return pd.DataFrame(pieces)
     seg = segments.set_index("segment_id")
     rows = []
     for c in cells.itertuples():
@@ -205,14 +220,14 @@ def road_layer(paths: pd.DataFrame, values: pd.DataFrame | None, scale: ColorSca
     carriageway=True draws each band over the real carriageway (from its median-side edge, lane count × lane
     spacing wide, no pixel cap) so vehicle dots placed on lane shapes stay on the band at every zoom level.
     The default is an 18 m band beside the centre line, capped at 26 px."""
-    d = paths[["id", "yon", "sira", "lanes", "length_m", "uzunluk_m", "yasal_limit_kmh",
+    d = paths[["id", "segment_id", "yon", "sira", "lanes", "length_m", "uzunluk_m", "yasal_limit_kmh",
                "inner_path" if carriageway else "path"] + (["carriageway_m"] if carriageway else [])].copy()
     if carriageway:
         d = d.rename(columns={"inner_path": "path"})
     if values is not None:
         keep = ["segment_id"] + [c for c in ("mean_speed_kmh", "flow_veh_h", "density_veh_km_lane", "occupancy_pct")
                                  if c in values]
-        d = d.merge(values[keep], left_on="id", right_on="segment_id", how="left")
+        d = d.merge(values[keep], on="segment_id", how="left")
     if scale is not None:
         d["color"] = scale.rgb(d[scale.metric])
         d["value_text"] = [_fmt(v, scale.unit) for v in d[scale.metric]]
@@ -221,11 +236,12 @@ def road_layer(paths: pd.DataFrame, values: pd.DataFrame | None, scale: ColorSca
         d["value_text"] = ""
     hl = highlight or set()
     base = d.pop("carriageway_m").to_numpy(float) if carriageway else 18.0
-    d["width"] = np.round(np.where(d["id"].isin(hl), base * 34 / 18, base), 2)
-    d["color"] = [HIGHLIGHT_RGB if i in hl else c for i, c in zip(d["id"], d["color"])]
-    d["name"] = d["id"]
-    d["l1"] = d["yon"].map(labels.DIRECTION)
-    d["l2"] = [f"Segment {s} · {n} lanes · {u:,.0f} m · limit {lim:g} km/h"
+    selected = d["id"].isin(hl) | d["segment_id"].isin(hl)
+    d["width"] = np.round(np.where(selected, base * 34 / 18, base), 2)
+    d["color"] = [HIGHLIGHT_RGB if h else c for h, c in zip(selected, d["color"])]
+    d["name"] = d["segment_id"].where(d["segment_id"] != "", d["id"])
+    d["l1"] = d["yon"].map(labels.DIRECTION).fillna("Connecting road")
+    d["l2"] = [f"Segment {s:g} · {n} lanes · {u:,.0f} m · limit {lim:g} km/h" if pd.notna(s) else f"{n} lanes"
                for s, n, u, lim in zip(d["sira"], d["lanes"], d["uzunluk_m"], d["yasal_limit_kmh"])]
     if "mean_speed_kmh" in d:
         d["l3"] = ["Mean speed: " + _fmt(v, "km/h") for v in d["mean_speed_kmh"]]
@@ -233,7 +249,8 @@ def road_layer(paths: pd.DataFrame, values: pd.DataFrame | None, scale: ColorSca
                    for f, k, o in zip(d["flow_veh_h"], d["density_veh_km_lane"], d["occupancy_pct"])]
     else:
         d["l3"], d["l4"] = "", ""
-    d = d.drop(columns=[c for c in ("segment_id",) if c in d])
+    d = d.drop(columns=["sira", "yon", "uzunluk_m", "yasal_limit_kmh",
+                        "mean_speed_kmh", "flow_veh_h", "density_veh_km_lane", "occupancy_pct"], errors="ignore")
     return pdk.Layer(
         "PathLayer", d, id=layer_id, get_path="path", get_color="color", get_width="width",
         width_units=METERS, width_min_pixels=4, width_max_pixels=None if carriageway else 26, cap_rounded=False,
