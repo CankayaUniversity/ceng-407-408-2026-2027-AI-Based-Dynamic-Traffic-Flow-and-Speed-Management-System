@@ -7,7 +7,7 @@ Two apps share one origin:
 | `/`, `/project`, `/team`, … | Project website | React 19 + TypeScript + Vite + Tailwind (`src/`) |
 | `/simulation/` | **Eskişehir Road Simulation** dashboard | Python + Streamlit + Plotly + PyDeck + Pandas/NumPy (`traffic_dashboard/`) |
 
-The dashboard reads recorded SUMO results from Weeks 1–5 and leaves the raw archive unchanged.
+The dashboard reads recorded SUMO results from Categories 1–5 and leaves the raw archive unchanged.
 Users always open it through the website URL, e.g. `http://localhost:5173/simulation/` in development. Streamlit
 listens on `127.0.0.1:8503` internally and the browser never gets a redirect to that port.
 
@@ -15,7 +15,7 @@ listens on `127.0.0.1:8503` internally and the browser never gets a redirect to 
 
 Install [Python 3.11 or later](https://www.python.org/downloads/) and [Node.js 24 LTS with npm](https://nodejs.org/).
 The dashboard reads precomputed results, so viewing them does not require a SUMO installation.
-Allow about 75 GB of disk space for the ZIP, the extracted data, packages and all cached replays, and about 50 GB more for Week 5.
+Allow about 75 GB of disk space for the ZIP, the extracted data, packages and all cached replays, and about 50 GB more for Category 5.
 
 1. Clone the project from a short working directory.
 
@@ -27,22 +27,22 @@ Allow about 75 GB of disk space for the ZIP, the extracted data, packages and al
 2. [Download the SUMO archive from Google Drive](https://drive.google.com/drive/folders/1lcx9uZGRGfoAZlzso9htaSYAHnhKGu3b?usp=drive_link). Choose
    `SUMO_tum_ciktilar_hafta1-4_2026-12-21.zip` and extract it into [outputs/](outputs/README.md).
    The recommended paths are `outputs/hafta1/outputs/` through `outputs/hafta4/outputs/`.
-   The original folder inside the ZIP can also stay in place. Week 5 is not in this ZIP: it was simulated on 26 Dec 2026 and
-   belongs in `outputs/hafta5/outputs/`. Without that folder the dashboard shows the first four weeks.
+   The original folder inside the ZIP can also stay in place. Category 5 is not in this ZIP: it was simulated on 26 Dec 2026 and
+   belongs in `outputs/hafta5/outputs/`. Without that folder the dashboard shows Categories 1–4.
 3. Double-click [setup.bat](setup.bat) to create a Python environment in `.venv`, install the Node.js and
-   Python packages, and check the week folders. The first installation requires internet access.
+   Python packages, and check the data folders. The first installation requires internet access.
 4. Double-click [start-site.bat](start-site.bat). The launcher opens the [dashboard](http://localhost:5173/simulation/)
    when the two local servers are ready. The [project website](http://localhost:5173/) is served on the same port.
 5. Keep the launcher open during use. [stop-site.bat](stop-site.bat) signals this project's launcher to shut down its two servers.
 
-## Recorded SUMO weeks
+## Recorded SUMO categories
 
-The dashboard first checks `website/outputs/`. Weeks 1–4 have **747 runs and 113 scenarios**,
-with Week 5 **983 runs and 145 scenarios**.
-To reuse an existing archive elsewhere, set `ESKISEHIR_WEEKS_ROOT` to the folder containing the week
+The dashboard first checks `website/outputs/`. Categories 1–4 have **747 runs and 113 scenarios**,
+with Category 5 **983 runs and 145 scenarios**.
+To reuse an existing archive elsewhere, set `ESKISEHIR_ARCHIVE_ROOT` to the folder containing the `haftaN`
 directories before launch. This explicit setting takes priority. Restart the dashboard after moving data.
 
-| Week | Scenarios | Runs | Vehicle position records |
+| Category | Scenarios | Runs | Vehicle position records |
 | --- | ---: | ---: | ---: |
 | 1 · Main road and driver mix | 19 | 94 | 6 at 1 s |
 | 2 · Accidents and lane closures | 21 | 210 | 21 at 1 s |
@@ -51,10 +51,10 @@ directories before launch. This explicit setting takes priority. Restart the das
 | 5 · Demand that changes over time (new road map) | 32 | 236 | 236 at 1 s |
 
 Only `haftaN/outputs/` counts toward these runs. Separate reruns and the video export stay outside the
-catalogue. Week 1 uses the original website network. Weeks 2–5 use the network named by the recorded SUMO
+catalogue. Category 1 uses the original website network. Categories 2–5 use the network named by the recorded SUMO
 command under `../simulation/sumo-eskisehir-road/sumo/network/`. Keep both source folders available.
 
-The quick check reports the number of runs per week. For a full check of identifiers, network geometry
+The quick check reports the number of runs per category. For a full check of identifiers, network geometry
 and all recorded segment intervals, run the following from `website/` after setup.
 
 ```powershell
@@ -64,9 +64,9 @@ and all recorded segment intervals, run the following from `website/` after setu
 Use `--replays` only if you have generated all 706 vehicle replays. On first use, the player generates
 the selected runs as needed. The other 277 runs show recorded road speeds.
 
-Older installations can keep their separate Week 1 data in `sumo-eskisehir-road/SUMO_outputs_full/outputs/`.
-If the dashboard only shows 94 runs, check the [four-week archive layout](outputs/README.md) and restart it.
-If you set `ESKISEHIR_SIM_ROOT` for a standalone installation, unset it or set `ESKISEHIR_WEEKS_ROOT` explicitly.
+Older installations can keep their separate Category 1 data in `sumo-eskisehir-road/SUMO_outputs_full/outputs/`.
+If the dashboard only shows 94 runs, check the [archive layout](outputs/README.md) and restart it.
+If you set `ESKISEHIR_SIM_ROOT` for a standalone installation, unset it or set `ESKISEHIR_ARCHIVE_ROOT` explicitly.
 
 ## Manual installation on macOS or Linux
 
@@ -153,20 +153,20 @@ Environment variables: `ESKISEHIR_SIM_ROOT` (alternative location of `sumo-eskis
 ## Vehicle animation (Simulation Replay)
 
 Open `/simulation/replay` through the website. The player prepares a local copy under
-`public/animations/<run>/` on first use. It reads trajectory CSV files for Weeks 1–2 and converts lane
-position samples in FCD to map coordinates using the matching network for Weeks 3–5.
-Weeks 3–4 were sampled every 10 s, so `tools/lane_paths.py` rebuilds the path between samples from the network
+`public/animations/<run>/` on first use. It reads trajectory CSV files for Categories 1–2 and converts lane
+position samples in FCD to map coordinates using the matching network for Categories 3–5.
+Categories 3–4 were sampled every 10 s, so `tools/lane_paths.py` rebuilds the path between samples from the network
 connections, the recorded lane changes and the entry and exit times. Vehicles stay on their lanes on ramps and
 in curves. Replays converted before this change are rebuilt the next time they are opened.
-For smoother playback the slowest run of 32 Week 3–4 scenarios (not the full day 3.7_day) was simulated again with a position every second
+For smoother playback the slowest run of 32 Category 3–4 scenarios (not the full day 3.7_day) was simulated again with a position every second
 (`outputs/playback_1s/`, 5 GB, only used by the replay; its results stay inside the range of the ten recorded runs).
-Simulation Replay plays that run if the folder exists. Week 5 recorded every run with 1 s positions.
-The 470 replays of Weeks 1–4 use about 5 GB, the 1 s replays of Weeks 3–4 about 2 GB and those of Week 5 about 15 GB. A 1 s replay
+Simulation Replay plays that run if the folder exists. Category 5 recorded every run with 1 s positions.
+The 470 replays of Categories 1–4 use about 5 GB, the 1 s replays of Categories 3–4 about 2 GB and those of Category 5 about 15 GB. A 1 s replay
 takes one to four minutes to prepare on first use. These files are excluded from Git.
 
 Use **Show recorded positions only** to disable interpolation. **Compare** synchronizes two selected
 runs on the same clock and map. For the 277 runs without positions, the road colors follow the recorded
-segment speeds. The offline street map covers the city section of the extended Week 2 network.
+segment speeds. The offline street map covers the city section of the extended Category 2 network.
 
 The old `/animation` page of the website redirects to `/simulation/replay`.
 
@@ -193,14 +193,14 @@ the website:
 
 ## Data notes and assumptions
 
-- With Week 5 the dashboard opens at `5.1/uncontrolled_s1`, with four weeks at `4.6_pred/predictive_s1`. Standalone Week 1 opens at `1.7/uncontrolled_s4`.
+- With Category 5 the dashboard opens at `5.1/uncontrolled_s1`, without it at `4.6_pred/predictive_s1`. Standalone Category 1 opens at `1.7/uncontrolled_s4`.
   The initial time is the lowest vehicle-weighted speed during the measurement window.
-- The 10 s road intervals are labelled by end time. Week 3 includes a 16-hour working day.
-- Weeks 3–4 record vehicle counts directly. Their 100 m speed samples represent snapshots on a continuous
+- The 10 s road intervals are labelled by end time. Category 3 includes a 16-hour working day.
+- Categories 3–4 record vehicle counts directly. Their 100 m speed samples represent snapshots on a continuous
   distance grid. Occupancy and trip-based speed are absent from these exports. The dashboard keeps
   directional speeds, delay and ramp queues separate from trip-based measures.
-- **Week 5 runs on another road** (map version 2: 4 lanes per direction everywhere, seven interchanges, 10.3 km), so its numbers are not
-  comparable with Weeks 3–4. Its mean delay is measured against the legal limits. Weeks 3–4 show SUMO's time loss, which leaves out the
+- **Category 5 runs on another road** (map version 2: 4 lanes per direction everywhere, seven interchanges, 10.3 km), so its numbers are not
+  comparable with Categories 3–4. Its mean delay is measured against the legal limits. Categories 3–4 show SUMO's time loss, which leaves out the
   time lost through lowered limits (`../simulation/sumo-eskisehir-road/docs/time_varying_demand.md`).
 - **No observation ≠ 0.** An empty speed in `segment_metrics.csv` (no vehicle in the interval) is drawn gray and labelled "No observation". A measured 0 km/h is a normal value at the red end of the scale.
 - **Vehicles.** Planned (demand flows), inserted, active and arrived are counted separately from `demand.rou.xml` and `tripinfo.xml`.
@@ -212,7 +212,7 @@ the website:
 The December release includes `tools/check_inputs.py` for a quick folder check and `tools/check_archive.py`
 for validation of all 18,745,846 segment observations. For another extraction, restart the dashboard before comparing totals.
 
-### Historical Week 1 checks
+### Historical Category 1 checks
 
 The following checks were performed on Windows on 30 Nov 2026.
 

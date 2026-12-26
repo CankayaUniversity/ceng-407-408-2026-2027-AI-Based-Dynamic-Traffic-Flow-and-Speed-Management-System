@@ -1,4 +1,4 @@
-"""Rebuild the path each vehicle drove from lane samples (Weeks 3-4, every 10 s or every second).
+"""Rebuild the path each vehicle drove from lane samples (Categories 3-4, every 10 s or every second).
 
 A straight line between two samples 10 s apart leaves the road on ramps and in curves. SUMO also recorded every lane
 change (lanechanges.xml.gz) and each vehicle's entry and exit (tripinfo.xml.gz), and the network says which lanes

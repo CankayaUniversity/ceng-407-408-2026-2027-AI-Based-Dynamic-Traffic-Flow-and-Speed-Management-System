@@ -1,4 +1,4 @@
-SUMO Eskisehir Road v2 - Week 2 (Category 2: accidents) raw simulation outputs, 14 Dec 2026
+SUMO Eskisehir Road v2 - Category 2 (Category 2: accidents) raw simulation outputs, 14 Dec 2026
 The whole v2 project is included (code, scenarios, network, figures, docs); README.md explains the model and the results.
 
 outputs/<scenario>/uncontrolled_s<seed>/   21 scenarios x seeds 1-10 = 210 runs
@@ -46,8 +46,8 @@ Files in each run folder:
   manifest.json          all settings + exact SUMO command
   demand.rou.xml, measurement.add.xml, edgedata.xml, statistics.xml, control_log.csv   SUMO inputs / raw outputs
 figures/<scenario>/uncontrolled_s1/   per-run figures (seed 1), 11_accident.png = crash summary
-figures/week2/                        10-seed comparison figures + summary.csv (mean of 10 seeds)
-Week2_results_summary.pdf             short report of the results with the figures explained
+figures/category2/                        10-seed comparison figures + summary.csv (mean of 10 seeds)
+Category2_results_summary.pdf             short report of the results with the figures explained
 
 
 CATEGORY 3 (junctions and side roads) - outputs/3.*/<controller>_s<seed>/, outputs/sweep3/, outputs/phantom/

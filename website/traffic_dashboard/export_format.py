@@ -1,4 +1,4 @@
-"""Translate the second SUMO export format to the dashboard's Week 1 field names.
+"""Translate the second SUMO export format to the dashboard's Category 1 field names.
 
 Segment IDs, original run IDs and the numerical results stay as recorded.
 Corridor-only measures are kept separate from trip-based results.

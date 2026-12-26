@@ -1,7 +1,7 @@
 # Ramps, weaving and lane drop (Category 4)
 
 Category 4 uses the road of Category 3 (`docs/junction_model.md`) and switches on one place at a time. Everything not listed here
-(vehicles, drivers, merging behaviour, measurement) is the same as in Week 3.
+(vehicles, drivers, merging behaviour, measurement) is the same as in Category 3.
 
 ## Studied places
 
@@ -28,13 +28,13 @@ was not used.
 
 ## Motorcycles filter past the queue
 
-From Week 4 on, motorcycles (3% of the traffic) and couriers (1.5%) can ride past a queue.
+From Category 4 on, motorcycles (3% of the traffic) and couriers (1.5%) can ride past a queue.
 
 - **Road:** `src/build_filter_lane.py` adds a 1 m strip beside the leftmost lane of every main-road edge, open to motorcycles only
   (`corridor_moto.net.xml`, `corridor_drop_moto.net.xml`). All other lanes, connections and edge ids stay the same.
 - **Speed:** every 5 s `src/filtering.py` sets the speed of each strip: if the lanes beside it are slower than 40 km/h, the strip allows
   their speed + 15 km/h; otherwise it is closed to faster riding. Both numbers are **assumptions** (`"filtering"` in each 4.x scenario).
-- **Switch:** off in `scenarios/corridor_defaults.json` (Week 3 was simulated without it), on in every Category 4 scenario. A rerun of
+- **Switch:** off in `scenarios/corridor_defaults.json` (Category 3 was simulated without it), on in every Category 4 scenario. A rerun of
   4.1 seed 1 after moving the switch gave the identical `run_summary.json`.
 - **Why not SUMO's sublane model:** tested on the peak hour, it locked the road (delay 193 → 380–679 s). Moving motorcycles between
   gaps with TraCI crashed SUMO across edges and caused many collisions. The strip was tested in six runs before the batch.
@@ -62,4 +62,4 @@ In 4.6 it was not better than the simple rule, because the westbound jam starts 
 | 4.6 | medium-high | low | mixed | on-ramps 400 veh/h + 1,100 for min 25–35 | 4.6_none |
 | sweep4 | 3,600–5,400 | none | mixed | on-ramps 600–1,500 veh/h, 45 min, 3 seeds | – |
 
-Variants: `_vsl` (rule-based control), `4.6_pred` (predictive), `4.4_mixed` (mixed drivers). Main-road levels as in Week 3.
+Variants: `_vsl` (rule-based control), `4.6_pred` (predictive), `4.4_mixed` (mixed drivers). Main-road levels as in Category 3.

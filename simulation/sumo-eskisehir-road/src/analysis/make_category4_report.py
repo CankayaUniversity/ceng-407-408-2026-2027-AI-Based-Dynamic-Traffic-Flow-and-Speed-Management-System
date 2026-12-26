@@ -1,6 +1,6 @@
-"""Week 4 (Category 4, ramps, weaving, lane drop) — results paper with every figure interpreted.
-    python3 src/analysis/make_week4_report.py      -> Week4_ramps_results_paper.pdf (project root)
-Needs reportlab. Values come from figures/week4/summary.csv and paired.csv."""
+"""Category 4 (ramps, weaving, lane drop) — results paper with every figure interpreted.
+    python3 src/analysis/make_category4_report.py      -> Category4_ramps_results_paper.pdf (project root)
+Needs reportlab. Values come from figures/category4/summary.csv and paired.csv."""
 import csv
 import os
 import sys
@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from report_style import (A4, BOX, FIG, H0, H1, H2, ROOT, SMALL, P, PageBreak, SimpleDocTemplate, Spacer, bullets, cm,  # noqa: E402
                           colors, figure, table)
 
-OUT = ROOT / "Week4_ramps_results_paper.pdf"
-F4 = FIG / "week4"
+OUT = ROOT / "Category4_ramps_results_paper.pdf"
+F4 = FIG / "category4"
 S, D = defaultdict(dict), {}
 for r in csv.DictReader(open(F4 / "summary.csv")):
     S[r["scenario"]][r["measure"]] = float(r["mean"])
@@ -47,7 +47,7 @@ def pct(a, b, k):
 
 CORRECTION = ("<b>Correction (26 December 2026):</b> the delay in this paper is SUMO's timeLoss, which counts from the limit shown at that moment. For the runs "
               "<b>with speed control</b> it hides the slowdown caused by the lowered limits. Measured against the legal limit the control saves no time in Category 4 and "
-              "costs time in 4.2, 4.3 and 4.6 (Week 5 paper, section 5). Runs without control, collisions and near misses are not affected.")
+              "costs time in 4.2, 4.3 and 4.6 (Category 5 paper, section 5). Runs without control, collisions and near misses are not affected.")
 TW = {"4.1": "4.1_none", "4.2": "4.2_none", "4.3": "4.3_open", "4.4": "4.4_none", "4.5": "4.5_open", "4.6": "4.6_none"}
 WHAT = {"4.1": "few vehicles from the ramp, calm", "4.2": "busy ramp, peak, mixed", "4.3": "exit ramp blocked",
         "4.4": "entry and exit within 100 m (weaving), aggressive", "4.5": "three lanes to two", "4.6": "sudden surge from the ramp"}
@@ -61,10 +61,10 @@ rows.append(["4.4_mixed", "weaving, mixed drivers", f"<b>{g('4.4_mixed', 'mean_d
 
 st = [
     P("Ankara Eskişehir Road Digital Twin", H0),
-    P("<b>Week 4 — Category 4: Ramps, weaving and lane drop</b><br/>Results paper, interpretation of the figures and limitations · SUMO 1.28 · "
+    P("<b>Category 4: Ramps, weaving and lane drop</b><br/>Results paper, interpretation of the figures and limitations · SUMO 1.28 · "
       "238 runs · 21 December 2026, correction note 26 December 2026"),
-    Spacer(1, 6), P("What did we ask this week?", H1),
-    P("On the road with real junctions from Week 3 we studied <b>one place at a time</b>: one entry ramp per direction (Bilkent km 4.8 eastbound, "
+    Spacer(1, 6), P("What did we ask in this category?", H1),
+    P("On the road with real junctions from Category 3 we studied <b>one place at a time</b>: one entry ramp per direction (Bilkent km 4.8 eastbound, "
       "ODTÜ km 2.7 westbound), a blocked exit ramp, entry and exit within 100 m (weaving) and a drop from three lanes to two. The other side roads are empty "
       "or quiet, so the effect belongs to the place under study. New: <b>motorcycles filter between the vehicles in a queue.</b>"),
     Spacer(1, 4),
@@ -171,19 +171,19 @@ st += figure("Where do drivers change lanes, where is it dangerous?", FIG / "4.5
     "There are eight figures for the seed 1 run of every scenario: figures/&lt;scenario&gt;/&lt;control&gt;_s1/.",
 ], max_h=10 * cm)
 st += [P("6. Limitations", H1)] + bullets([
-    "<b>No ramp count.</b> Ramp and weaving volumes and exit shares are assumptions (as in Week 3).",
+    "<b>No ramp count.</b> Ramp and weaving volumes and exit shares are assumptions (as in Category 3).",
     "<b>The lane drop is invented:</b> in reality both places have three lanes; road works would look like this.",
     "<b>Weaving was tested with aggressive drivers</b> (as in the scenario plan); the run with mixed drivers shows that the result depends on it.",
     "<b>Filtering is simplified:</b> one strip, one speed rule; no filtering between the right lanes. 40 and +15 km/h are assumptions.",
-    "<b>Week 3 has no filtering,</b> so the numbers of Weeks 3 and 4 should not be compared directly; every scenario is compared with its own twin.",
+    "<b>Category 3 has no filtering,</b> so the numbers of Categories 3 and 4 should not be compared directly; every scenario is compared with its own twin.",
     "<b>The ramp has at most 1,500 veh/h</b> (a single feeding lane on the map).",
     "<b>The queue reaches the start of the map</b> (4.5); its delay is a lower bound.",
     "<b>Collisions</b> are contact records of SUMO; for comparison. Only rule-based control was tried and all drivers follow the limit.",
 ])
 st += [P("7. Dataset", H1)] + bullets([
-    "<b>dataset_category4.csv.gz:</b> 616,680 rows, 238 runs; one row is one minute of one segment, same columns as Week 3. Split by seed "
+    "<b>dataset_category4.csv.gz:</b> 616,680 rows, 238 runs; one row is one minute of one segment, same columns as Category 3. Split by seed "
     "(1–7 training, 8 validation, 9–10 test).",
-    "Only 3.9% of the rows are congested 5 minutes later (17% in Week 3): the model will need a weighted loss or sampling.",
+    "Only 3.9% of the rows are congested 5 minutes later (17% in Category 3): the model will need a weighted loss or sampling.",
     "Baseline (test seeds): assuming nothing changes, the error of the speed 5 minutes ahead is 3.28 km/h. The model must beat this.",
 ])
 
@@ -192,12 +192,12 @@ def footer(canvas, doc):
     canvas.saveState()
     canvas.setFont("DV", 7.5)
     canvas.setFillColor(colors.HexColor("#777777"))
-    canvas.drawString(1.6 * cm, 1.0 * cm, "Eskişehir Road Digital Twin — Week 4: Ramps, weaving, lane drop")
+    canvas.drawString(1.6 * cm, 1.0 * cm, "Eskişehir Road Digital Twin — Category 4: Ramps, weaving, lane drop")
     canvas.drawRightString(A4[0] - 1.6 * cm, 1.0 * cm, f"page {doc.page}")
     canvas.restoreState()
 
 
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=1.6 * cm, rightMargin=1.6 * cm, topMargin=1.4 * cm, bottomMargin=1.6 * cm,
-                        title="Eskişehir Road — Week 4 results paper", author="SUMO Eskişehir Road project")
+                        title="Eskişehir Road — Category 4 results paper", author="SUMO Eskişehir Road project")
 doc.build(st, onFirstPage=footer, onLaterPages=footer)
 print("written", OUT, f"{os.path.getsize(OUT) / 1e6:.1f} MB")

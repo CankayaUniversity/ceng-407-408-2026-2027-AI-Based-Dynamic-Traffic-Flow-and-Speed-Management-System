@@ -1,58 +1,58 @@
-# SUMO Simulation of the Ankara Eskişehir Road — v2 (Weeks 2 to 5)
+# SUMO Simulation of the Ankara Eskişehir Road — v2 (Categories 2 to 5)
 
 **CENG 407/408 — AI-Based Dynamic Traffic Flow and Speed Management System**
 
 A parametric SUMO simulation of the Eskişehir Road in Ankara (Ümitköy – Söğütözü, both directions), built as a
 **digital twin**. The data are synthetic, but every input should copy the real road as closely as data allow:
 geometry, lanes, speed limits, traffic and drivers. Every remaining assumption is listed in
-[Week 3 limitations](#week-3-limitations) and [Week 2 limitations](#limitations).
+[Category 3 limitations](#category-3-limitations) and [Category 2 limitations](#limitations).
 
 Version 2 adds **Category 4: ramps, weaving and lane drop (4.1–4.6)**, **Category 3: junctions and side roads (3.1–3.6)** and **Category 2: accidents and obstructions (scenarios 2.1–2.6)**. It also adds an **11-class vehicle
 mix** and two "nobody is a perfect driver" behaviours: **rubbernecking** in both directions and **late merging**
 at a blocked lane.
 
-> **Status (26 Dec 2026): simulation phase, week 5 complete.**
-> - Week 2, accidents (Category 2): 210 runs. Week 3, junctions and side roads (Category 3): 205 runs. Week 4, ramps (Category 4): 238 runs.
-> - Week 5, changing demand (Category 5): 236 runs on the new road map.
-> - Week 1 (Category 1, normal traffic) results with the old 5-class mix are in the original project.
-> - Next: revision of weeks 1–4, Categories 6–10, calibration with KGM/ABB data.
-> - Status of the whole project and road map (PDF, shared separately with the weekly result papers): `src/analysis/make_status_report.py`.
+> **Status (26 Dec 2026): simulation phase, Categories 1–5 complete.**
+> - Category 2, accidents: 210 runs. Category 3, junctions and side roads: 205 runs. Category 4, ramps: 238 runs.
+> - Category 5, changing demand: 236 runs on the new road map.
+> - Category 1 (normal traffic) results with the old 5-class mix are in the original project.
+> - Next: revision of Categories 1–4, Categories 6–10, calibration with KGM/ABB data.
+> - Status of the whole project and road map (PDF, shared separately with the result papers of the categories): `src/analysis/make_status_report.py`.
 
-**Contents, Week 5**
-- [Key findings](#week-5-key-findings)
-- [Scenarios](#week-5-scenarios)
-- [Results](#week-5-results)
-- [Does speed control help?](#week-5-does-speed-control-help)
-- [Limitations](#week-5-limitations)
-- [How to run](#week-5-how-to-run)
+**Contents, Category 5**
+- [Key findings](#category-5-key-findings)
+- [Scenarios](#category-5-scenarios)
+- [Results](#category-5-results)
+- [Does speed control help?](#category-5-does-speed-control-help)
+- [Limitations](#category-5-limitations)
+- [How to run](#category-5-how-to-run)
 
-**Contents, Week 4**
-- [Key findings](#week-4-key-findings)
-- [Scenarios](#week-4-scenarios)
-- [Results](#week-4-results)
+**Contents, Category 4**
+- [Key findings](#category-4-key-findings)
+- [Scenarios](#category-4-scenarios)
+- [Results](#category-4-results)
 - [How much can one on-ramp add?](#how-much-can-one-on-ramp-add)
 - [Speed control at ramps](#segment-speed-control-at-ramps)
 - [Motorcycles](#motorcycles-filter-past-the-queue)
-- [Limitations](#week-4-limitations)
-- [How to run](#week-4-how-to-run)
+- [Limitations](#category-4-limitations)
+- [How to run](#category-4-how-to-run)
 
-**Contents, Week 3**
-- [Key findings](#week-3-key-findings)
+**Contents, Category 3**
+- [Key findings](#category-3-key-findings)
 - [When does traffic jam?](#when-does-traffic-jam)
 - [How did it develop?](#how-did-it-develop-in-our-simulations)
 - [Results](#results)
 - [The solution: segments](#what-is-the-solution-splitting-the-road-into-segments)
 - [Phantom jams](#phantom-jams-the-general-thesis)
-- [Limitations](#week-3-limitations)
-- [How to run](#week-3-how-to-run)
+- [Limitations](#category-3-limitations)
+- [How to run](#category-3-how-to-run)
 
-**Contents, Week 2**
+**Contents, Category 2**
 - [Key findings](#key-findings)
 - [What is new in v2](#what-is-new-in-v2)
 - [Layout](#repository-layout)
 - [How to run](#how-to-run)
 - [Accident design](#accident-design)
-- [Results](#results-week-2-accidents)
+- [Results](#results-category-2-accidents)
 - [Summary figures](#summary-figures-10-seeds)
 - [Example run explained](#one-run-explained-24-middle-lane-seed-1)
 - [All figures](#all-figures-per-scenario-seed-1)
@@ -63,17 +63,17 @@ at a blocked lane.
 
 ---
 
-# Week 5: traffic that changes over time
+# Category 5: traffic that changes over time
 
 Category 5 (scenarios 5.1–5.5) asks what happens when the **demand changes during the run**: a growing morning peak, a fading evening peak,
 vehicles that arrive in platoons, a short interruption after which everybody comes back, and one full direction next to a quiet one. It also asks
 whether the speed control reacts in time, lets go in time and stays steady. 236 runs: 20 scenarios × 10 seeds and 12 combinations of peak volume and
 rise time × 3 seeds. **New road map** (version 2, `src/build_corridor_v2.py`): Ümitköy to Konya Yolu, 10.3 km, seven interchanges, four lanes per
-direction everywhere. Weeks 1–4 stay on the old map. Model and assumptions: [`docs/time_varying_demand.md`](docs/time_varying_demand.md).
+direction everywhere. Categories 1–4 stay on the old map. Model and assumptions: [`docs/time_varying_demand.md`](docs/time_varying_demand.md).
 
-![Road](figures/week5/0_road.png)
+![Road](figures/category5/0_road.png)
 
-## Week 5 key findings
+## Category 5 key findings
 
 - **The same number of vehicles costs far more when it is concentrated.** Compared with a twin that spreads the same vehicles evenly, the mean delay
   rises from 15 to **35 s** in the morning (5.1), from 15 to **68 s** in the evening (5.2) and from 13 to **77 s** when one direction carries most
@@ -85,12 +85,12 @@ direction everywhere. Weeks 1–4 stay on the old map. Model and assumptions: [`
 - **Why:** every merge has a short slow stretch (45–55 km/h). The rule reads it as a jam and shows 60 km/h on the free road before it. With seven
   interchanges in a row the whole road slows down, and fewer vehicles leave it in the peak (7,378 → 6,950 veh/h in 5.2).
 - **Directions are controlled separately, as intended:** the quiet direction of 5.5 never got a lower limit.
-- **Correction for Weeks 3–4:** their delay is SUMO's `timeLoss`, which counts from the limit shown at that moment, so the time lost through a lowered
-  limit is missing. Against the legal limit the control saves no time in Weeks 3–4 and costs time in five of eight comparisons
+- **Correction for Categories 3–4:** their delay is SUMO's `timeLoss`, which counts from the limit shown at that moment, so the time lost through a lowered
+  limit is missing. Against the legal limit the control saves no time in Categories 3–4 and costs time in five of eight comparisons
   ([table](docs/time_varying_demand.md#delay-is-measured-against-the-legal-limit)). The speed-control tables below show both values.
 - No vehicle was removed by SUMO in any of the 236 runs, and no limit broke the safety rules.
 
-## Week 5 scenarios
+## Category 5 scenarios
 
 | Code | What | Entering the main road (veh/h per direction) | Drivers | Twin |
 |---|---|---|---|---|
@@ -103,9 +103,9 @@ direction everywhere. Weeks 1–4 stay on the old map. Model and assumptions: [`
 Variants: `_vsl` segment speed control, `_pred` predictive control. The scenario plan asks for four control approaches; the learned one
 (GNN forecast + MARL) does not exist yet.
 
-![Demand](figures/week5/1_demand.png)
+![Demand](figures/category5/1_demand.png)
 
-## Week 5 results
+## Category 5 results
 
 Mean of 10 seeds, no control; difference to the twin with 95% interval of the same seeds.
 
@@ -119,17 +119,17 @@ Mean of 10 seeds, no control; difference to the twin with 95% interval of the sa
 
 Do not compare 5.1 with 5.2: 5.2 is at its peak during the warm-up too, so its peak lasts 15 minutes longer.
 
-![Impact](figures/week5/2_impact.png)
+![Impact](figures/category5/2_impact.png)
 
-![Time-space](figures/week5/3_time_space.png)
+![Time-space](figures/category5/3_time_space.png)
 
-![Over time](figures/week5/4_over_time.png)
+![Over time](figures/category5/4_over_time.png)
 
-![Platoons](figures/week5/8_platoons.png)
+![Platoons](figures/category5/8_platoons.png)
 
-![Sweep](figures/week5/9_sweep.png)
+![Sweep](figures/category5/9_sweep.png)
 
-## Week 5: does speed control help?
+## Category 5: does speed control help?
 
 | Same seeds, with − without control | Delay, simple rule | Delay, predictive | Near misses, simple / predictive |
 |---|---|---|---|
@@ -139,32 +139,32 @@ Do not compare 5.1 with 5.2: 5.2 is at its peak during the warm-up too, so its p
 | 5.4 interruption | +99 s [93, 106] | +99 s [92, 105] | +26% / +26% |
 | 5.5 one direction | +84 s [79, 90] | +99 s [93, 104] | +5% not certain / +11% |
 
-![Solutions](figures/week5/6_solutions.png)
+![Solutions](figures/category5/6_solutions.png)
 
-![Why](figures/week5/6e_why.png)
+![Why](figures/category5/6e_why.png)
 
-![Limits](figures/week5/5_limits.png)
+![Limits](figures/category5/5_limits.png)
 
-![Timing](figures/week5/7_timing.png)
+![Timing](figures/category5/7_timing.png)
 
 - **Early (5.1):** both rules lower the first limit around minute 64, about 30 minutes before a lasting jam, but do not prevent it.
 - **Letting go (5.2):** 4% of the lowered limits are shown on a free road; the last one disappears around minute 88.
 - **Steady (5.4):** 359 limit changes per run, 115 of them reversed within five minutes. That is not steady enough.
 
 This judges the two rules tested, not speed control in general. A learned controller has to tell a short slow merge from a jam, and the reference it
-has to beat is the road **without** control. More figures: `6b_certainty`, `6c_solutions_time_space`, `6d_lost_time` in `figures/week5/`.
+has to beat is the road **without** control. More figures: `6b_certainty`, `6c_solutions_time_space`, `6d_lost_time` in `figures/category5/`.
 
-## Week 5 limitations
+## Category 5 limitations
 
 1. **No hourly counts exist.** The curves, side-road volumes and exit shares are assumptions.
 2. **The new map is simplified:** four lanes everywhere; the position of the Türkan Saylan interchange, the acceleration lanes and the signal times are
    partly assumed.
-3. **Not comparable with Weeks 1–4:** other map, other definition of delay.
+3. **Not comparable with Categories 1–4:** other map, other definition of delay.
 4. **5.4 runs at medium volume,** because calm drivers already jam at the next level without any interruption.
 5. **5.1 and 5.5 end while the road is still jammed;** a longer peak would give a higher delay.
 6. **Collisions** are SUMO records of vehicles touching; use them to compare scenarios. All drivers follow the limit.
 
-## Week 5: how to run
+## Category 5: how to run
 
 ```bash
 python src/build_corridor_v2.py              # the new road
@@ -172,30 +172,30 @@ python src/check_corridor.py                 # must report no problems
 python src/make_timevarying_scenarios.py     # scenario files 5.x and sweep5/
 python src/run_batch.py "5.*" --seeds 1-10 --parallel 5        # 200 runs, about 4.5 hours; finished runs are skipped
 python src/run_batch.py "sweep5/*" --seeds 1-3 --parallel 5    # 36 runs, about 40 minutes
-python src/analysis/week5.py                 # all figures -> figures/week5/ (+ summary.csv, paired.csv, timing.csv, sweep.csv ...)
+python src/analysis/category5.py                 # all figures -> figures/category5/ (+ summary.csv, paired.csv, timing.csv, sweep.csv ...)
 python src/analysis/run_figures.py 5.1 5.5   # detailed figures of one run -> figures/<code>/<control>_s1/
 python src/export_dataset.py 5               # learning table -> outputs/dataset_category5.csv.gz
-python src/analysis/make_week5_report.py  # results paper (PDF)
+python src/analysis/make_category5_report.py  # results paper (PDF)
 ```
 
-With another output folder: `--output-dir <folder>` for the runs, the environment variable `SIM_OUTPUTS=<folder>` for `week5.py` and `run_figures.py`, and the folder as second
+With another output folder: `--output-dir <folder>` for the runs, the environment variable `SIM_OUTPUTS=<folder>` for `category5.py` and `run_figures.py`, and the folder as second
 argument of `export_dataset.py`. Every run records vehicle positions every second (`fcd_1s.xml.gz`), about 165 MB per run.
 
 **Dataset:** `dataset_category5.csv.gz`, 876,960 rows from 236 runs, the same columns as Categories 3 and 4. 2.8% of the rows are jammed 5 minutes later.
 
 **Figures of one run** (seed 1, all 20 scenarios): `figures/<code>/uncontrolled_s1/`, `rule_s1/` or `predictive_s1/`, the same eight figures as in
-Weeks 3 and 4 (list in the Week 4 section). Delay in `5_vehicle_classes.png` is measured against the legal limit.
+Categories 3 and 4 (list in the Category 4 section). Delay in `5_vehicle_classes.png` is measured against the legal limit.
 
 ---
 
-# Week 4: ramps, weaving and lane drop
+# Category 4: ramps, weaving and lane drop
 
 Category 4 (scenarios 4.1–4.6) studies **one place at a time**: one on-ramp per direction (Bilkent km 4.8 eastbound, ODTÜ km 2.7
 westbound), one blocked off-ramp, one weaving section and one lane drop. The other side roads are empty or low, so the effect belongs to
 the studied place. 238 runs: 19 scenarios × 10 seeds and 16 combinations of main-road and ramp volume × 3 seeds. Every run uses the
-road of Week 3 and, new this week, **motorcycles that filter past the queue** (see below). Details: [`docs/ramp_model.md`](docs/ramp_model.md).
+road of Category 3 and, new here, **motorcycles that filter past the queue** (see below). Details: [`docs/ramp_model.md`](docs/ramp_model.md).
 
-## Week 4 key findings
+## Category 4 key findings
 
 - **Losing one lane is the most expensive thing on this road.** Three lanes becoming two over 500 m (4.5) raises the mean delay from
   85 to **245 s** and the jammed road from 0.6 to 2.5 km. The eastbound queue reaches the start of the map at Ümitköy.
@@ -214,7 +214,7 @@ road of Week 3 and, new this week, **motorcycles that filter past the queue** (s
 - **Motorcycles filter:** inside queues they move at 16–19 km/h while cars move at 13–16 km/h.
 - No vehicle was removed by SUMO in any of the 238 runs.
 
-## Week 4 scenarios
+## Category 4 scenarios
 
 | Code | What | Main road | Drivers | Twin |
 |---|---|---|---|---|
@@ -228,7 +228,7 @@ road of Week 3 and, new this week, **motorcycles that filter past the queue** (s
 Variants: `_vsl` segment speed control, `4.6_pred` predictive control, `4.4_mixed` mixed drivers. The ramp demand stops at 1,500 veh/h
 because the map feeds each studied ramp from one lane of the road behind it, which carries about 1,700 veh/h at most.
 
-## Week 4 results
+## Category 4 results
 
 Mean of 10 seeds; difference to the twin with 95% interval of the same seeds.
 
@@ -245,22 +245,22 @@ Mean of 10 seeds; difference to the twin with 95% interval of the same seeds.
 The twin of 4.2 already has 52 s of delay: at high volume the road slows at Ümitköy (km 0.6) and at its end (km 8.4, two lanes) even without
 the ramp.
 
-![Impact](figures/week4/1_impact.png)
+![Impact](figures/category4/1_impact.png)
 
-![Time-space](figures/week4/2_time_space.png)
+![Time-space](figures/category4/2_time_space.png)
 
-![Speed profile](figures/week4/3_speed_profile.png)
+![Speed profile](figures/category4/3_speed_profile.png)
 
 - **4.3:** a blocked off-ramp makes its drivers queue in the right lane of the main road. Eastbound (ODTÜ) the queue grows backwards to
   Bilkent and the difference stays after the exit reopens. Westbound (Bilkent) it hardly matters, because the road jams at km 5.5 anyway.
 - **4.6:** ten minutes of extra ramp traffic are felt for about 15 more minutes eastbound; westbound the queue at km 5.5 has not gone when
   the hour ends.
 
-![Over time](figures/week4/5_over_time.png)
+![Over time](figures/category4/5_over_time.png)
 
 ## How much can one on-ramp add?
 
-![Ramp limit](figures/week4/4_ramp_limit.png)
+![Ramp limit](figures/category4/4_ramp_limit.png)
 
 | Main road \ ramp (veh/h) | 600 | 900 | 1,200 | 1,500 |
 |---|---|---|---|---|
@@ -274,11 +274,11 @@ the main road slows even with a small ramp, because of its own bottlenecks.
 
 ## Weaving
 
-![Weaving](figures/week4/7_weaving.png)
+![Weaving](figures/category4/7_weaving.png)
 
 ## Segment speed control at ramps
 
-![Solutions](figures/week4/6_solutions.png)
+![Solutions](figures/category4/6_solutions.png)
 
 > **Correction (26 Dec 2026):** the first delay column is measured against the legal limit and is the valid one. The second column shows the
 > originally reported values from SUMO's `timeLoss`, which leaves out the time lost through a lowered limit. The figures of this section use the original values.
@@ -293,14 +293,14 @@ the main road slows even with a small ramp, because of its own bottlenecks.
 | 4.6 sudden wave | **+14 s** [8, 19], +32% | −4 s [−8, −0.4], −10% | −20%, not certain | **−16%** |
 | 4.6 predictive instead of none | **+34 s** [29, 38], +78% | −2 s, not certain | −20%, not certain | −4%, not certain |
 
-![Certainty](figures/week4/6b_certainty.png)
+![Certainty](figures/category4/6b_certainty.png)
 
 **What this means.** At ramps the simple rule costs time; near misses fall in 4.2 and 4.6. At the lane drop it saves no time and safety gets worse; at the same
 time more drivers force their way into the next lane (254 → 297 per run). Why exactly is not yet analysed. The predictive rule looks
 at the flow at the ramp, but the westbound jam starts 2.8 km further at km 5.5, so it slows the wrong segments (eastbound speed 74 → 63 km/h
 without a gain). A learned controller must see neighbouring segments together and must be rewarded for safety too, not only for delay.
 
-![Control on the road](figures/week4/6c_solutions_time_space.png)
+![Control on the road](figures/category4/6c_solutions_time_space.png)
 
 ## Motorcycles filter past the queue
 
@@ -309,32 +309,32 @@ traffic beside it is slower than 40 km/h, the strip may be used at 15 km/h above
 are assumptions). Cars cannot use it. SUMO's own sublane model was tested first and locked the road artificially, see
 [`docs/junction_model.md`](docs/junction_model.md).
 
-![Motorcycles](figures/week4/8_motorcycles.png)
+![Motorcycles](figures/category4/8_motorcycles.png)
 
-## Week 4 limitations
+## Category 4 limitations
 
-1. **No ramp counts exist**, as in Week 3: ramp volumes, exit shares and the weaving volumes are assumptions.
+1. **No ramp counts exist**, as in Category 3: ramp volumes, exit shares and the weaving volumes are assumptions.
 2. **The lane drop is invented** to test the scenario: the two places have three lanes in reality. Roadworks would look like this.
 3. **The weaving test uses aggressive drivers** (as in the scenario plan); the mixed-driver variant shows that the result depends on it.
 4. **Filtering is a simplification:** one strip, one speed rule; no motorcycle uses the gap between the right lanes, none changes strip
    mid-queue. The two numbers (40 km/h, +15 km/h) are assumptions.
-5. **Week 3 has no filtering.** Numbers of Weeks 3 and 4 should not be compared directly; every scenario is compared with its own twin.
+5. **Category 3 has no filtering.** Numbers of Categories 3 and 4 should not be compared directly; every scenario is compared with its own twin.
 6. **The ramp demand is capped at 1,500 veh/h** by the map (one feeding lane).
 7. **Queues reach the start of the map** in 4.5, so its delay is a lower bound.
 8. **Collisions** are SUMO records of vehicles touching; use them to compare scenarios. **Only rule-based control** with full compliance was tested.
 
-## Week 4: how to run
+## Category 4: how to run
 
 ```bash
-./run.sh network3 && ./run.sh network4       # Week 3 road, then the lane-drop road; both with the motorcycle strip
+./run.sh network3 && ./run.sh network4       # Category 3 road, then the lane-drop road; both with the motorcycle strip
 ./run.sh check                               # must print "problems: 0"
 python3 src/make_ramp_scenarios.py           # scenario files 4.x and sweep4/
 ./run.sh corridor 4.5 --seed 1               # one run
-JOBS=6 bash src/run_week4.sh                 # all 238 runs (about 1.5 hours with 9 at a time), finished runs are skipped
-python3 src/analysis/week4.py                # all figures -> figures/week4/ (+ summary.csv, paired.csv, sweep.csv)
+JOBS=6 bash src/run_category4.sh                 # all 238 runs (about 1.5 hours with 9 at a time), finished runs are skipped
+python3 src/analysis/category4.py                # all figures -> figures/category4/ (+ summary.csv, paired.csv, sweep.csv)
 python3 src/analysis/run_figures.py 4.5      # detailed figures of one run -> figures/4.5/uncontrolled_s1/
 python3 src/export_dataset.py 4              # learning table -> outputs/dataset_category4.csv.gz
-python3 src/analysis/make_week4_report.py # results paper (PDF)
+python3 src/analysis/make_category4_report.py # results paper (PDF)
 ```
 
 **Dataset:** `outputs/dataset_category4.csv.gz`, 616,680 rows from 238 runs, the same columns as Category 3 (one segment, one minute).
@@ -342,19 +342,19 @@ Only 3.9% of its rows are jammed 5 minutes later, so a model for it needs class 
 
 **Figures of one run** (seed 1, every scenario): `1_overview.png` speed map and ramp queues, `2_fundamental_diagram.png`,
 `3_segment_speeds.png`, `4_travel_times.png`, `5_vehicle_classes.png`, `6_lane_use.png` (incl. the motorcycle strip),
-`7_lane_changes_and_safety.png`, `8_trajectories.png`. The same set exists for Week 3.
+`7_lane_changes_and_safety.png`, `8_trajectories.png`. The same set exists for Category 3.
 
 ---
 
-# Week 3: junctions and side roads
+# Category 3: junctions and side roads
 
 Category 3 (scenarios 3.1–3.6) adds the real junctions between Ümitköy and Söğütözü: **27 joining roads and 27 exits** from
 OpenStreetMap, in both directions. 205 runs: 13 scenarios × 10 seeds, a whole working day × 3 seeds, and 24 combinations of
 main-road and side-road volume × 3 seeds. Details of the model: [`docs/junction_model.md`](docs/junction_model.md).
 
-![Map](figures/week3/0_map.png)
+![Map](figures/category3/0_map.png)
 
-## Week 3 key findings
+## Category 3 key findings
 
 - **Side roads decide whether the road jams.** With the same main-road traffic, heavy side-road inflow (3.3) raises the mean
   delay from 29 to **558 s** per vehicle and lowers the speed from 80 to **12 km/h**. Light and normal side-road traffic (3.1, 3.2)
@@ -371,7 +371,7 @@ main-road and side-road volume × 3 seeds. Details of the model: [`docs/junction
 
 ## When does traffic jam?
 
-![When](figures/week3/5_when.png)
+![When](figures/category3/5_when.png)
 
 **By volume.** The side roads move the limit:
 
@@ -392,14 +392,14 @@ daily count, so the clock times are only as good as that shape. For comparison: 
 
 ## How did it develop in our simulations?
 
-![How it spreads](figures/week3/2_time_space.png)
+![How it spreads](figures/category3/2_time_space.png)
 
 1. A merge carries more vehicles than the lanes after it can take. Speed falls there first.
 2. Arriving vehicles queue behind it: the red wedge grows upstream while the road after the merge is nearly empty.
 3. The queue reaches the next junction upstream. Now that merge and its exits are blocked too, and two local jams become one.
 4. The side roads fill. In 3.3, 19% of side-road demand could not enter within the hour, and the queue at ODTÜ was 1.3 km long.
 
-![Where](figures/week3/3_where.png)
+![Where](figures/category3/3_where.png)
 
 ## Results
 
@@ -414,26 +414,26 @@ Mean of 10 seeds. Twin = the same seed and traffic without the thing studied.
 | 3.5 | peak, two exit roads jam | 353 → 417 | 17 → 15 | 6.1 | 50 | 70 → 74 |
 | 3.6 | normal + sudden side wave | 21 → 33 | 79 → 70 | 0.1 | 1 | 4 → 8 |
 
-![Impact](figures/week3/1_impact.png)
+![Impact](figures/category3/1_impact.png)
 
 - **3.4 is a coin toss.** The same volume gave delays from about 25 to 190 s depending on the seed: at this volume the road is at its
   limit and small events decide. A mean alone hides that, so the figures show every seed.
 - **3.5:** the peak hour jams even with open exits. Two blocked exits add 64 s (+18%), nearly all of it eastbound at ODTÜ.
 - **3.6:** 10 minutes of extra vehicles are felt for about 20 minutes eastbound and 35 minutes westbound.
 
-![Over time](figures/week3/6_over_time.png)
+![Over time](figures/category3/6_over_time.png)
 
 **Do the side roads empty?** Yes, until the main road itself is full. In 3.1, 3.2, 3.4 and 3.6 all side-road demand gets in, and the
 mean delay before joining is 1–2 s. In 3.3 and 3.5 the ramps wait because there is no space to join.
 
-![Ramps](figures/week3/4_ramps.png)
+![Ramps](figures/category3/4_ramps.png)
 
 ## What is the solution? Splitting the road into segments
 
 The road is divided into 36 segments of about 500 m (18 per direction). Every 60 s each one can get its own speed limit: slow the
 traffic **before** it reaches the jam, so fewer vehicles arrive there and brake hard.
 
-![Solutions](figures/week3/7_solutions.png)
+![Solutions](figures/category3/7_solutions.png)
 
 Difference with control, same seeds (95% confidence interval in brackets):
 
@@ -454,11 +454,11 @@ It also reacts only after speed has dropped. The **road without control is there
 act earlier, coordinate neighbouring segments and include the side roads in their reward, which this rule does not. Widening the road
 is construction work and outside the scope of the project.
 
-![Time-space with control](figures/week3/7b_solutions_time_space.png)
+![Time-space with control](figures/category3/7b_solutions_time_space.png)
 
 ## Phantom jams: the general thesis
 
-![Phantom jam](figures/week3/8_phantom_jam.png)
+![Phantom jam](figures/category3/8_phantom_jam.png)
 
 Traffic can jam without any bottleneck. Each driver brakes a little harder than the one ahead, and the wave grows backwards.
 Sugiyama et al. showed it on a ring with 22 cars. In our experiment (120 cars, one lane, 10 seeds) the number of cars forced to stop is:
@@ -468,15 +468,15 @@ Sugiyama et al. showed it on a ring with 22 cars. In our experiment (120 cars, o
 | 16.4 | 11.3 | 2.8 | 0 | 0 | 0 |
 
 So against a wave, segment speed control works well; against a merge that is over capacity (above) it does not. The two need
-different answers. Small everyday brakes are also part of every Week 3 run (one per direction every 1–3 minutes).
+different answers. Small everyday brakes are also part of every Category 3 run (one per direction every 1–3 minutes).
 
-## Week 3 limitations
+## Category 3 limitations
 
-1. **No ramp counts exist.** Volumes on side roads and the share of each exit are assumptions, and this week showed that they decide
+1. **No ramp counts exist.** Volumes on side roads and the share of each exit are assumptions, and this category showed that they decide
    the result. Getting real ramp counts is the most valuable next step.
 2. **The daily profile is assumed**, see above.
 3. **Acceleration lanes** (180 m) and taking turns at their end are assumptions where the map has none.
-4. **Motorcycles do not ride between the lanes** here; they queue like cars. Solved from Week 4 on (Week 3 is kept without it).
+4. **Motorcycles do not ride between the lanes** here; they queue like cars. Solved from Category 4 on (Category 3 is kept without it).
 5. **No traffic lights, bus stops, pedestrians or crashes.** Side-road traffic arrives at random, not in groups from a signal; buses and
    dolmuş do not stop.
 6. **Very long waits.** In the heaviest one-hour runs a single car can stand up to 10 minutes before a fork, in the day runs up to 14. About 2.6% of drivers in
@@ -487,34 +487,34 @@ different answers. Small everyday brakes are also part of every Week 3 run (one 
    only around car 100.
 10. **Only one control rule** was tested, with full compliance.
 
-## Week 3: how to run
+## Category 3: how to run
 
 ```bash
 ./run.sh network3                          # build the network from OpenStreetMap
 ./run.sh check                             # must print "problems: 0"
 python3 src/make_junction_scenarios.py     # scenario files 3.x and the volume sweep
 ./run.sh corridor 3.3 --seed 1 [--gui]     # one run
-JOBS=5 bash src/run_week3.sh               # all 205 runs (about 3 hours), finished runs are skipped
+JOBS=5 bash src/run_category3.sh               # all 205 runs (about 3 hours), finished runs are skipped
 ./run.sh phantom --seeds 10                # phantom jam experiment
-python3 src/analysis/week3.py              # all figures -> figures/week3/
+python3 src/analysis/category3.py              # all figures -> figures/category3/
 python3 src/export_dataset.py 3            # learning table -> outputs/dataset_category3.csv.gz
-python3 src/analysis/make_week3_report.py   # results paper (PDF)
+python3 src/analysis/make_category3_report.py   # results paper (PDF)
 ```
 
 **Dataset for MARL / ANN:** `outputs/dataset_category3.csv.gz`, 610,200 rows (one segment, one minute) with speed, flow, density, neighbours,
 ramp queue, speed limit, and the speed 1 and 5 minutes later. Split by seed: 1–7 training, 8 validation, 9–10 test. The sweep and the day have seeds
 1–3 only and are therefore all training data.
 
-Figures of one run per scenario: `figures/<code>/uncontrolled_s1/` (`rule_s1` for the runs with control), eight figures each (list in the Week 4 section).
+Figures of one run per scenario: `figures/<code>/uncontrolled_s1/` (`rule_s1` for the runs with control), eight figures each (list in the Category 4 section).
 
-**Week 3 sources:** [Sugiyama et al. 2008, ring experiment](https://doi.org/10.1088/1367-2630/10/3/033001) ·
+**Category 3 sources:** [Sugiyama et al. 2008, ring experiment](https://doi.org/10.1088/1367-2630/10/3/033001) ·
 [SPECIALIST on the A12](https://infoscience.epfl.ch/record/155496) · [TomTom Traffic Index, Ankara](https://www.tomtom.com/traffic-index/ankara-traffic/) ·
 [Ankara peak hours](https://www.yeniankara.com.tr/guncel/ankarada-trafigin-en-yogun-oldugu-saatler-hangileri-iste-yola-cikmadan-once-bilmeniz-gerekenler-181156) ·
 [gap acceptance, İzmir](https://gcris.okan.edu.tr/entities/publication/abffd0e6-5006-4128-a669-64ae3aec494b) · OpenStreetMap (ODbL)
 
 ---
 
-# Week 2: accidents
+# Category 2: accidents
 
 ## Key findings
 
@@ -550,7 +550,7 @@ same seed and the same traffic without the crash. The difference is the crash's 
 
 ## What is new in v2
 
-| Topic | Week 1 | v2 |
+| Topic | Category 1 | v2 |
 |---|---|---|
 | Vehicle classes | car 82%, motorcycle 4%, bus 4%, truck 6%, semi-trailer 4% | **11 classes:** car 66.5%, light commercial van 10%, taxi 4%, shuttle (servis) 3%, dolmuş 1%, motorcycle 3%, courier motorcycle 1.5%, city bus 3%, articulated bus 1%, truck 4.5%, semi-trailer 2.5% |
 | Professional drivers | – | Taxi, dolmuş, shuttle and courier drivers are aggressive twice as often as the scenario's chaos ratio. |
@@ -582,11 +582,11 @@ src/
   make_accident_scenarios.py   writes the Category 2 scenario files
   make_sweep.py                writes the chaos-sweep scenarios
   analysis/           metrics, wave detection, per-run figures, multi-seed analysis, reports
-    make_week2_report.py       -> Week2_results_summary.pdf (not in the repo)
-    make_week2_report_extended.py -> Week2_accidents_extended_summary.pdf (longer version, not in the repo)
+    make_category2_report.py       -> Category2_results_summary.pdf (not in the repo)
+    make_category2_report_extended.py -> Category2_accidents_extended_summary.pdf (longer version, not in the repo)
 sumo/               network/ (generated networks, segment tables, source/ = OSM extension data), textures/, gui_settings.xml
 outputs/            raw run outputs, outputs/<scenario>/uncontrolled_s<seed>/ (not in git: ~19 GB, shared as a zip)
-figures/            figures/<scenario>/uncontrolled_s1/ = per-run figures; figures/week2/ = 10-seed analysis + summary.csv
+figures/            figures/<scenario>/uncontrolled_s1/ = per-run figures; figures/category2/ = 10-seed analysis + summary.csv
 docs/               vehicle and driver model, accident model, tools and methods, dataset and preprocessing
 OUTPUTS_README.txt  description of every raw output file (shipped with the output zip)
 ```
@@ -602,9 +602,9 @@ python3 src/make_accident_scenarios.py                       # writes scenarios/
 ./run.sh sim 2.4_M --seed 1 --trajectories                   # one run -> outputs/ + figures/ (incl. 11_accident.png)
 ./run.sh sim 2.4_M --gui                                     # watch it in sumo-gui
 ./run.sh multi 2.4_none 2.4_R 2.4_M 2.4_L --seeds "1 2 3"    # many seeds, sequential
-./run.sh analyse week2                                       # -> figures/week2/
+./run.sh analyse category2                                       # -> figures/category2/
 ./run.sh plots 2.4_M --seed 1                                # redraw the figures of one run
-python3 src/analysis/make_week2_report.py                    # English summary PDF
+python3 src/analysis/make_category2_report.py                    # English summary PDF
 ```
 
 Runs are deterministic: the same scenario and seed give the same result. Every run folder stores `manifest.json`
@@ -645,10 +645,10 @@ Mixed drivers = 30% calm, 50% normal, 20% aggressive.
   - The crash sits at km 25.3 of that map. Warm-up is 30 min and the crash starts at minute 40.
   - 2.1 and 2.3 have short queues and stay on the original 10 km map, where the crash starts at minute 20.
 - **Sublane model off** in Category 2. SUMO's SL2015 gridlocked at a lane closure: waiting vehicles half-blocked the
-  open lanes. Week 1 keeps it on.
+  open lanes. Category 1 keeps it on.
 - **SSM limited** to the crash area: 2 km before to 0.5 km after it, plus the opposite side within 700 m.
 
-## Results: week 2 (accidents)
+## Results: Category 2 (accidents)
 
 The table shows the mean of 10 seeds.
 - **Queue:** road slower than 30 km/h before the crash.
@@ -658,7 +658,7 @@ The table shows the mean of 10 seeds.
 - **Near misses:** TTC < 1.5 s around the crash, with 20% of vehicles equipped.
 - **Collisions moving:** SUMO collisions above 7 km/h on the whole road.
 
-All measures with standard deviations, min and max are in [`figures/week2/summary.csv`](figures/week2/summary.csv).
+All measures with standard deviations, min and max are in [`figures/category2/summary.csv`](figures/category2/summary.csv).
 
 | Run | Blocked | Max queue (km) | Queue gone after clearance (min) | Extra delay, crash side (veh·h) | Flow past crash before → during (veh/h) | Opposite: speed drop (km/h) / queue (km) | Extra delay, opposite (veh·h) | Late merges | Near misses | Collisions moving |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -695,7 +695,7 @@ On the original 10 km map, the queues of 2.4 and 2.5 would have been cut at the 
 
 #### 1 · How much does a crash cost?
 
-![crash impact](figures/week2/1_crash_impact.png)
+![crash impact](figures/category2/1_crash_impact.png)
 
 - **How to read it:** one colour per blocked lane; each dot is a seed and the bar is the mean. The dots lie close
   together, so the results are reproducible and do not depend on luck.
@@ -716,7 +716,7 @@ On the original 10 km map, the queues of 2.4 and 2.5 would have been cut at the 
 
 #### 2 · How does the queue grow and dissolve?
 
-![queue over time](figures/week2/2_queue_over_time.png)
+![queue over time](figures/category2/2_queue_over_time.png)
 
 - **How to read it:** x = 0 is the moment the lane is blocked. The line is the mean of 10 seeds and the band spans
   the lowest to the highest seed.
@@ -729,7 +729,7 @@ On the original 10 km map, the queues of 2.4 and 2.5 would have been cut at the 
 
 #### 3 · Does it matter which lane is blocked?
 
-![which lane](figures/week2/3_which_lane.png)
+![which lane](figures/category2/3_which_lane.png)
 
 - **How to read it:** the number in each cell is the real value. The colour compares the three lanes within one
   scenario: red = worse than that scenario's mean.
@@ -742,7 +742,7 @@ On the original 10 km map, the queues of 2.4 and 2.5 would have been cut at the 
 
 #### 4 · Rubbernecking
 
-![rubbernecking](figures/week2/4_rubbernecking.png)
+![rubbernecking](figures/category2/4_rubbernecking.png)
 
 - **Left: speed on the opposite carriageway at the crash location.**
   - No lane is blocked there, yet speed drops as soon as the crash happens and stays lower until clearance.
@@ -759,7 +759,7 @@ On the original 10 km map, the queues of 2.4 and 2.5 would have been cut at the 
 
 #### 5 · Where do drivers leave the blocked lane?
 
-![merging](figures/week2/5_merging.png)
+![merging](figures/category2/5_merging.png)
 
 - **Left: distance at which each driver class leaves the blocked lane, pooled over all runs.**
   - This panel mixes scenarios. Most aggressive-driver merges come from 2.3, where there is no queue and they change
@@ -774,7 +774,7 @@ On the original 10 km map, the queues of 2.4 and 2.5 would have been cut at the 
 
 #### 6 · Safety around the crash
 
-![safety](figures/week2/6_safety.png)
+![safety](figures/category2/6_safety.png)
 
 - **Left: near misses (TTC < 1.5 s) within ~1 km before the crash.** Aggressive drivers (2.3) have by far the
   most, although their queue is the shortest: traffic keeps flowing fast with short gaps.
@@ -1705,7 +1705,7 @@ delays above are probably **underestimates**, and the results err on the conserv
 difference.
 
 **Next step:** calibrate the vehicle mix and speed distributions to KGM 2024, request ABB's junction counts from the
-Sustainable Urban Mobility Plan, then rerun weeks 1 and 2 with the calibrated model.
+Sustainable Urban Mobility Plan, then rerun Categories 1 and 2 with the calibrated model.
 
 ## Limitations
 
@@ -1724,7 +1724,7 @@ Sustainable Urban Mobility Plan, then rerun weeks 1 and 2 with the calibrated mo
 8. **Collision records** in SUMO repeat while two vehicles touch, and most are slow rear-end touches in the queue.
    We therefore report collisions while moving (> 7 km/h).
 9. **Near misses** are measured on 20% of vehicles and only around the crash, to keep memory in check. They are not
-   comparable with the week-1 whole-road numbers.
+   comparable with the category-1 whole-road numbers.
 10. **Teleports:** in 2.5 and 2.6 SUMO removed 1–3 vehicles per run that were stuck for 10 minutes. This is
     negligible against thousands of vehicles.
 11. **Krauss car following** damps small disturbances. IDM/EIDM was not tested in v2 yet.
@@ -1733,9 +1733,9 @@ Sustainable Urban Mobility Plan, then rerun weeks 1 and 2 with the calibrated mo
 
 - [`docs/vehicle_and_driver_model.md`](docs/vehicle_and_driver_model.md): vehicle classes and shares, driver
   profiles, rubbernecking, merge timing, chaos ratio, sources
-- [`docs/junction_model.md`](docs/junction_model.md): junctions, merging behaviour, motorcycles (Week 3)
-- [`docs/time_varying_demand.md`](docs/time_varying_demand.md): road map version 2, demand curves, control measures, definition of delay (Week 5)
-- [`docs/ramp_model.md`](docs/ramp_model.md): ramps, weaving, lane drop, filtering motorcycles, predictive control (Week 4)
+- [`docs/junction_model.md`](docs/junction_model.md): junctions, merging behaviour, motorcycles (Category 3)
+- [`docs/time_varying_demand.md`](docs/time_varying_demand.md): road map version 2, demand curves, control measures, definition of delay (Category 5)
+- [`docs/ramp_model.md`](docs/ramp_model.md): ramps, weaving, lane drop, filtering motorcycles, predictive control (Category 4)
 - [`docs/accident_model.md`](docs/accident_model.md): accident scenarios, mechanics, measures, limits
 - [`docs/tools_and_methods.md`](docs/tools_and_methods.md): software, SUMO models, measurement, measure
   definitions, experiment design

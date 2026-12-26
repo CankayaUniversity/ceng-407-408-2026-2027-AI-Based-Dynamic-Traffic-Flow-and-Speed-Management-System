@@ -80,7 +80,7 @@ def rl_loop():
 
 def roadmap():
     rows = [("Cat. 1 main road, normal traffic", 0, 1, DONE), ("Cat. 2 accidents", 1, 2, DONE), ("Cat. 3 junctions, side roads", 2, 3, DONE),
-            ("Cat. 4 ramps, lane drop", 3, 4, DONE), ("Revision of Weeks 1–4 (motorcycles, stops, signals …)", 6, 7.5, NEXT),
+            ("Cat. 4 ramps, lane drop", 3, 4, DONE), ("Revision of Categories 1–4 (motorcycles, stops, signals …)", 6, 7.5, NEXT),
             ("Cat. 5 demand that changes over time", 5, 6, DONE), ("Cat. 6 heavy vehicles, rain", 6, 7, NEXT),
             ("Cat. 7 sensor failure, delays", 7, 8, NEXT), ("Cat. 8 combined events", 8, 9, NEXT),
             ("Cat. 9 speed-control variants (18)", 9, 11, NEXT), ("Cat. 10 vehicle diversity (18)", 11, 13, NEXT),
@@ -95,7 +95,7 @@ def roadmap():
     ax.set_ylim(len(rows) - 0.4, -1.2)
     ax.set_xlim(-7.2, 15.2)
     ax.set_xticks(range(0, 16), [str(i + 1) for i in range(16)], fontsize=8.5)
-    ax.set_xlabel("working week (1 week = 1 category; proposal, the team may change it)", color=INK2)
+    ax.set_xlabel("order of work (proposal, the team may change it)", color=INK2)
     ax.set_yticks([])
     for s in ("left", "right", "top"):
         ax.spines[s].set_visible(False)

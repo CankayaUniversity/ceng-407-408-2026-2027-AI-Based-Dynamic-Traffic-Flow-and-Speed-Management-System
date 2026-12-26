@@ -1,20 +1,20 @@
 """
 MULTI-SEED ANALYSIS (system Python: matplotlib + numpy)
 
-    python3 src/analysis/multi_run.py week1 [1.1 1.2 ...]   -> figures/week1/
-    python3 src/analysis/multi_run.py week2                  -> figures/week2/
+    python3 src/analysis/multi_run.py category1 [1.1 1.2 ...]   -> figures/category1/
+    python3 src/analysis/multi_run.py category2                  -> figures/category2/
     python3 src/analysis/multi_run.py sweep                  -> figures/chaos_sweep/
 
 A "group" = all seeds of one scenario.
 
-week1 / sweep:
+category1 / sweep:
     1_seed_distribution.png   every measure over seeds (dot = seed, bar = mean, label = worst seed)
     2_where_it_builds_up.png  along the road: time spent congested (<50) / slow (<65 km/h); collisions, wave starts
     3_how_it_builds_up.png    trigger of each congestion event, its type, duration–depth, wave speed
     4_risk_matrix.png         who endangers whom: driver class × driver class TTC / DRAC events, collisions,
                               phone-distracted vs attentive drivers
     5_chaos_effect.png, 6_measured_chaos.png  (sweep) chaos ratio -> traffic, safety and measured behaviour
-week2 (accidents; every crash compared with its no-accident twin of the same seed):
+category2 (accidents; every crash compared with its no-accident twin of the same seed):
     1_crash_impact.png        the main measures per scenario and blocked lane
     2_queue_over_time.png     queue length over time, aligned at the crash, per blocked lane
     3_which_lane.png          does it matter which lane is blocked? (heat maps)
@@ -173,7 +173,7 @@ def _label_axis(ax, groups):
     ax.set_xticklabels([g[0] for g in groups], fontsize=7)
 
 
-# ------------------------------------------------------------------ week 1 / sweep figures
+# ------------------------------------------------------------------ Category 1 / sweep figures
 def seed_distribution(groups, out, extra):
     fig, axes = plt.subplots(4, 3, figsize=(17, 15))
     for ax, (k, name) in zip(axes.flat, MEASURES):
@@ -467,7 +467,7 @@ def sweep_curves(data, out):
         plt.close(fig)
 
 
-# ------------------------------------------------------------------ week 2 (accidents)
+# ------------------------------------------------------------------ Category 2 (accidents)
 LANE_COLOR = {"R": "#1b9e77", "M": "#d95f02", "L": "#7570b3", "RM": "#e7298a", "ML": "#66a61e", "none": "#999999"}
 LANE_LABEL = {"R": "right lane blocked", "M": "middle lane blocked", "L": "left lane blocked",
               "RM": "right + middle blocked", "ML": "middle + left blocked", "none": "no accident (twin)"}
@@ -478,7 +478,7 @@ BASE_TEXT = {"2.1": "low demand · calm", "2.2": "medium · calm", "2.3": "mediu
              "2.4": "high · mixed", "2.5": "high · mixed,\n2 lanes", "2.6": "medium-high · mixed,\nstaged clearance"}
 
 
-def week2_load():
+def category2_load():
     """{base: {variant: [(seed, summary, dir)]}} and twins {code: {seed: summary}}."""
     data = {}
     for p in sorted(glob.glob(os.path.join(common.OUTPUT_DIR, "2.*_*"))):
@@ -498,7 +498,7 @@ def _extra_delay(o, base, twins, seed, key):
     return o[key] - tw[key]
 
 
-def week2_impact(data, twins, out):
+def category2_impact(data, twins, out):
     panels = [
         ("acc_max_queue_km", "Longest queue behind the crash (km)  ↓ better", None),
         ("_extra_delay_acc", "Extra delay in the crash direction vs. same day without crash (veh·h)  ↓", None),
@@ -549,7 +549,7 @@ def week2_impact(data, twins, out):
         ax.margins(y=0.15)
     handles = [Patch(color=LANE_COLOR[v], label=LANE_LABEL[v]) for v in ("R", "M", "L", "RM", "ML")]
     fig.legend(handles=handles, loc="upper left", ncol=5, fontsize=9, frameon=False, bbox_to_anchor=(0.005, 0.948))
-    fig.suptitle("Week 2 — How much does a crash cost? Eastbound crash 5.25 km after Ümitköy, 35 min "
+    fig.suptitle("Category 2 — How much does a crash cost? Eastbound crash 5.25 km after Ümitköy, 35 min "
                  "(2.5: 45 min; 2.6: staged clearance)\n"
                  "How to read: one colour per blocked lane; dot = one seed, bar = mean of all seeds. 'Extra delay' "
                  "subtracts the same seed without a crash,\nso it is the crash's own cost. ✗ = queue still there when "
@@ -585,7 +585,7 @@ def _aligned(runs, field, t_rel):
     return np.nanmean(M, axis=0), np.nanmin(M, axis=0), np.nanmax(M, axis=0), len(M)
 
 
-def week2_queues(data, out):
+def category2_queues(data, out):
     t_rel = np.arange(-600, 6001, 10)
     fig, axes = plt.subplots(2, 3, figsize=(18, 9), sharex=True)
     for ax, base in zip(axes.flat, BASES):
@@ -613,7 +613,7 @@ def week2_queues(data, out):
         ax.legend(fontsize=7.5, loc="upper right")
     for ax in axes[-1]:
         ax.set_xlabel("minutes after the crash")
-    fig.suptitle("Week 2 — How does the queue grow and dissolve?\nHow to read: line = mean of all seeds, band = "
+    fig.suptitle("Category 2 — How does the queue grow and dissolve?\nHow to read: line = mean of all seeds, band = "
                  "lowest–highest seed; x = 0 = the lane is blocked; new traffic stops 70 min after it (dashed).\n"
                  "Queue = all road slower than 30 km/h before the crash; after clearance the queue leaves the crash "
                  "as a block and dissolves from its front.",
@@ -623,7 +623,7 @@ def week2_queues(data, out):
     plt.close(fig)
 
 
-def week2_which_lane(data, twins, out):
+def category2_which_lane(data, twins, out):
     measures = [("acc_max_queue_km", "longest queue (km)", 1),
                 ("_extra_delay_acc", "extra delay, crash direction (veh·h)", 1),
                 ("acc_late_merge_share", "late merges (%)", 100),
@@ -661,7 +661,7 @@ def week2_which_lane(data, twins, out):
         ax.set_yticklabels([f"{b} {BASE_TEXT[b]}" for b in bases], fontsize=8)
         ax.set_title(name, loc="left")
         fig.colorbar(im, ax=ax, shrink=0.8).set_label("% of the scenario's mean")
-    fig.suptitle("Week 2 — Does it matter WHICH lane is blocked? (one-lane crashes, mean over seeds)\n"
+    fig.suptitle("Category 2 — Does it matter WHICH lane is blocked? (one-lane crashes, mean over seeds)\n"
                  "How to read: number = real value; colour compares the three lanes WITHIN a scenario (red = worse than "
                  "that scenario's average, blue = better).\nHeavy vehicles keep right and aggressive drivers keep left, "
                  "so the same crash hits different drivers.",
@@ -671,7 +671,7 @@ def week2_which_lane(data, twins, out):
     plt.close(fig)
 
 
-def week2_rubbernecking(data, twins, out):
+def category2_rubbernecking(data, twins, out):
     t_rel = np.arange(-600, 6001, 10)
     fig, axes = plt.subplots(1, 3, figsize=(18, 4.8), gridspec_kw={"width_ratios": [1.5, 1, 1]})
     ax = axes[0]
@@ -717,7 +717,7 @@ def week2_rubbernecking(data, twins, out):
         ax.scatter(np.full(len(v), i + 1) + np.random.uniform(-0.15, 0.15, len(v)), v, s=7, color="#54278f", alpha=0.6)
     ax.axhline(0, color="k", lw=0.6)
     ax.set_title("Extra delay caused on the OPPOSITE side\n(veh·h, vs. same seed without crash)", loc="left")
-    fig.suptitle("Week 2 — Rubbernecking: drivers slow down to look, also on the other carriageway "
+    fig.suptitle("Category 2 — Rubbernecking: drivers slow down to look, also on the other carriageway "
                  "(calm 15%, normal 30%, aggressive 50% of drivers look; phone users film)\nLeft: dashed line = new traffic stops.", x=0.01, ha="left",
                  fontsize=11)
     fig.tight_layout(rect=(0, 0, 1, 0.92))
@@ -725,7 +725,7 @@ def week2_rubbernecking(data, twins, out):
     plt.close(fig)
 
 
-def week2_merging(data, out):
+def category2_merging(data, out):
     order = ["calm", "normal", "aggressive", "motorcycle", "heavy", "heavy-reckless"]
     dist = {c: [] for c in order}
     late = {}
@@ -767,7 +767,7 @@ def week2_merging(data, out):
     a2.set_ylabel("late merges (% of that class's merges)")
     a2.set_title("Share of 'diving in' in the last 50 m, by scenario and driver class", loc="left")
     a2.legend(fontsize=7, ncol=3)
-    fig.suptitle("Week 2 — Where do drivers leave the blocked lane? Model: calm drivers notice the crash ~300 m "
+    fig.suptitle("Category 2 — Where do drivers leave the blocked lane? Model: calm drivers notice the crash ~300 m "
                  "before it, normal ~150 m, aggressive ~40 m.\nIn light traffic this shows; in a standing queue every "
                  "class has to crawl to the front and merge there (zipper), so late merges dominate.",
                  x=0.01, ha="left", fontsize=11)
@@ -776,7 +776,7 @@ def week2_merging(data, out):
     plt.close(fig)
 
 
-def week2_safety(data, twins, out):
+def category2_safety(data, twins, out):
     fig, axes = plt.subplots(1, 3, figsize=(18, 4.8))
     keys = [("acc_near_ttc_events", "Near misses within 1 km before the crash (TTC<1.5 s)"),
             ("acc_near_collisions", "Collision records near the crash (mostly slow rear-end touches)"),
@@ -802,13 +802,13 @@ def week2_safety(data, twins, out):
     axes[2].text(0.01, 0.97, "dashed = same scenario without crash", transform=axes[2].transAxes, fontsize=8, va="top")
     fig.legend(handles=[Patch(color=LANE_COLOR[v], label=LANE_LABEL[v]) for v in ("R", "M", "L", "RM", "ML")],
                loc="upper right", ncol=5, fontsize=8, frameon=False)
-    fig.suptitle("Week 2 — Safety around the crash (mean of 10 seeds, dot = seed)", x=0.01, ha="left", fontsize=11)
+    fig.suptitle("Category 2 — Safety around the crash (mean of 10 seeds, dot = seed)", x=0.01, ha="left", fontsize=11)
     fig.tight_layout(rect=(0, 0, 1, 0.9))
     fig.savefig(os.path.join(out, "6_safety.png"))
     plt.close(fig)
 
 
-def week2_tables(data, twins, out):
+def category2_tables(data, twins, out):
     keys = ["acc_max_queue_km", "acc_mean_queue_km", "acc_queue_growth_kmh", "acc_recovery_time_min",
             "acc_queue_dissipation_min", "acc_max_upstream_slow_km", "acc_discharge_veh_h", "acc_flow_before_veh_h", "acc_discharge_drop_share",
             "acc_opposite_speed_drop_kmh", "acc_opposite_max_queue_km", "acc_rubberneckers_same",
@@ -837,32 +837,32 @@ def week2_tables(data, twins, out):
 # ------------------------------------------------------------------ main
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["week1", "week2", "sweep"])
+    ap.add_argument("mode", choices=["category1", "category2", "sweep"])
     ap.add_argument("scenarios", nargs="*")
     a = ap.parse_args()
     defaults = common.read_json(os.path.join(common.SCENARIO_DIR, "defaults.json"))
     meas, tm = defaults["measurement"], defaults["time"]
     colors = plt.get_cmap("tab10").colors
-    if a.mode == "week2":
-        out = os.path.join(common.FIGURE_DIR, "week2")
+    if a.mode == "category2":
+        out = os.path.join(common.FIGURE_DIR, "category2")
         os.makedirs(out, exist_ok=True)
-        data, twins = week2_load()
+        data, twins = category2_load()
         if not data:
             raise SystemExit("No Category 2 runs found.")
-        for fn in (week2_impact, week2_which_lane, week2_rubbernecking, week2_safety, week2_tables):
+        for fn in (category2_impact, category2_which_lane, category2_rubbernecking, category2_safety, category2_tables):
             fn(data, twins, out)
-        week2_queues(data, out)
-        week2_merging(data, out)
-        print(f"  week 2 analysis: {os.path.relpath(out, common.ROOT)}/ ({len(os.listdir(out))} files)")
+        category2_queues(data, out)
+        category2_merging(data, out)
+        print(f"  Category 2 analysis: {os.path.relpath(out, common.ROOT)}/ ({len(os.listdir(out))} files)")
         return
-    if a.mode == "week1":
-        out = os.path.join(common.FIGURE_DIR, "week1")
+    if a.mode == "category1":
+        out = os.path.join(common.FIGURE_DIR, "category1")
         groups = []
         for i, s in enumerate(a.scenarios or ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7"]):
             rs = load_runs(s)
             if rs:
                 groups.append((group_label(s, rs[0][2]), rs, colors[i % 10]))
-        extra = " — Week 1: main road, normal traffic (v2 vehicle mix)"
+        extra = " — Category 1: main road, normal traffic (v2 vehicle mix)"
     else:
         out = os.path.join(common.FIGURE_DIR, "chaos_sweep")
         data, groups = {}, []

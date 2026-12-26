@@ -1,7 +1,7 @@
-"""Week 2 (Category 2, accidents) results summary as a PDF: tables from figures/week2/summary.csv and the
-week 2 figures, each with a short "what happened" explanation.
+"""Category 2 (accidents) results summary as a PDF: tables from figures/category2/summary.csv and the
+Category 2 figures, each with a short "what happened" explanation.
 
-    python3 src/analysis/make_week2_report.py            -> Week2_results_summary.pdf (project root)
+    python3 src/analysis/make_category2_report.py            -> Category2_results_summary.pdf (project root)
 
 Needs reportlab (pip install reportlab). Fonts: DejaVu from matplotlib (Turkish characters).
 """
@@ -23,7 +23,7 @@ from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, Simpl
 
 ROOT = Path(__file__).resolve().parents[2]
 FIG = ROOT / "figures"
-OUT = ROOT / "Week2_results_summary.pdf"
+OUT = ROOT / "Category2_results_summary.pdf"
 
 ttf = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
 pdfmetrics.registerFont(TTFont("DV", str(ttf / "DejaVuSans.ttf")))
@@ -62,7 +62,7 @@ def fig(path, width=W, max_h=None):
 
 # ---------------------------------------------------------------- data
 S = defaultdict(dict)
-for r in csv.DictReader(open(FIG / "week2" / "summary.csv")):
+for r in csv.DictReader(open(FIG / "category2" / "summary.csv")):
     try:
         m = float(r["mean"])
     except ValueError:
@@ -158,7 +158,7 @@ def figure_block(title, path, explain, max_h=15.5 * cm):
 
 # ---------------------------------------------------------------- story
 story = [
-    P("Eskişehir Road digital twin — Week 2: accidents", H1),
+    P("Eskişehir Road digital twin — Category 2: accidents", H1),
     P("Category 2 results summary · SUMO 1.28 · 21 scenarios × 10 random seeds = 210 runs · 14 December 2026",
       SMALL),
     Spacer(1, 8),
@@ -218,9 +218,9 @@ story += [P("Results table (mean of 10 seeds)", H2),
     "<b>~5.8 km past Ümitköy</b>.",
 ])
 
-week2 = FIG / "week2"
+category2 = FIG / "category2"
 story += [PageBreak()] + figure_block(
-    "Figure 1 — How much does a crash cost?", week2 / "1_crash_impact.png", [
+    "Figure 1 — How much does a crash cost?", category2 / "1_crash_impact.png", [
         "Each colour is a blocked lane; each dot is one seed and the bar is the mean. The dots lie close together, so the "
         "results do not depend on luck (random seed).",
         "<b>Queue and delay (top row):</b> almost nothing at low traffic (2.1), 4 km and 400–700 veh·h at medium traffic, "
@@ -235,7 +235,7 @@ story += [PageBreak()] + figure_block(
     ], max_h=17.5 * cm)
 
 story += [PageBreak()] + figure_block(
-    "Figure 2 — How does the queue grow and dissolve?", week2 / "2_queue_over_time.png", [
+    "Figure 2 — How does the queue grow and dissolve?", category2 / "2_queue_over_time.png", [
         "x = 0 is the moment the lane is blocked. The shaded part is the time the crash is on the road. The line is the mean of 10 "
         "seeds and the band is the lowest–highest seed.",
         "The queue grows almost linearly while the lane is blocked: about 8 km/h in 2.2, 13 km/h in 2.4 and 15 km/h in 2.5. After clearance "
@@ -247,7 +247,7 @@ story += [PageBreak()] + figure_block(
     ], max_h=10 * cm)
 
 story += figure_block(
-    "Figure 3 — Does it matter which lane is blocked?", week2 / "3_which_lane.png", [
+    "Figure 3 — Does it matter which lane is blocked?", category2 / "3_which_lane.png", [
         "The number in each cell is the real value. The colour compares the three lanes within one scenario "
         "(red = worse than that scenario's average, blue = better).",
         "In dense traffic (2.2, 2.4) the <b>middle lane is the worst</b>: longest queue, most delay and most late merges. "
@@ -257,7 +257,7 @@ story += figure_block(
     ], max_h=6 * cm)
 
 story += [PageBreak()] + figure_block(
-    "Figure 4 — Rubbernecking", week2 / "4_rubbernecking.png", [
+    "Figure 4 — Rubbernecking", category2 / "4_rubbernecking.png", [
         "<b>Left:</b> speed on the opposite carriageway at the crash location. No lane is blocked there, yet speed drops "
         "right after the crash (looking drivers) and stays lower until clearance. In 2.4 and 2.5 it drops further "
         "after clearance (~57 km/h). The queue built by rubbernecking now drives off past the scene in dense traffic "
@@ -270,7 +270,7 @@ story += [PageBreak()] + figure_block(
     ], max_h=7 * cm)
 
 story += figure_block(
-    "Figure 5 — Where do drivers leave the blocked lane?", week2 / "5_merging.png", [
+    "Figure 5 — Where do drivers leave the blocked lane?", category2 / "5_merging.png", [
         "<b>Left:</b> distance before the crash at which each driver class left the blocked lane (all runs). "
         "This panel mixes scenarios: most aggressive-driver merges come from 2.3, where there is no queue and they "
         "change lanes early to overtake. For a fair comparison use the right panel.",
@@ -281,7 +281,7 @@ story += figure_block(
     ], max_h=7 * cm)
 
 story += [PageBreak()] + figure_block(
-    "Figure 6 — Safety around the crash", week2 / "6_safety.png", [
+    "Figure 6 — Safety around the crash", category2 / "6_safety.png", [
         "<b>Left:</b> near misses (time to collision under 1.5 s) within about 1 km before the crash. Aggressive drivers "
         "(2.3) have by far the most, even though their queue is the shortest.",
         "<b>Middle:</b> SUMO collision records near the crash. They grow with the queue, and most are slow rear-end "
@@ -304,7 +304,7 @@ if one.exists():
 
 lim = bullets([
     "The model has no ramps or junctions. In reality part of the queue leaves at the exits before the crash, so "
-    "the real queue can be somewhat shorter. Junction merging is the topic of week 3.",
+    "the real queue can be somewhat shorter. Junction merging is the topic of Category 3.",
     "Traffic volumes and driver shares are the project's assumptions (low / medium / high demand levels). They are not yet "
     "calibrated against loop-detector or KGM/ABB counts. That is the next step toward a full digital twin.",
     "The westbound map extends only ~4.2 km upstream of the point opposite the crash. In heavy traffic the "
@@ -322,13 +322,13 @@ def footer(canvas, doc):
     canvas.saveState()
     canvas.setFont("DV", 7.5)
     canvas.setFillColor(colors.HexColor("#777777"))
-    canvas.drawString(1.6 * cm, 1.0 * cm, "SUMO Eskişehir Road v2 — Week 2 (accidents)")
+    canvas.drawString(1.6 * cm, 1.0 * cm, "SUMO Eskişehir Road v2 — Category 2 (accidents)")
     canvas.drawRightString(A4[0] - 1.6 * cm, 1.0 * cm, f"page {doc.page}")
     canvas.restoreState()
 
 
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=1.6 * cm, rightMargin=1.6 * cm, topMargin=1.4 * cm,
-                        bottomMargin=1.6 * cm, title="Eskişehir Road — Week 2 accident results",
+                        bottomMargin=1.6 * cm, title="Eskişehir Road — Category 2 accident results",
                         author="SUMO Eskişehir Road project")
 doc.build(story, onFirstPage=footer, onLaterPages=footer)
 print("written", OUT, f"{os.path.getsize(OUT) / 1e6:.1f} MB")

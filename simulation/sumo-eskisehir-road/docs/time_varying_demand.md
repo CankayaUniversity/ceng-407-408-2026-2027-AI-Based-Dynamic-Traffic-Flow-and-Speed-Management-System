@@ -42,7 +42,7 @@ Category 5 must not be compared with those of Categories 3–4**; every scenario
 | `demand_curve.side` | optional own curve for the ramps; without it they follow the main road |
 | `demand_curve.pulse` | platoons on the main road: during the first `on_s` of every `cycle_s` seconds the flow is `on` times the mean, otherwise what keeps the mean unchanged |
 
-The curve is cut into slices of one minute (15 s for platoons). Inside a slice vehicles arrive at random (Poisson), as in all other weeks.
+The curve is cut into slices of one minute (15 s for platoons). Inside a slice vehicles arrive at random (Poisson), as in all other categories.
 
 **How much traffic is "high"?** In a capacity test on the new road 6,800 veh/h or more at the start of the map made the queue stand *before* the
 map while the road itself flowed; nothing could be controlled. So 5,900 veh/h enter at the start and more vehicles join at the ramps than
@@ -95,7 +95,7 @@ that moment**. When the control lowers the limit to 50 km/h, the time lost by dr
 better than they are. From Category 5 on, `mean_delay_s` = travel time + wait outside the map − travel time at the legal limits. SUMO's value is
 kept as `sumo_time_loss_s`.
 
-The same recorded trips of Weeks 3–4, counted both ways (`src/analysis/delay_definition_check.py`, `figures/week5/delay_definition_check.csv`,
+The same recorded trips of Categories 3–4, counted both ways (`src/analysis/delay_definition_check.py`, `figures/category5/delay_definition_check.csv`,
 10 seeds, 95% interval of the difference in seconds):
 
 | With control | SUMO time loss | Against the legal limit |
@@ -109,5 +109,5 @@ The same recorded trips of Weeks 3–4, counted both ways (`src/analysis/delay_d
 | 4.6_vsl | 45 → 40 s [-8; -0] | 43 → 57 s [+8; +19] |
 | 4.6_pred | 45 → 43 s [-5; +2] | 43 → 77 s [+29; +38] |
 
-So the gains of 1–22% shown for the speed control in Weeks 3–4 come from the definition: against the legal limit the control saves no
-time in any of them and costs time in five. The README shows both values and the result papers of Weeks 3–4 carry a correction.
+So the gains of 1–22% shown for the speed control in Categories 3–4 come from the definition: against the legal limit the control saves no
+time in any of them and costs time in five. The README shows both values and the result papers of Categories 3–4 carry a correction.

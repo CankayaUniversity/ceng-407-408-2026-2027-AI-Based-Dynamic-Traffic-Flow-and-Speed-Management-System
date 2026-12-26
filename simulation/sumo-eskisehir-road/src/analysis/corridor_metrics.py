@@ -1,6 +1,6 @@
 """
 METRICS of the corridor with junctions. Reads the raw SUMO files of one run, writes into the same folder:
-    segment_metrics.csv   500 m segment x 10 s: speed, flow, density (same columns as Weeks 1-2, plus vehicles, lanes)
+    segment_metrics.csv   500 m segment x 10 s: speed, flow, density (same columns as Categories 1-2, plus vehicles, lanes)
     cell_metrics.csv      100 m cell x 10 s mean speed of the carriageway (from the 10 s vehicle snapshots)
     ramp_timeline.csv     side road x 60 s: vehicles waiting, queue length, vehicles that could not enter the map yet
     ramp_metrics.csv      one row per side road: demand, served, delay before the merge, longest queue, longest stop

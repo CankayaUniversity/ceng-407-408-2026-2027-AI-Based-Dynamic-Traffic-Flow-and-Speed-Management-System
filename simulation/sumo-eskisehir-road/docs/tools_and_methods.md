@@ -108,18 +108,18 @@ The wave definition and thresholds are our choice (`defaults.json → measuremen
 
 ## 10. Experiment design
 
-1. **Week 1 seed experiment:** 1.1–1.7 × **10 seeds** (1–10). v2 reruns it with the new 11-class vehicle mix.
-2. **Week 2 accident experiment:** 16 accident variants (2.1–2.4 × R/M/L, 2.5–2.6 × RM/ML) + 5 no-accident twins,
+1. **Category 1 seed experiment:** 1.1–1.7 × **10 seeds** (1–10). v2 reruns it with the new 11-class vehicle mix.
+2. **Category 2 accident experiment:** 16 accident variants (2.1–2.4 × R/M/L, 2.5–2.6 × RM/ML) + 5 no-accident twins,
    × 10 seeds = 210 runs; seed 1 with trajectories. The crash's own cost = crash run − twin of the same seed.
-3. **Chaos sweep** (week 1, not rerun in v2 yet): same road and sudden braking as 1.7; chaos 0–1 × demand
+3. **Chaos sweep** (Category 1, not rerun in v2 yet): same road and sudden braking as 1.7; chaos 0–1 × demand
    medium-high/high × 3 seeds.
 Runs are sequential (memory limit; never in parallel).
 
 ```bash
 ./run.sh multi 2.1_none 2.1_R 2.1_M 2.1_L ... --seeds "1 2 3 4 5 6 7 8 9 10"
 ./run.sh multi 1.1 1.2 1.3 1.4 1.5 1.6 1.7 --seeds "1 2 3 4 5 6 7 8 9 10"
-./run.sh analyse week2            # figures/week2/
-./run.sh analyse week1            # figures/week1/
+./run.sh analyse category2            # figures/category2/
+./run.sh analyse category1            # figures/category1/
 ./run.sh plots 2.4_M --seed 1     # one run (figures 1–11)
 ```
 
@@ -131,10 +131,10 @@ speeds · 4 travel times · 6 vehicle classes · 7 time–space per lane · 8 la
 opposite-side rubbernecking, merge distances by driver class). Every figure title says what question it answers and
 "how to read" it; arrows (↑/↓) say which direction is better.
 
-**Week 1** (`figures/week1/`) and **sweep** (`figures/chaos_sweep/`): 1 seed distribution · 2 where it builds up ·
+**Category 1** (`figures/category1/`) and **sweep** (`figures/chaos_sweep/`): 1 seed distribution · 2 where it builds up ·
 3 how it builds up · 4 risk matrix · (sweep) 5 chaos effect · 6 measured chaos · `summary.csv`, `worst_seeds.csv`.
 
-**Week 2** (`figures/week2/`): 1 crash impact (incl. extra delay vs. twin) · 2 queue over time · 3 which lane ·
+**Category 2** (`figures/category2/`): 1 crash impact (incl. extra delay vs. twin) · 2 queue over time · 3 which lane ·
 4 rubbernecking · 5 merging · 6 safety · `summary.csv`.
 
 ## 12. Data sources
@@ -156,7 +156,7 @@ See the source lists of `vehicle_and_driver_model.md` and `accident_model.md`; s
 ## 14. Category 3 additions
 
 - **Programs:** `build_corridor.py` (network), `check_corridor.py` (junction test), `corridor_demand.py` (who enters and leaves where),
-  `corridor_sim.py` (simulation), `analysis/corridor_metrics.py` (measures), `phantom.py` (phantom jam), `analysis/week3.py` (figures).
+  `corridor_sim.py` (simulation), `analysis/corridor_metrics.py` (measures), `phantom.py` (phantom jam), `analysis/category3.py` (figures).
 - **Delay** = travel time lost against the driver's own free speed + time waited before entering the map.
 - **Main-road speed** = vehicle-kilometres / vehicle-hours, so slow places count with the time really spent there.
 - **Jammed:** below 30 km/h in 100 m cells (length of jam), below 40 km/h in 500 m segments (share of time).
@@ -166,9 +166,9 @@ See the source lists of `vehicle_and_driver_model.md` and `accident_model.md`; s
 ## 15. Category 4 additions
 
 - **Programs:** `build_lane_drop.py` (3 → 2 lane network), `build_filter_lane.py` (motorcycle strip), `filtering.py` (strip speed every 5 s),
-  `make_ramp_scenarios.py`, `run_week4.sh`, `analysis/week4.py` (summary figures), `analysis/run_figures.py` (eight figures per run, Weeks 3 to 5),
+  `make_ramp_scenarios.py`, `run_category4.sh`, `analysis/category4.py` (summary figures), `analysis/run_figures.py` (eight figures per run, Categories 3 to 5),
   `control/controllers.py: Predictive`.
-- **Certainty of a difference:** `figures/week4/paired.csv`, difference per seed, mean of 10 seeds, 95% t-interval; a difference is called
+- **Certainty of a difference:** `figures/category4/paired.csv`, difference per seed, mean of 10 seeds, 95% t-interval; a difference is called
   certain when the interval does not contain zero.
 - **Lane changes per reason** (`7_lane_changes_and_safety.png`): SUMO's reason field; strategic = must change (exit, merge, lane ends),
   speedGain = to drive faster, the rest = keep right or make room.

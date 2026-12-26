@@ -1,8 +1,8 @@
 """
-WEEK 5 FIGURES (Category 5: demand that changes over time)      python src/analysis/week5.py [figure ...]
--> figures/week5/*.png, summary.csv, paired.csv, sweep.csv, timing.csv and figures/<scenario>/<run>_s1/1_overview.png
+CATEGORY 5 FIGURES (demand that changes over time)      python src/analysis/category5.py [figure ...]
+-> figures/category5/*.png, summary.csv, paired.csv, sweep.csv, timing.csv and figures/<scenario>/<run>_s1/1_overview.png
 The run folders are read from outputs/ or from the folder in the environment variable SIM_OUTPUTS.
-First week on map version 2 (corridor_v2), so its numbers are not comparable with Weeks 3-4.
+First category on map version 2 (corridor_v2), so its numbers are not comparable with Categories 3-4.
 """
 import csv
 import json
@@ -15,10 +15,10 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE), os.path.join(os.path.dirname(HERE), "control")]
 import corridor_demand as cd  # noqa: E402
-import week3 as W  # noqa: E402
-from week3 import AQUA, BLUE, GREY, INK, INK2, ORANGE, ROOT, SPEED, VIOLET, bars, head, np, plt, runs, save  # noqa: E402
+import category3 as W  # noqa: E402
+from category3 import AQUA, BLUE, GREY, INK, INK2, ORANGE, ROOT, SPEED, VIOLET, bars, head, np, plt, runs, save  # noqa: E402
 
-W.FIG = FIG = os.path.join(ROOT, "figures", "week5")
+W.FIG = FIG = os.path.join(ROOT, "figures", "category5")
 COR = json.load(open(os.path.join(ROOT, "sumo", "network", "corridor_v2.json"), encoding="utf-8"))
 LENGTH = {d: max(s["end_m"] for s in COR["segments"] if s["direction"] == d) / 1000 for d in ("east", "west")}
 DIRN = {"east": "Eastbound (Ümitköy → Konya Yolu)", "west": "Westbound (Konya Yolu → Ümitköy)"}
@@ -144,7 +144,7 @@ def road():
     ax.text(x0 + 0.5, y0 + 0.04, "1 km", ha="center", fontsize=9)
     n_in = len({r["main_edge"] for r in COR["ramps"] if r["kind"] == "in"})
     n_out = len({r["main_edge"] for r in COR["ramps"] if r["kind"] == "out"})
-    head(fig, "The road used from Week 5 on: map version 2",
+    head(fig, "The road used from Category 5 on: map version 2",
          f"{LENGTH['east']:.1f} km, both directions start and end at the same cross-section. 7 interchanges, {n_in} places to join, {n_out} exits. "
          "Drawn from OpenStreetMap and simplified.", 0.97)
     save(fig, "0_road.png")

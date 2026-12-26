@@ -18,7 +18,7 @@ import streamlit as st  # noqa: E402
 import data_loading as dl  # noqa: E402
 import labels  # noqa: E402
 import metrics as mt  # noqa: E402
-from paths import ASSETS_DIR, WEEKS, WEEKLY_ROOT, count_problem  # noqa: E402
+from paths import ASSETS_DIR, CATEGORIES, ARCHIVE_ROOT, count_problem  # noqa: E402
 from sections import comparison, heatmap, overview, replay, roads, time_analysis  # noqa: E402
 
 st.set_page_config(page_title="Eskişehir Road Simulation", page_icon=str(ASSETS_DIR / "emblem.svg"),
@@ -92,25 +92,25 @@ def sidebar(runs) -> None:
             ss.run_key = pending
             _on_run_change()
         info = runs.set_index("run_key")
-        # Simulation Replay plays one 1 s run per Week 3-4 scenario: select that run, so all pages show the same one.
+        # Simulation Replay plays one 1 s run per Category 3-4 scenario: select that run, so all pages show the same one.
         playback = dl.playback_run(info.at[ss.run_key, "group"]) if ss.get("_page") == "replay" else None
         if playback in keys and playback != ss.run_key:
             ss.run_key = playback
             _on_run_change()
-        counts = runs.groupby("week").size().to_dict()
-        ss.week_defaults = {w: PREFERRED_RUNS[w] if PREFERRED_RUNS[w] in keys else
-                            runs.loc[runs["week"] == w, "run_key"].iloc[0] for w in counts}
-        current_week = int(info.at[ss.run_key, "week"])
-        if ss.get("pick_week") != current_week:
-            ss.pick_week = current_week
+        counts = runs.groupby("category").size().to_dict()
+        ss.category_defaults = {w: PREFERRED_RUNS[w] if PREFERRED_RUNS[w] in keys else
+                            runs.loc[runs["category"] == w, "run_key"].iloc[0] for w in counts}
+        current_category = int(info.at[ss.run_key, "category"])
+        if ss.get("pick_category") != current_category:
+            ss.pick_category = current_category
 
-        def on_week_change() -> None:
-            ss.run_key = ss.week_defaults[ss.pick_week]
+        def on_category_change() -> None:
+            ss.run_key = ss.category_defaults[ss.pick_category]
             _on_run_change()
 
-        st.selectbox("Week", list(counts), key="pick_week", on_change=on_week_change,
-                     format_func=lambda w: f"{w} · {WEEKS[w]} ({counts[w]})")
-        subset = runs.loc[runs["week"] == current_week]
+        st.selectbox("Category", list(counts), key="pick_category", on_change=on_category_change,
+                     format_func=lambda w: f"{w} · {CATEGORIES[w]} ({counts[w]})")
+        subset = runs.loc[runs["category"] == current_category]
         by_group = subset.groupby("group", sort=False)["run_key"].agg(list).to_dict()
         groups = list(by_group)
         # Two pickers (scenario, then one of its runs) drive ss.run_key. Keep them in step with run_key, which can
@@ -198,12 +198,12 @@ def main() -> None:
         st.error("No SUMO runs found. See website/outputs/README.md for the Google Drive download. "
                  "Extract the archive into website/outputs/ and restart the dashboard.")
         st.stop()
-    counts = runs.groupby("week").size().to_dict()
-    if WEEKLY_ROOT and count_problem(counts):
+    counts = runs.groupby("category").size().to_dict()
+    if ARCHIVE_ROOT and count_problem(counts):
         st.warning(f"Some runs are missing. {count_problem(counts)}. "
-                   "Check the week folders in website/outputs/ and restart after extraction.")
-    elif not WEEKLY_ROOT:
-        st.caption("Standalone Week 1 data · See website/outputs/README.md to add Weeks 2–5.")
+                   "Check the category folders in website/outputs/ and restart after extraction.")
+    elif not ARCHIVE_ROOT:
+        st.caption("Standalone Category 1 data · See website/outputs/README.md to add Categories 2–5.")
     pg = st.navigation(PAGES, position="hidden")
     st.session_state._page = pg.url_path
     sidebar(runs)

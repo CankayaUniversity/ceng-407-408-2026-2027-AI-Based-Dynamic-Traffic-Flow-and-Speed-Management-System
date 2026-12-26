@@ -1,7 +1,7 @@
 """
-WEEK 4 FIGURES (Category 4: ramps, weaving, lane drop)      python3 src/analysis/week4.py [figure ...]
--> figures/week4/*.png, summary.csv, paired.csv, sweep.csv and figures/<scenario>/<run>_s1/1_overview.png
-Detailed figures of one run: run_figures.py.   Shared helpers: week3.py.
+CATEGORY 4 FIGURES (ramps, weaving, lane drop)      python3 src/analysis/category4.py [figure ...]
+-> figures/category4/*.png, summary.csv, paired.csv, sweep.csv and figures/<scenario>/<run>_s1/1_overview.png
+Detailed figures of one run: run_figures.py.   Shared helpers: category3.py.
 """
 import csv
 import json
@@ -11,10 +11,10 @@ from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import week3 as W  # noqa: E402
-from week3 import AQUA, BLUE, DIRN, GREY, INK, INK2, MARKS, ORANGE, ROOT, VIOLET, bars, head, np, plt, rows, runs, save  # noqa: E402
+import category3 as W  # noqa: E402
+from category3 import AQUA, BLUE, DIRN, GREY, INK, INK2, MARKS, ORANGE, ROOT, VIOLET, bars, head, np, plt, rows, runs, save  # noqa: E402
 
-W.FIG = FIG = os.path.join(ROOT, "figures", "week4")
+W.FIG = FIG = os.path.join(ROOT, "figures", "category4")
 BASE = ["4.1", "4.2", "4.3", "4.4", "4.5", "4.6"]
 TWIN = {"4.1": "4.1_none", "4.2": "4.2_none", "4.3": "4.3_open", "4.4": "4.4_none", "4.5": "4.5_open", "4.6": "4.6_none"}
 TEXT = {"4.1": "light ramp\ncalm drivers", "4.2": "busy on-ramp\npeak, mixed", "4.3": "off-ramp queue\nreaches the road",

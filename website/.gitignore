@@ -21,7 +21,7 @@ __pycache__/
 /outputs/*
 !/outputs/README.md
 
-# Standalone Week 1 data
+# Standalone Category 1 data
 sumo-eskisehir-road/SUMO_outputs_full/outputs/
 # generated from those outputs by tools/build_animation.py (~35 MB per run)
 public/animations/

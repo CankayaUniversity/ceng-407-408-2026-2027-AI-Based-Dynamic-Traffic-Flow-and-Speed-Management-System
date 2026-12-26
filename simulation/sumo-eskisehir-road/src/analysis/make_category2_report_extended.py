@@ -1,8 +1,8 @@
-"""Week 2 (Category 2, accidents) — extended report with every summary figure interpreted.
+"""Category 2 (accidents) — extended report with every summary figure interpreted.
 
-    python3 src/analysis/make_week2_report_extended.py      -> Week2_accidents_extended_summary.pdf (project root)
+    python3 src/analysis/make_category2_report_extended.py      -> Category2_accidents_extended_summary.pdf (project root)
 
-make_week2_report.py writes the short version. Needs reportlab. Tables come from figures/week2/summary.csv.
+make_category2_report.py writes the short version. Needs reportlab. Tables come from figures/category2/summary.csv.
 """
 import csv
 import os
@@ -23,7 +23,7 @@ from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, Simpl
 
 ROOT = Path(__file__).resolve().parents[2]
 FIG = ROOT / "figures"
-OUT = ROOT / "Week2_accidents_extended_summary.pdf"
+OUT = ROOT / "Category2_accidents_extended_summary.pdf"
 
 ttf = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
 pdfmetrics.registerFont(TTFont("DV", str(ttf / "DejaVuSans.ttf")))
@@ -90,7 +90,7 @@ def figure(title, path, notes, max_h=15 * cm, lead=None):
 
 # ---------------------------------------------------------------- data
 S = defaultdict(dict)
-for r in csv.DictReader(open(FIG / "week2" / "summary.csv")):
+for r in csv.DictReader(open(FIG / "category2" / "summary.csv")):
     try:
         m = float(r["mean"])
     except ValueError:
@@ -140,7 +140,7 @@ st = []
 # --- cover / summary
 st += [
     P("Ankara Eskişehir Road Digital Twin", H0),
-    P("<b>Week 2 — Category 2: Accidents and lane closures</b><br/>Extended summary of the results and interpretation of the figures · "
+    P("<b>Category 2: Accidents and lane closures</b><br/>Extended summary of the results and interpretation of the figures · "
       "SUMO 1.28 · 21 scenarios × 10 seeds = 210 runs · 14 December 2026", BASE),
     Spacer(1, 6),
     P("What is this document about?", H1),
@@ -181,11 +181,11 @@ st += [
 ])
 
 # --- what is new
-st += [PageBreak(), P("1. What was added this week?", H1),
-       P("Week 1 (Category 1) had only normal traffic: 5 vehicle classes, no accidents, a 10 km map. "
-         "For Week 2 the model was extended in a separate copy (v2); the results of Week 1 were not touched."),
+st += [PageBreak(), P("1. What was added in this category?", H1),
+       P("Category 1 had only normal traffic: 5 vehicle classes, no accidents, a 10 km map. "
+         "For Category 2 the model was extended in a separate copy (v2); the results of Category 1 were not touched."),
        table([
-           ["Topic", "Week 1", "Week 2 (v2)"],
+           ["Topic", "Category 1", "Category 2 (v2)"],
            ["Vehicle classes", "5 classes: car 82%, motorcycle 4%, bus 4%, truck 6%, semi-trailer 4%",
             "<b>11 classes:</b> car, light commercial van, taxi, shuttle, dolmuş, motorcycle, courier, "
             "EGO bus, articulated bus, truck, semi-trailer (shares below)"],
@@ -313,7 +313,7 @@ st += [Spacer(1, 8), P("3. Results table (mean of 10 seeds)", H1),
        ]
 
 # --- figures
-W2 = FIG / "week2"
+W2 = FIG / "category2"
 st += [PageBreak(), P("4. Summary figures and their interpretation", H1)]
 st += figure("Figure 1 — What does a crash cost?", W2 / "1_crash_impact.png", [
     "<b>How to read:</b> Every colour is a closed lane; every dot one seed, the bar the mean of 10 seeds. "
@@ -454,7 +454,7 @@ st += [PageBreak(), P("6. First comparison with real data", H1),
     "<b>Peak hour (news source):</b> 1,850–2,100 veh/h/lane at Söğütözü, ~5,550–6,300 veh/h on 3 lanes. "
     "Our \"high\" demand is ~4,900–5,000 veh/h, i.e. a little below reality.",
 ]) + [P("<b>What does this mean?</b> The real peak demand and share of heavy vehicles seem slightly higher than ours. Both "
-        "lower the capacity and lengthen the queue. The queue and delay values of this week are therefore most likely "
+        "lower the capacity and lengthen the queue. The queue and delay values of this category are therefore most likely "
         "<b>below</b> reality: the results are on the cautious side. The relative results (which lane is worst, effect of curiosity, "
         "safety price of aggressive drivers) do not change direction because of this.", BOX)]
 
@@ -471,7 +471,7 @@ st += [P("7. Limitations", H1)] + bullets([
     "<b>Collision records:</b> SUMO writes a record in every step while two vehicles touch; moving collisions were therefore "
     "reported separately.",
     "<b>Near misses were measured</b> on 20% of the vehicles and only in the crash zone (memory limit); they cannot be compared directly "
-    "with the whole-road values of Week 1.",
+    "with the whole-road values of Category 1.",
     "<b>Teleporting:</b> In 2.5 and 2.6 SUMO removed 1–3 vehicles per run from the road because they were stuck for 10 min; negligible "
     "next to thousands of vehicles.",
     "<b>Car-following model Krauss:</b> It damps small disturbances; IDM/EIDM have not been tried in v2 yet.",
@@ -479,9 +479,9 @@ st += [P("7. Limitations", H1)] + bullets([
 st += [P("8. Next steps", H1)] + bullets([
     "Calibration of the model with the vehicle-class shares and speed distributions of KGM 2024; official request to ABB for the junction counts of the "
     "Sustainable Urban Mobility Plan.",
-    "Repeat Week 1 with the new vehicle mix; after the calibration rerun Weeks 1 and 2 with the same model in one "
-    "night (everything is automatic; Week 2 took ~5 hours with 4 parallel runs).",
-    "Week 3 (waiting for approval): aggressive merging from junctions and side roads into the main artery. The driver on the side road does not wait "
+    "Repeat Category 1 with the new vehicle mix; after the calibration rerun Categories 1 and 2 with the same model in one "
+    "night (everything is automatic; Category 2 took ~5 hours with 4 parallel runs).",
+    "Category 3 (waiting for approval): aggressive merging from junctions and side roads into the main artery. The driver on the side road does not wait "
     "politely but dives onto the main road at the first gap.",
 ])
 st += [P("Sources", H2), P(
@@ -496,13 +496,13 @@ def footer(canvas, doc):
     canvas.saveState()
     canvas.setFont("DV", 7.5)
     canvas.setFillColor(colors.HexColor("#777777"))
-    canvas.drawString(1.6 * cm, 1.0 * cm, "Eskişehir Road Digital Twin — Week 2: Accidents")
+    canvas.drawString(1.6 * cm, 1.0 * cm, "Eskişehir Road Digital Twin — Category 2: Accidents")
     canvas.drawRightString(A4[0] - 1.6 * cm, 1.0 * cm, f"page {doc.page}")
     canvas.restoreState()
 
 
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=1.6 * cm, rightMargin=1.6 * cm, topMargin=1.4 * cm,
-                        bottomMargin=1.6 * cm, title="Eskişehir Road — Week 2 accident scenarios, extended summary",
+                        bottomMargin=1.6 * cm, title="Eskişehir Road — Category 2 accident scenarios, extended summary",
                         author="SUMO Eskişehir Road project")
 doc.build(st, onFirstPage=footer, onLaterPages=footer)
 print("written", OUT, f"{os.path.getsize(OUT) / 1e6:.1f} MB")

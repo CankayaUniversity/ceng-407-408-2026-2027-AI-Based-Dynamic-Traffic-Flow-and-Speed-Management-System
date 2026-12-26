@@ -12,7 +12,7 @@
 #   ./run.sh check                                       every ramp and route really connects
 #   ./run.sh corridor 3.3 [--seed 1] [--controller rule] [--gui]     one Category 3 run
 #   ./run.sh phantom --seeds 10                          phantom jam experiment
-#   ./run.sh analyse week1|week2|sweep|idm               multi-seed analysis figures
+#   ./run.sh analyse category1|category2|sweep|idm               multi-seed analysis figures
 #
 # The simulation runs with the Flatpak SUMO Python (sumolib/traci), figures with the system Python (matplotlib).
 set -euo pipefail

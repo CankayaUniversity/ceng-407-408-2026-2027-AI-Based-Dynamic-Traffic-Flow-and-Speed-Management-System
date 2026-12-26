@@ -18,8 +18,8 @@ import pandas as pd
 import streamlit as st
 
 import labels
-import weekly
-from paths import OUTPUT_ROOTS, PLAYBACK_DIR, SCENARIOS_DIR, network_files, week_of
+import export_format
+from paths import OUTPUT_ROOTS, PLAYBACK_DIR, SCENARIOS_DIR, network_files, category_of
 
 RUN_FOLDER = re.compile(r"^(?P<control>[a-z]+)_s(?P<seed>\d+)$")
 
@@ -29,30 +29,30 @@ RUN_FOLDER = re.compile(r"^(?P<control>[a-z]+)_s(?P<seed>\d+)$")
 def discover_runs() -> pd.DataFrame:
     """Every run folder outputs/<scenario>/<control>_s<seed>/ that contains a manifest.json and its results."""
     rows = []
-    for week, root in OUTPUT_ROOTS.items():
+    for category, root in OUTPUT_ROOTS.items():
         for manifest in sorted(root.rglob("manifest.json")):
             folder = manifest.parent
             m = RUN_FOLDER.match(folder.name)
             if not m:
                 continue
             group = folder.parent.relative_to(root).as_posix()
-            if week_of(group) != week or not (folder / "run_summary.json").is_file():      # still being simulated
+            if category_of(group) != category or not (folder / "run_summary.json").is_file():      # still being simulated
                 continue
             position_s = 1 if (folder / "trajectories.csv.gz").is_file() or (folder / "fcd_1s.xml.gz").is_file() else (
-                10 if week >= 3 and (folder / "fcd.xml.gz").is_file() else 0)
+                10 if category >= 3 and (folder / "fcd.xml.gz").is_file() else 0)
             rows.append({
                 "run_key": folder.relative_to(root).as_posix(),
-                "week": week,
+                "category": category,
                 "group": group,
                 "control": m["control"],
                 "seed": int(m["seed"]),
                 "has_trajectories": bool(position_s), "position_s": position_s,
             })
-    df = pd.DataFrame(rows, columns=["run_key", "group", "control", "seed", "week", "has_trajectories", "position_s"])
+    df = pd.DataFrame(rows, columns=["run_key", "group", "control", "seed", "category", "has_trajectories", "position_s"])
     if df.empty:
         return df
     df["group_title"] = df["group"].map(group_title)
-    return df.sort_values(["week", "group", "control", "seed"], key=_natural_key).reset_index(drop=True)
+    return df.sort_values(["category", "group", "control", "seed"], key=_natural_key).reset_index(drop=True)
 
 
 def _natural_key(col: pd.Series) -> pd.Series:
@@ -97,8 +97,8 @@ def related_groups(group: str, groups: list[str]) -> list[str]:
     family = group.split("_")[0]
     same = [g for g in groups if g.split("_")[0] == family]
     same.sort(key=lambda g: (g != family, not g.endswith(("_vsl", "_pred"))))
-    week = [g for g in groups if week_of(g) == week_of(group)]
-    return list(dict.fromkeys([group, *same, *week]))[:3]
+    category = [g for g in groups if category_of(g) == category_of(group)]
+    return list(dict.fromkeys([group, *same, *category]))[:3]
 
 
 def run_label(run_key: str, with_scenario: bool = True) -> str:
@@ -111,7 +111,7 @@ def run_label(run_key: str, with_scenario: bool = True) -> str:
 
 
 def run_dir(run_key: str) -> Path:
-    return OUTPUT_ROOTS[week_of(run_key)] / run_key
+    return OUTPUT_ROOTS[category_of(run_key)] / run_key
 
 
 def playback_run(group: str) -> str | None:
@@ -132,7 +132,7 @@ def run_files(run_key: str) -> dict[str, bool]:
 @st.cache_data(show_spinner=False)
 def load_manifest(run_key: str) -> dict:
     with open(run_dir(run_key) / "manifest.json", encoding="utf-8") as f:
-        return weekly.normalize_manifest(json.load(f))
+        return export_format.normalize_manifest(json.load(f))
 
 
 @st.cache_data(show_spinner=False)
@@ -141,7 +141,7 @@ def load_run_summary(run_key: str) -> dict | None:
     if not p.exists():
         return None
     with open(p, encoding="utf-8") as f:
-        return weekly.normalize_summary(json.load(f))
+        return export_format.normalize_summary(json.load(f))
 
 
 @st.cache_data(show_spinner=False)
@@ -299,7 +299,7 @@ def load_network(net_path: str) -> Network:
 def load_segments(seg_path: str) -> pd.DataFrame:
     with open(seg_path, encoding="utf-8") as f:
         data = json.load(f)
-    return weekly.segments(data)
+    return export_format.segments(data)
 
 
 def network_for_run(run_key: str) -> tuple[Network, pd.DataFrame]:
@@ -559,7 +559,7 @@ def load_all_summaries() -> pd.DataFrame:
         s = load_run_summary(r.run_key) or {}
         c = run_config(r.run_key)
         rows.append({
-            "run_key": r.run_key, "week": r.week, "scenario": r.group, "scenario_title": r.group_title, "seed": r.seed,
+            "run_key": r.run_key, "category": r.category, "scenario": r.group, "scenario_title": r.group_title, "seed": r.seed,
             "control": labels.CONTROL.get(c.control, c.control),
             "demand": labels.demand_text(c.demand, c.demand_levels, c.demand_curve),
             "drivers": labels.driver_text(c.drivers),

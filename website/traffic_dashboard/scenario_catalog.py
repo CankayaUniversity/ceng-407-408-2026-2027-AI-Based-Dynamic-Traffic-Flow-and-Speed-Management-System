@@ -13,7 +13,7 @@ import streamlit as st
 
 import data_loading as dl
 import labels
-from paths import WEEKS, week_of
+from paths import CATEGORIES, category_of
 
 # English versions of each scenario's test_amaci (purpose) from sumo-eskisehir-road/scenarios/*.json.
 PURPOSE = {
@@ -58,7 +58,7 @@ def _drivers(senaryo: dict) -> str:
 
 
 def demand_change(scenario: dict) -> str:
-    """Week 5: how the demand changes during the run, from the recorded demand_curve ([[second, factor], ...])."""
+    """Category 5: how the demand changes during the run, from the recorded demand_curve ([[second, factor], ...])."""
     curve = scenario.get("demand_curve")
     if not curve:
         return "constant"
@@ -97,7 +97,7 @@ def catalogue() -> pd.DataFrame:
         rows.append({
             "scenario": group,
             "title": dl.group_title(group),
-            "category": f"Week {week_of(group)} · {WEEKS[week_of(group)]}",
+            "category": f"Category {category_of(group)} · {CATEGORIES[category_of(group)]}",
             "purpose": PURPOSE.get(group, PURPOSE["sweep"] if group.startswith("sweep/") else s.get("test_amaci", "")),
             "demand_level": _demand_level(c),
             "Demand": labels.demand_text(c.demand, c.demand_levels, c.demand_curve),

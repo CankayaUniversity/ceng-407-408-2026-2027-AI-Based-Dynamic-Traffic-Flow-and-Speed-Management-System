@@ -57,6 +57,6 @@
     "enabled": false,
     "below_kmh": 40,
     "extra_kmh": 15,
-    "_about": "motorcycles ride past the queue on a 1 m strip (src/filtering.py, src/build_filter_lane.py). Off in Week 3, used from Week 4 on."
+    "_about": "motorcycles ride past the queue on a 1 m strip (src/filtering.py, src/build_filter_lane.py). Off in Category 3, used from Category 4 on."
   }
 }

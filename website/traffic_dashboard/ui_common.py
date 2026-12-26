@@ -13,7 +13,7 @@ import labels
 import map_layers as ml
 import metrics as mt
 from geo import Georef, detect_georef
-from paths import WEEKS, week_of
+from paths import CATEGORIES, category_of
 
 NOTICE = "SUMO simulation data · Not live traffic."
 PHASE_FILL = {"Warm-up": "rgba(100,116,139,0.10)", "Drain": "rgba(100,116,139,0.10)"}
@@ -90,15 +90,15 @@ def header(title: str, ctx: Ctx | None = None, subtitle: str | None = None) -> N
     st.title(title, anchor=False)
     if ctx is not None:
         c = ctx.cfg
-        week = week_of(ctx.run_key)
+        category = category_of(ctx.run_key)
         if title == "Overview":
-            counts = runs.groupby("week").size().to_dict()
+            counts = runs.groupby("category").size().to_dict()
             def switch(w):
-                st.session_state._pending_run = st.session_state.week_defaults[w]
+                st.session_state._pending_run = st.session_state.category_defaults[w]
 
             for col, (w, n) in zip(st.columns(len(counts), gap="small"), counts.items()):
-                col.button(f"{w} · {WEEKS[w]}", help=f"{n} runs", key=f"week_{w}", width="stretch",
-                           type="primary" if week == w else "secondary", on_click=switch, args=(w,))
+                col.button(f"{w} · {CATEGORIES[w]}", help=f"{n} runs", key=f"category_{w}", width="stretch",
+                           type="primary" if category == w else "secondary", on_click=switch, args=(w,))
         group = ctx.run_key.rsplit("/", 1)[0]
         control = labels.CONTROL.get(c.control, c.control)
         title_text = dl.group_title(group)

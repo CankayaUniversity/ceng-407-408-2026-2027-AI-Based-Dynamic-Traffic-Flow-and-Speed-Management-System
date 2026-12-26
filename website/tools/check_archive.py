@@ -1,4 +1,4 @@
-"""Validate the recorded SUMO weeks from the website directory without starting SUMO."""
+"""Validate the recorded SUMO categories from the website directory without starting SUMO."""
 from __future__ import annotations
 
 import argparse
@@ -38,7 +38,7 @@ def main() -> None:
     args = parser.parse_args()
     runs = dl.discover_runs()
     assert runs.run_key.is_unique
-    counts = runs.groupby("week").size().to_dict()
+    counts = runs.groupby("category").size().to_dict()
     assert not count_problem(counts), count_problem(counts)
     five = counts.get(5, 0)
     assert runs.position_s.value_counts().to_dict() == {1: 27 + five, 10: 443, 0: 277}

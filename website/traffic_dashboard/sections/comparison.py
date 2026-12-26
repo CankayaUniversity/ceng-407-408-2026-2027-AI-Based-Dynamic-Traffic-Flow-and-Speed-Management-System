@@ -55,8 +55,8 @@ def render() -> None:
     if sub.empty:
         st.warning("The selected scenarios share no run number. Turn off 'Same run numbers only' to compare all runs.")
         return
-    if sub["week"].nunique() > 1:
-        st.caption("Road layouts, measurement windows and reported metrics vary by week. Missing results stay blank.")
+    if sub["category"].nunique() > 1:
+        st.caption("Road layouts, measurement windows and reported metrics vary by category. Missing results stay blank.")
     st.caption(f"Run numbers used: {', '.join(map(str, sorted(sub['seed'].unique())))}"
                + (" (shared by every selected scenario)." if paired else " (all recorded runs; not paired).")
                + " Values are entire-run summaries from each run's run_summary.json "

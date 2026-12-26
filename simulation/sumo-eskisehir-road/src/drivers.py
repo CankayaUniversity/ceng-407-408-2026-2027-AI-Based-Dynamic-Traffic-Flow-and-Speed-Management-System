@@ -141,7 +141,7 @@ def incident_behaviour(profile=None, heavy=None, distracted=False):
     return {"rubberneck_share": round(share, 3), "merge_warning_m": src["merge_warning_m"],
             "filming": bool(distracted)}
 
-# (Week 3) MERGING FROM SIDE ROADS ("boşluk bulduğu gibi girer"). SUMO's default minor-road driver waits politely for a
+# (Category 3) MERGING FROM SIDE ROADS ("boşluk bulduğu gibi girer"). SUMO's default minor-road driver waits politely for a
 # clear gap, so a ramp locks up while the main road flows past. On the Eskişehir Road nobody waits like that: every
 # profile, the calm one included, takes the first usable gap, and in slow traffic pushes its nose in so that the main
 # road has to let it in. ASSUMPTION (direction from field experience of the team; no Turkish gap data in seconds found).

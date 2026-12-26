@@ -1,6 +1,6 @@
-"""Week 5 (Category 5, demand that changes over time) — results paper with every figure interpreted.
-    python3 src/analysis/make_week5_report.py      -> Week5_changing_demand_results_paper.pdf (project root)
-Needs reportlab. Values come from figures/week5/*.csv."""
+"""Category 5 (demand that changes over time) — results paper with every figure interpreted.
+    python3 src/analysis/make_category5_report.py      -> Category5_changing_demand_results_paper.pdf (project root)
+Needs reportlab. Values come from figures/category5/*.csv."""
 import csv
 import os
 import sys
@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from report_style import (A4, BOX, FIG, H0, H1, ROOT, SMALL, P, PageBreak, SimpleDocTemplate, Spacer, bullets, cm,  # noqa: E402
                           colors, figure, table)
 
-OUT = ROOT / "Week5_changing_demand_results_paper.pdf"
-F5 = FIG / "week5"
+OUT = ROOT / "Category5_changing_demand_results_paper.pdf"
+F5 = FIG / "category5"
 
 
 def read(name):
@@ -67,10 +67,10 @@ for c, t in TW.items():
 
 st = [
     P("Ankara Eskişehir Road Digital Twin", H0),
-    P("<b>Week 5 — Category 5: Traffic that changes over time</b><br/>Results paper, interpretation of the figures and limitations · SUMO 1.28 · "
+    P("<b>Category 5: Traffic that changes over time</b><br/>Results paper, interpretation of the figures and limitations · SUMO 1.28 · "
       "236 runs · 26 December 2026"),
-    Spacer(1, 6), P("What did we ask this week?", H1),
-    P("In the earlier weeks the traffic entering the road was mostly constant. This week we studied <b>how traffic changes over time</b>: the morning rise, the "
+    Spacer(1, 6), P("What did we ask in this category?", H1),
+    P("In the earlier categories the traffic entering the road was mostly constant. Here we studied <b>how traffic changes over time</b>: the morning rise, the "
       "evening fall, vehicles arriving in platoons, a mass return after a short interruption, and a road that is full in one direction and empty in the other. We also "
       "checked whether the speed control responds to these changes in time, without lasting too long, and stably. The runs use the <b>new map</b>: "
       "Ümitköy – Konya Yolu, seven junctions, four lanes per direction."),
@@ -92,7 +92,7 @@ st = [
     "<b>The directions are independent (5.5).</b> The control never lowered a limit in the empty direction. This is the wanted behaviour.",
     f"<b>The control smooths the driving but makes trips longer.</b> In the scenarios with mixed drivers hard braking changed by {brakes('5.3_vsl')} to "
     f"{brakes('5.5_vsl')} with the simple rule. Near misses did not fall in any scenario.",
-    "<b>Correction of the measure:</b> the delay is now computed against the legal limit (82 km/h). This also changes the control results of Weeks 3 and 4 "
+    "<b>Correction of the measure:</b> the delay is now computed against the legal limit (82 km/h). This also changes the control results of Categories 3 and 4 "
     "(section 5).",
     "SUMO removed no vehicle from the road in any of the 236 runs; the 100 controlled runs contain no violation of the safety rules.",
 ])
@@ -188,9 +188,9 @@ def old(c, k):
     return f"{n(a)} → {n(b)}" + ("" if sure else " (not certain)")
 
 
-st += [PageBreak(), P("5. Correction of the measure: control results of Weeks 3 and 4", H1),
+st += [PageBreak(), P("5. Correction of the measure: control results of Categories 3 and 4", H1),
        P("SUMO's delay measure (timeLoss) counts from <b>the limit shown on the sign at that moment</b>. When the control lowers the limit from 82 to 60, driving at 60 does "
-         "not count as delay; the slowdown caused by the control itself is invisible. The papers of Weeks 3 and 4 used this measure. We recomputed the same recorded trips "
+         "not count as delay; the slowdown caused by the control itself is invisible. The papers of Categories 3 and 4 used this measure. We recomputed the same recorded trips "
          "against the legal limit:"), Spacer(1, 4),
        table([["Scenario", "Measure in the papers (s)", "Against the legal limit (s)"]] +
              [[l, old(c, "sumo_time_loss"), old(c, "against_legal_limit")] for c, l in (
@@ -198,7 +198,7 @@ st += [PageBreak(), P("5. Correction of the measure: control results of Weeks 3 
                  ("4.5_vsl", "4.5 three lanes to two"), ("4.6_vsl", "4.6 sudden surge"), ("4.6_pred", "4.6 predictive"))],
              [5.5, 5.0, 5.0], align_left_cols=(0,)), Spacer(1, 4),
        P("So the result \"the control reduces the delay by 4–22%\" does not hold for the trip time: none shows a certain gain, and five show a certain loss. Collisions and "
-         "near misses are not affected by this correction. The papers of Weeks 3 and 4 keep their original numbers and carry a correction note. 4.4 is not in the table because "
+         "near misses are not affected by this correction. The papers of Categories 3 and 4 keep their original numbers and carry a correction note. 4.4 is not in the table because "
          "the control hardly acted there."),
        P("6. Example run: 5.5, seed 1", H1)]
 st += figure("Overview", FIG / "5.5" / "uncontrolled_s1" / "1_overview.png", [
@@ -208,7 +208,7 @@ st += figure("Overview", FIG / "5.5" / "uncontrolled_s1" / "1_overview.png", [
 st += [PageBreak(), P("7. Limitations", H1)] + bullets([
     "<b>No real hourly count.</b> The rise and fall curves, side-road volumes and exit shares are assumptions.",
     "<b>The new map is simplified:</b> four lanes everywhere. The position of the Türkan Saylan junction, the acceleration lanes and the signal times are partly assumptions.",
-    "<b>Not directly comparable with Weeks 1–4:</b> the map and the definition of delay changed. Every scenario is compared with its own twin.",
+    "<b>Not directly comparable with Categories 1–4:</b> the map and the definition of delay changed. Every scenario is compared with its own twin.",
     "<b>The scenario plan asks for four control approaches,</b> three are here: no control, simple rule, predictive rule. GNN forecast and MARL do not exist yet.",
     "<b>All drivers follow the limit</b> by assumption.",
     "<b>5.4 was run at medium volume,</b> because with calm drivers the road jammed at a higher volume even without the interruption.",
@@ -216,7 +216,7 @@ st += [PageBreak(), P("7. Limitations", H1)] + bullets([
     "<b>Collisions</b> are contact records of SUMO; for comparison, not absolute numbers.",
 ])
 st += [P("8. Dataset", H1)] + bullets([
-    "<b>dataset_category5.csv.gz:</b> 876,960 rows, 236 runs; one row is one minute of one segment, same columns as Weeks 3 and 4. Split by seed "
+    "<b>dataset_category5.csv.gz:</b> 876,960 rows, 236 runs; one row is one minute of one segment, same columns as Categories 3 and 4. Split by seed "
     "(1–7 training, 8 validation, 9–10 test).",
     "2.8% of the rows are congested 5 minutes later: the model will need a weighted loss or sampling.",
     "Baseline (test seeds): assuming \"nothing changes\", the error of the speed 5 minutes ahead is 3.72 km/h. The forecast model must beat this.",
@@ -228,12 +228,12 @@ def footer(canvas, doc):
     canvas.saveState()
     canvas.setFont("DV", 7.5)
     canvas.setFillColor(colors.HexColor("#777777"))
-    canvas.drawString(1.6 * cm, 1.0 * cm, "Eskişehir Road Digital Twin — Week 5: Traffic that changes over time")
+    canvas.drawString(1.6 * cm, 1.0 * cm, "Eskişehir Road Digital Twin — Category 5: Traffic that changes over time")
     canvas.drawRightString(A4[0] - 1.6 * cm, 1.0 * cm, f"page {doc.page}")
     canvas.restoreState()
 
 
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=1.6 * cm, rightMargin=1.6 * cm, topMargin=1.4 * cm, bottomMargin=1.6 * cm,
-                        title="Eskişehir Road — Week 5 results paper", author="SUMO Eskişehir Road project")
+                        title="Eskişehir Road — Category 5 results paper", author="SUMO Eskişehir Road project")
 doc.build(st, onFirstPage=footer, onLaterPages=footer)
 print("written", OUT, f"{os.path.getsize(OUT) / 1e6:.1f} MB")

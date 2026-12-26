@@ -7,7 +7,7 @@ Driving behaviour (following distance, lane changing, speed relative to the limi
 Class ids contain no underscore: vType ids are built as <class>_<profile>[_distracted|_reckless] and the
 analysis reads the class back with vtype.split("_")[0].
 
-Vehicle mix (v2, 13 Dec 2026): defaults.json -> vehicle_mix. Week 1 used five classes (car, motorcycle,
+Vehicle mix (v2, 13 Dec 2026): defaults.json -> vehicle_mix. Category 1 used five classes (car, motorcycle,
 bus, truck, semi-trailer). v2 adds the classes that are clearly present on the Eskişehir Road but were
 missing: light commercial vans, taxis, personnel/student shuttles (servis), dolmuş minibuses, courier
 motorcycles and articulated city buses. Shares and sources: docs/vehicle_and_driver_model.md.

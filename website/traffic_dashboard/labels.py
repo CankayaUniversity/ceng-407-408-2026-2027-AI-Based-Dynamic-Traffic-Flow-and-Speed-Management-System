@@ -127,7 +127,7 @@ def vehicle_class(vtype: str) -> str:
 
 
 def demand_text(demand: dict, levels: dict, curve: dict | None = None) -> str:
-    """curve: Week 5, the demand_curve of the scenario ({east, west: [[second, factor], ...], pulse})."""
+    """curve: Category 5, the demand_curve of the scenario ({east, west: [[second, factor], ...], pulse})."""
     parts = []
     for d in ("dogu", "bati"):
         lvl = demand.get(d)

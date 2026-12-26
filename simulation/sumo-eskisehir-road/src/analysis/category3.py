@@ -1,6 +1,6 @@
 """
-WEEK 3 FIGURES (Category 3: junctions and side roads)      python3 src/analysis/week3.py
--> figures/week3/*.png, summary.csv, day_profile.csv, sweep.csv and figures/<scenario>/<run>_s1/*.png
+CATEGORY 3 FIGURES (junctions and side roads)      python3 src/analysis/category3.py
+-> figures/category3/*.png, summary.csv, day_profile.csv, sweep.csv and figures/<scenario>/<run>_s1/*.png
 """
 import csv
 import glob
@@ -19,7 +19,7 @@ import numpy as np  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-OUT, FIG = os.environ.get("SIM_OUTPUTS", os.path.join(ROOT, "outputs")), os.path.join(ROOT, "figures", "week3")
+OUT, FIG = os.environ.get("SIM_OUTPUTS", os.path.join(ROOT, "outputs")), os.path.join(ROOT, "figures", "category3")
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED = ("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac",
                                                            "#008a17", "#6a4ce2", "#ec4647")
 GREY, INK, INK2 = "#b9b9b5", "#191919", "#666666"
@@ -117,7 +117,7 @@ def map_figure():
     ax.plot([x0, x0 + 1], [y0, y0], color=INK, lw=2)
     ax.text(x0 + 0.5, y0 + 0.05, "1 km", ha="center", fontsize=9)
     n_in = sum(r["kind"] == "in" for r in COR["ramps"])
-    head(fig, "The Week 3 road: real junctions and side roads",
+    head(fig, "The Category 3 road: real junctions and side roads",
          f"{n_in} joining roads and {len(COR['ramps']) - n_in} exits with the geometry and lane counts of OpenStreetMap; "
          "every joining road keeps the real road behind it, so its queue is visible.", 0.97)
     save(fig, "0_map.png")

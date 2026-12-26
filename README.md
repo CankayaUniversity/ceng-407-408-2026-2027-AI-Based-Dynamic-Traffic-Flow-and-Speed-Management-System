@@ -141,7 +141,7 @@ Viewing the results requires Python and Node.js. SUMO is needed only to run new 
 
 1. Install [Python 3.11 or later](https://www.python.org/downloads/) and [Node.js 24 LTS](https://nodejs.org/).
 2. Clone the repository into a short path such as `C:\traffic`.
-3. [Download the four-week SUMO ZIP from Google Drive](https://drive.google.com/drive/folders/1lcx9uZGRGfoAZlzso9htaSYAHnhKGu3b?usp=drive_link) and extract it into [website/outputs/](website/outputs/README.md).
+3. [Download the SUMO ZIP of Categories 1–4 from Google Drive](https://drive.google.com/drive/folders/1lcx9uZGRGfoAZlzso9htaSYAHnhKGu3b?usp=drive_link) and extract it into [website/outputs/](website/outputs/README.md).
 4. Open `website/setup.bat` once. Then open `website/start-site.bat` to launch the [dashboard](http://localhost:5173/simulation/).
 5. Keep the launcher window open while using the site. Use `website/stop-site.bat` to stop it.
 
@@ -159,7 +159,7 @@ The [installation guide](website/README.md) covers other platforms, disk space a
 - **Vehicle playback** uses 1-second trajectories in 263 runs (all 236 of Category 5) and 10-second lane positions in 443 runs. The other 277 runs show segment speeds. You can turn interpolation off to view only recorded positions.
 - **Readable scenario names:** scenarios are named from their settings, e.g. *Busy traffic, mixed drivers (20% aggressive), sudden braking (1.7)*.
 - **Works offline:** the map (OpenStreetMap data around Eskişehir Road), the map libraries (MapLibre GL, deck.gl) and the fonts are part of the repository, so the website and the dashboard need no internet connection when they run.
-- **Storage** for the four-week ZIP is about 26.9 GB. Extracted files use about 36.9 GB. The locally generated vehicle replays use up to about 5 GB for this archive. Category 5 needs about 50 GB more with its replays. Git excludes both the raw data and the replay cache.
+- **Storage** for the ZIP of Categories 1–4 is about 26.9 GB. Extracted files use about 36.9 GB. The locally generated vehicle replays use up to about 5 GB for this archive. Category 5 needs about 50 GB more with its replays. Git excludes both the raw data and the replay cache.
 
 ## Traffic Simulation
 

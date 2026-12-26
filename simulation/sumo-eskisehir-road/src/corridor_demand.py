@@ -167,7 +167,7 @@ def _split(d, s, dest, q, main, post, coll, index):
 
 
 def type_xml(sc):
-    """vTypes of Weeks 1-2 plus the merging behaviour of the driver profile (drivers.MERGE)."""
+    """vTypes of Categories 1-2 plus the merging behaviour of the driver profile (drivers.MERGE)."""
     forced = sc.get("merge_behaviour", "forced") == "forced"
     lines = ['    <vTypeDistribution id="mix">']
     for vid, p, d, prm, _ in base.type_mix(sc):

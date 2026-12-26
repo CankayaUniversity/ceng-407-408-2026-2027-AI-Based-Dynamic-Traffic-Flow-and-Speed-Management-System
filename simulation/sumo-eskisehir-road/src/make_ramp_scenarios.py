@@ -14,7 +14,7 @@ WEAVE_W = ("4617601", "234927859")                        # join km 2.52, exit k
 def put(code, name, main, side, drivers, **kw):
     d = {"code": code, "name": name, "category": 4, "category_name": "Ramps: merging, leaving, weaving, lane drop",
          "demand": both(main), "side_demand": both(side), "drivers": drivers, "events": [],
-         # off in corridor_defaults.json (Week 3 was simulated without it), on in every Category 4 scenario
+         # off in corridor_defaults.json (Category 3 was simulated without it), on in every Category 4 scenario
          "filtering": {"enabled": True, "below_kmh": 40, "extra_kmh": 15}}
     d.update(kw)
     path = os.path.join(OUT, code + ".json")

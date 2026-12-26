@@ -1,7 +1,7 @@
 """
 DETAILED FIGURES OF ONE CORRIDOR RUN (Categories 3, 4 and 5)
     python3 src/analysis/run_figures.py 3.3 3.5_open_vsl ...      -> figures/<scenario>/<run>_s1/2_*.png ... 8_*.png
-(1_overview.png comes from week3.py / week4.py / week5.py)
+(1_overview.png comes from category3.py / category4.py / category5.py)
 Time window, road length and interchange names come from the run; from map version 2 on, delay is measured against the legal limit.
 """
 import csv
@@ -17,7 +17,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from week3 import (AQUA, BLUE, DIRN, GREY, INK, INK2, MARKS, ORANGE, OUT, ROOT, SPEED, VIOLET, YELLOW, head, plt,  # noqa: E402
+from category3 import (AQUA, BLUE, DIRN, GREY, INK, INK2, MARKS, ORANGE, OUT, ROOT, SPEED, VIOLET, YELLOW, head, plt,  # noqa: E402
                    rows)
 from corridor_metrics import free_times  # noqa: E402
 
@@ -51,8 +51,8 @@ class Run:
         self.m0, self.m1 = self.t0 // 60, self.t1 // 60
         self.length, self.marks, self.dirn = 8.9, MARKS, DIRN
         if self.v2:
-            import week5
-            self.length, self.marks, self.dirn = max(week5.LENGTH.values()), week5.MARKS, week5.DIRN
+            import category5
+            self.length, self.marks, self.dirn = max(category5.LENGTH.values()), category5.MARKS, category5.DIRN
         self.bins = int(np.ceil(self.length * 2))
         self.km, self.strip = {}, set()
         for s in self.cor["segments"]:

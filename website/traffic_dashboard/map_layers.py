@@ -147,7 +147,7 @@ def cell_paths(net: Network, segments: pd.DataFrame, cells: pd.DataFrame, geo: G
     """Geometry of the 100 m detector cells (cells.json): cut from each edge's centre line by km position."""
     shapes = dict(zip(net.edges["id"], net.edges["shape"]))
     if "edge_start_m" in segments:
-        # Weeks 3/4 measure snapshots on a continuous 100 m grid. Split a
+        # Categories 3/4 measure snapshots on a continuous 100 m grid. Split a
         # cell across boundaries so each piece follows the correct edge.
         pieces = []
         for s in segments.itertuples():

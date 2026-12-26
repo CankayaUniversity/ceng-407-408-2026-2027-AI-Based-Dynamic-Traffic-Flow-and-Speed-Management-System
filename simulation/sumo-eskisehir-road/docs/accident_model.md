@@ -1,8 +1,8 @@
-# Accident Model — Category 2 (Week 2)
+# Accident Model — Category 2
 
 *Code: `src/events.py` (class `Accident`), `src/make_accident_scenarios.py` (scenario files),
 `src/analysis/metrics.py` (`accident_metrics`), `src/analysis/plots.py` (`11_accident.png`),
-`src/analysis/multi_run.py week2` (10-seed figures)*
+`src/analysis/multi_run.py category2` (10-seed figures)*
 
 All numbers are **ASSUMPTIONS** unless a source is given.
 
@@ -74,7 +74,7 @@ sideways inside the lane, half-block the open lanes, and every lane stops (0 km/
 merge logic of ours and with reduced lateral freedom for cars. This is a model artefact, not traffic. With the
 standard lane-change model (LC2013) traffic passes the scene at 25–30 km/h, which is realistic, and runs are about
 2× faster. **Price:** motorcycles and couriers cannot filter between lanes in Category 2; they behave like narrow
-cars. Week-1 runs keep the sublane model on.
+cars. Category-1 runs keep the sublane model on.
 
 ## 7. Measures (`run_summary.json`, `acc_*`)
 
@@ -92,7 +92,7 @@ cars. Week-1 runs keep the sublane model on.
 | `acc_merge_requests`, `acc_merges`, `acc_late_merge_share`, `acc_median_merge_dist_m` | lane changes out of the blocked lane within 450 m of the scene; late = last 50 m |
 | `acc_near_ttc_events`, `acc_near_collisions` | conflicts (TTC < 1.5 s) and collision records within 1 km before the scene |
 
-Extra delay vs. twin (in `figures/week2/summary.csv`): `east_total_time_loss_h(crash) − east_total_time_loss_h(twin)`,
+Extra delay vs. twin (in `figures/category2/summary.csv`): `east_total_time_loss_h(crash) − east_total_time_loss_h(twin)`,
 the same for west = opposite direction.
 
 Timelines: `accident_timeline.csv` (every 10 s: queue, upstream speed, scene speed, opposite scene speed, opposite

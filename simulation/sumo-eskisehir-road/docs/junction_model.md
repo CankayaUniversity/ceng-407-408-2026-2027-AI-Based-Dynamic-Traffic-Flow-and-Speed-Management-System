@@ -57,11 +57,11 @@ These values are assumptions (`MERGE` in `src/drivers.py`). SUMO's default is a 
 
 ## Motorcycles
 
-Motorcycles (3%) and couriers (1.5%) are in the traffic, but in Week 3 they queue like cars: they do not ride between the lanes.
+Motorcycles (3%) and couriers (1.5%) are in the traffic, but in Category 3 they queue like cars: they do not ride between the lanes.
 SUMO's sublane model would allow it but locks this road artificially (tested on the peak hour, 30 min, seed 1: delay 193 →
 380–679 s, moving collisions 27 → 193–4,389). A working solution (a 1 m strip only motorcycles may use: `src/filtering.py`,
 `src/build_filter_lane.py`) is ready but switched off here (`"filtering"` in `scenarios/corridor_defaults.json`); it is used from
-Week 4 on. In six test runs it made motorcycles 3–7 km/h faster than cars inside the queue.
+Category 4 on. In six test runs it made motorcycles 3–7 km/h faster than cars inside the queue.
 
 ## Scenarios
 

@@ -1,8 +1,8 @@
-"""Week 3 (Category 3, junctions and side roads) — results paper with every figure interpreted.
+"""Category 3 (junctions and side roads) — results paper with every figure interpreted.
 
-    python3 src/analysis/make_week3_report.py      -> Week3_junctions_results_paper.pdf (project root)
+    python3 src/analysis/make_category3_report.py      -> Category3_junctions_results_paper.pdf (project root)
 
-Needs reportlab. Table values come from figures/week3/summary.csv.
+Needs reportlab. Table values come from figures/category3/summary.csv.
 """
 import csv
 import os
@@ -23,7 +23,7 @@ from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, Simpl
 
 ROOT = Path(__file__).resolve().parents[2]
 FIG = ROOT / "figures"
-OUT = ROOT / "Week3_junctions_results_paper.pdf"
+OUT = ROOT / "Category3_junctions_results_paper.pdf"
 
 ttf = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
 pdfmetrics.registerFont(TTFont("DV", str(ttf / "DejaVuSans.ttf")))
@@ -89,7 +89,7 @@ def figure(title, path, notes, max_h=15 * cm, lead=None):
 
 
 # ---------------------------------------------------------------- data
-F3 = FIG / "week3"
+F3 = FIG / "category3"
 S = defaultdict(dict)
 for r in csv.DictReader(open(F3 / "summary.csv")):
     S[r["scenario"]][r["measure"]] = float(r["mean"])
@@ -116,16 +116,16 @@ def results_table():
 
 CORRECTION = ("<b>Correction (26 December 2026):</b> the delay in this paper is SUMO's timeLoss, which counts from the limit shown at that moment. For the runs "
               "<b>with speed control</b> it hides the slowdown caused by the lowered limits. Measured against the legal limit the control saves nothing in 3.3 (557 → 554 s, "
-              "not certain) and costs 32 s in the peak hour (351 → 383 s); see the Week 5 paper, section 5. Runs without control, collisions and near misses are not affected.")
+              "not certain) and costs 32 s in the peak hour (351 → 383 s); see the Category 5 paper, section 5. Runs without control, collisions and near misses are not affected.")
 
 # ---------------------------------------------------------------- story
 st = [
     P("Ankara Eskişehir Road Digital Twin", H0),
-    P("<b>Week 3 — Category 3: Junctions and side roads</b><br/>Results paper, interpretation of the figures and limitations · SUMO 1.28 · "
+    P("<b>Category 3: Junctions and side roads</b><br/>Results paper, interpretation of the figures and limitations · SUMO 1.28 · "
       "205 runs · 20 December 2026, correction note 26 December 2026"),
     Spacer(1, 6),
-    P("What did we ask this week?", H1),
-    P("The first two weeks had only the main road. This week the <b>real junctions and side roads</b> between Ümitköy and Söğütözü were added: 27 entries and "
+    P("What did we ask in this category?", H1),
+    P("The first two categories had only the main road. In Category 3 the <b>real junctions and side roads</b> between Ümitköy and Söğütözü were added: 27 entries and "
       "27 exits in both directions together. Questions: <b>When does traffic jam? How did it develop in the simulation? What is the solution? What changes if we "
       "divide the road into segments and give every segment its own speed?</b>"),
     Spacer(1, 5),
@@ -154,7 +154,7 @@ st += figure("Map — real junctions and side roads", F3 / "0_map.png", [
 st += bullets([
     "<b>Runs:</b> 13 scenarios × 10 seeds, a whole day from 06:00 to 22:00 × 3 seeds, 24 combinations of main-road and side-road volume × 3 seeds.",
     "<b>Twin:</b> every scenario has a partner run with the same seed but without the effect under study. The difference is the cost of that effect.",
-    "<b>From the earlier weeks:</b> 11 vehicle classes, calm / normal / aggressive drivers, rule-breaking heavy vehicles, drivers on the phone, "
+    "<b>From the earlier categories:</b> 11 vehicle classes, calm / normal / aggressive drivers, rule-breaking heavy vehicles, drivers on the phone, "
     "measurement of near misses and collisions.",
     "<b>Drivers do not wait when merging:</b> they use the acceleration lane and take the first gap; at the end of the lane they alternate like a "
     "zip. A driver stuck in the wrong lane forces their way in after a few seconds or misses the exit and drives on.",
@@ -242,12 +242,12 @@ st += figure("3.6 — sudden surge from a side road", FIG / "3.6" / "uncontrolle
     "The surge starts in minute 25. The congestion stays within a few hundred metres and dissolves by itself, because the rest of the road has spare capacity.",
 ], max_h=9 * cm)
 st += [PageBreak(), P("8. Limitations", H1)] + bullets([
-    "<b>No ramp count.</b> The side-road volumes and exit shares are assumptions. This week showed that they determine the result most; the most valuable "
+    "<b>No ramp count.</b> The side-road volumes and exit shares are assumptions. This category showed that they determine the result most; the most valuable "
     "next step is to find a real junction count (ABB).",
     "<b>The hourly shape of the day is an assumption.</b> The times are only as right as this assumption.",
     "<b>Acceleration lanes</b> (180 m) and the zip merge at their end are assumptions where the map has none.",
     "<b>Motorcycles do not filter.</b> They are in the traffic (3% motorcycles, 1.5% couriers) but wait like cars in the queue instead of passing between the vehicles. "
-    "SUMO's built-in solution locks this road artificially. A working solution was prepared and is used from Week 4 on.",
+    "SUMO's built-in solution locks this road artificially. A working solution was prepared and is used from Category 4 on.",
     "<b>No traffic lights, stops, pedestrians or accidents.</b> Vehicles from the side roads arrive at random, not in groups released by a signal; buses and dolmuş do not stop.",
     "<b>A few vehicles wait very long.</b> In the busiest one-hour runs a vehicle can stand up to 10 minutes in front of a fork, up to 14 in the whole-day run. "
     "In 3.3 2.6% of the drivers miss their exit. SUMO removed 0–3 stuck vehicles in the one-hour runs and 7–29 in the whole-day runs.",
@@ -259,7 +259,7 @@ st += [PageBreak(), P("8. Limitations", H1)] + bullets([
 st += [P("9. Dataset and next step", H1)] + bullets([
     "<b>MARL / ANN dataset:</b> dataset_category3.csv.gz, 610,200 rows. Every row is one minute of one segment: speed, flow, density, neighbouring segments, ramp queue, "
     "speed limit, speed 1 and 5 minutes later. Training, validation and test are split by seed.",
-    "<b>Week 4:</b> Category 4, i.e. single ramps, weaving (entry and exit within a short distance), a drop from three lanes to two and predictive speed control.",
+    "<b>Category 4:</b> single ramps, weaving (entry and exit within a short distance), a drop from three lanes to two and predictive speed control.",
 ])
 st += [P("Sources", H2), P(
     "OpenStreetMap (ODbL) · ABB count of Eskişehir Road, December 2025 · TomTom Traffic Index Ankara 2025 · Yeni Ankara, peak hours · "
@@ -271,12 +271,12 @@ def footer(canvas, doc):
     canvas.saveState()
     canvas.setFont("DV", 7.5)
     canvas.setFillColor(colors.HexColor("#777777"))
-    canvas.drawString(1.6 * cm, 1.0 * cm, "Eskişehir Road Digital Twin — Week 3: Junctions and side roads")
+    canvas.drawString(1.6 * cm, 1.0 * cm, "Eskişehir Road Digital Twin — Category 3: Junctions and side roads")
     canvas.drawRightString(A4[0] - 1.6 * cm, 1.0 * cm, f"page {doc.page}")
     canvas.restoreState()
 
 
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=1.6 * cm, rightMargin=1.6 * cm, topMargin=1.4 * cm,
-                        bottomMargin=1.6 * cm, title="Eskişehir Road — Week 3 results paper", author="SUMO Eskişehir Road project")
+                        bottomMargin=1.6 * cm, title="Eskişehir Road — Category 3 results paper", author="SUMO Eskişehir Road project")
 doc.build(st, onFirstPage=footer, onLaterPages=footer)
 print("written", OUT, f"{os.path.getsize(OUT) / 1e6:.1f} MB")

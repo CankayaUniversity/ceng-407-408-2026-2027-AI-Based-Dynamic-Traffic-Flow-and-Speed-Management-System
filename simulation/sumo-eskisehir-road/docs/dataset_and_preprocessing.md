@@ -13,7 +13,7 @@ last sections.* Related: `vehicle_and_driver_model.md`, `accident_model.md`, `to
 | Spatial unit | 500 m segment (38: 19 per direction) and 100 m × lane cell (~190 cells × 3 lanes) |
 | Time resolution | 10 s (segments, cells, vehicle samples); 1 s (optional trajectories); event based (trips, lane changes, conflicts, collisions, crash events) |
 | Run length | 600 s warm-up + 3,600 s measurement (Category 2: 4,800 s) + at most 1,200 s drain |
-| Runs (v2) | week 1: 7 × 10 = 70 · week 2: 21 × 10 = 210 · **280 runs** |
+| Runs (v2) | Category 1: 7 × 10 = 70 · Category 2: 21 × 10 = 210 · **280 runs** |
 | Vehicles per run | ~3,600 (low demand) – ~10,200 (high demand) trips in the measurement window |
 | Location | `outputs/<scenario>/uncontrolled_s<seed>/` |
 | Reproducibility | `manifest.json` per run: all settings + full SUMO command; the same seed gives the same result |
@@ -72,8 +72,8 @@ speed, lane.
 | `waves.csv` | every congestion event: direction, start/end, duration, kind (backward wave / growing queue / stationary), km range, lowest speed, amplitude, backward speed |
 | `run_summary.json/.csv` | ~70 summary measures per run (+ ~35 `acc_*` in Category 2) |
 | `vtypes.json` | incident behaviour of every vType (rubberneck share, filming, merge warning distance) |
-| `figures/week1/summary.csv`, `figures/week2/summary.csv` | mean, std, min, max per scenario (week 2 also extra delay vs. twin, runs not recovered) |
-| `figures/week1/worst_seeds.csv` | seeds with the most collisions / congestion / queue |
+| `figures/category1/summary.csv`, `figures/category2/summary.csv` | mean, std, min, max per scenario (Category 2 also extra delay vs. twin, runs not recovered) |
+| `figures/category1/worst_seeds.csv` | seeds with the most collisions / congestion / queue |
 
 ## 4. Preprocessing
 
@@ -168,7 +168,7 @@ jam (< 40 km/h) after 5 minutes. Split by seed (1–7 training, 8 validation, 9�
 | Property | Value |
 |---|---|
 | Runs | 19 scenarios × 10 seeds + 16 volume combinations × 3 seeds = **238**, none with removed vehicles |
-| Networks | `corridor_moto` (Week 3 road + motorcycle strip), `corridor_drop_moto` (4.5) |
+| Networks | `corridor_moto` (Category 3 road + motorcycle strip), `corridor_drop_moto` (4.5) |
 | Run length | as Category 3 (sweep4: 2,700 s) |
 | New in `run_summary.json` | `queue_speed_moto_kmh`, `queue_speed_car_kmh` (empty without a queue) |
 | Lanes | the 1 m motorcycle strip is not counted in `mean_lanes`; in `fcd.xml.gz` it is the highest lane index of an edge |

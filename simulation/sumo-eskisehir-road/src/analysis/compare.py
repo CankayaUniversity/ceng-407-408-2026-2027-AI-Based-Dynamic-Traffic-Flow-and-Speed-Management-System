@@ -92,7 +92,7 @@ def main():
     fig.legend(handles=[Patch(color=c, label=f"demand: {DEMAND_NAME[k]}") for k, c in DEMAND_COLOR.items()],
                loc="upper right", ncol=4, fontsize=8, frameon=False)
     fig.suptitle(f"Scenario comparison — control: {', '.join(ctrls)} · seed {a.seed} (one seed only; see "
-                 "figures/week1, week2 for 10 seeds)", x=0.01, ha="left", fontsize=11)
+                 "figures/category1, category2 for 10 seeds)", x=0.01, ha="left", fontsize=11)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(os.path.join(out, f"{name}.png"), dpi=130)
     plt.close(fig)

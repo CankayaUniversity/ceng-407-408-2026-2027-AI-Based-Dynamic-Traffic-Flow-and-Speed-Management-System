@@ -65,7 +65,7 @@ def _anim_dir(run_key: str) -> Path | None:
 
 
 def _outdated(directory: Path) -> bool:
-    """Week 3-4 replays built before the vehicles followed their lanes are built again."""
+    """Category 3-4 replays built before the vehicles followed their lanes are built again."""
     with open(directory / "meta.json", encoding="utf-8") as f:
         head = f.read(4096)
     return '"source":"lane_positions"' in head and '"format":2' not in head

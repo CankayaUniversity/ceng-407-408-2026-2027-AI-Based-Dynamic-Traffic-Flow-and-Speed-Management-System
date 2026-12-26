@@ -4,7 +4,7 @@ LAYER 1 (Category 3-4) — REAL CORRIDOR WITH JUNCTIONS AND SIDE ROADS
 Builds the Eskişehir Road between Ümitköy and Söğütözü from the raw OpenStreetMap network, this time with its real
 lane counts, the collector roads and every road that joins or leaves the carriageway:
 
-  1. main road    the same edges as in Weeks 1-2 (routes of the first demo), real lane count 2-7 per direction
+  1. main road    the same edges as in Categories 1-2 (routes of the first demo), real lane count 2-7 per direction
   2. side roads   every on-ramp, off-ramp and side street open to cars (type tertiary or higher, plus named streets);
                   each on-ramp keeps >= FEED_M of the real road behind it, so its queue is visible and is not cut off
   3. merges       "joining without its own lane" (the ramp has to squeeze into an existing lane) is detected from the

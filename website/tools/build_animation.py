@@ -11,9 +11,9 @@ The page draws whatever network it is given, so the output is independent of the
 Vehicle positions come from one of three sources, checked in this order:
 
   1. fcd.xml(.gz) that contains x/y (SUMO --fcd-output with x,y,angle; any network, incl. ramps/junctions)
-  2. trajectories.csv.gz in Turkish or English, including Week 2 accident runs,
+  2. trajectories.csv.gz in Turkish or English, including Category 2 accident runs,
      mapped onto the lane geometry through the network's <name>.segments.json table
-  3. Week 3/4 FCD samples with a lane ID and position along that lane. They are 10 s apart, so lane_paths.py
+  3. Category 3/4 FCD samples with a lane ID and position along that lane. They are 10 s apart, so lane_paths.py
      rebuilds the path driven in between and the chunks hold paths and distances (VFR2) instead of x/y (VFR1)
 
 Only the standard library is used. The run folder is read, never written.

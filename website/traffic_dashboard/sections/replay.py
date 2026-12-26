@@ -200,7 +200,7 @@ def _no_vehicles_notice(ctx: ui.Ctx) -> None:
     """Runs without trajectories.csv.gz have no vehicle positions; offer the runs that do, same scenario first."""
     runs = dl.discover_runs()
     info = runs.set_index("run_key").loc[ctx.run_key]
-    veh = runs[runs["has_trajectories"] & (runs["week"] == info.week)]
+    veh = runs[runs["has_trajectories"] & (runs["category"] == info.category)]
     same = veh[veh["group"] == info.group]
     st.caption("This run recorded speeds and lanes without exact vehicle locations. "
                "Replay shows road speeds. Select a run below to see individual vehicles.")

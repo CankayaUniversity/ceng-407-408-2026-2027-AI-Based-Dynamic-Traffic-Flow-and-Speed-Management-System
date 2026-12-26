@@ -143,7 +143,7 @@ def _run_results(ctx: ui.Ctx, summary: dict) -> None:
                    f"Congestion events {summary['sikisiklik_olayi']} · Near misses {summary['near_misses']}")
         if "sumo_time_loss_s" in summary:
             st.caption("Mean delay compares the travel time with driving at the legal limits, so time lost through lowered limits counts. "
-                       "Weeks 3–4 show SUMO's time loss, which leaves that part out: do not compare the delay of these weeks.")
+                       "Categories 3–4 show SUMO's time loss, which leaves that part out: do not compare the delay of these categories.")
         ramp = dl.load_run_table(ctx.run_key, "ramp_metrics.csv")
         if not ramp.empty:
             with st.expander("Ramp demand, queues and delays"):

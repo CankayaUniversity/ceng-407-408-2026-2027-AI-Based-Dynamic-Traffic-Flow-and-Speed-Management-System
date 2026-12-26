@@ -1,9 +1,9 @@
-"""Does speed control shorten the trips of Weeks 3-4, or only SUMO's "timeLoss"? (written 26 Dec 2026, reads only)
+"""Does speed control shorten the trips of Categories 3-4, or only SUMO's "timeLoss"? (written 26 Dec 2026, reads only)
 
 SUMO counts time loss from the limit shown at that moment. If the control lowers the limit, the time lost by that is not in timeLoss,
 so mean_delay_s of runs WITH control is too small. Here the delay of the same recorded trips is counted from the legal limits.
 
-    python src/analysis/delay_definition_check.py <folder with hafta3/outputs and hafta4/outputs>   -> figures/week5/delay_definition_check.csv
+    python src/analysis/delay_definition_check.py <folder with hafta3/outputs and hafta4/outputs>   -> figures/category5/delay_definition_check.csv
 """
 import csv
 import glob
@@ -59,7 +59,7 @@ if __name__ == "__main__":
             tab.append({"without_control": a, "with_control": b, "definition": name, "delay_without_s": round(base, 1),
                         "delay_with_s": round(base + m, 1), "diff_s": round(m, 1), "low": round(m - h, 1), "high": round(m + h, 1), "seeds": len(d)})
             print(tab[-1])
-    with open(os.path.join(ROOT, "figures", "week5", "delay_definition_check.csv"), "w", newline="", encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "figures", "category5", "delay_definition_check.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(tab[0]))
         w.writeheader()
         w.writerows(tab)

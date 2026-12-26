@@ -22,7 +22,7 @@ Buses, trucks and semi-trailers drive with their own professional behaviour; a s
 
 ## 2. Vehicle classes and mix (v2)
 
-Week 1 used five classes (car 82%, motorcycle 4%, bus 4%, truck 6%, semi-trailer 4%). v2 adds the classes that
+Category 1 used five classes (car 82%, motorcycle 4%, bus 4%, truck 6%, semi-trailer 4%). v2 adds the classes that
 are clearly part of Eskişehir Road traffic but were missing: **light commercial vans, taxis, personnel/student
 shuttles (servis), dolmuş minibuses, courier motorcycles and articulated EGO buses.**
 
@@ -40,7 +40,7 @@ shuttles (servis), dolmuş minibuses, courier motorcycles and articulated EGO bu
 | truck (`truck`) | 4.5% | 9 × 2.5 m | 90 km/h | 1.0 | fixed (heavy) | kamyon 3.2% of the fleet; the road is also D200 towards Eskişehir |
 | semi-trailer (`semi`) | 2.5% | 16.5 × 2.55 m | 80 km/h | 0.6 | fixed (heavy) | |
 
-Heavy vehicles: 11% (week 1: 14%). The mix is **not** calibrated with a classified count of the Eskişehir Road.
+Heavy vehicles: 11% (Category 1: 14%). The mix is **not** calibrated with a classified count of the Eskişehir Road.
 ABB published total counts (37–49 thousand vehicles/day in one week of Dec 2025) but no split by class; such a count
 (KGM or ABB) is the most valuable missing input for the digital twin.
 

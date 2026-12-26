@@ -27,7 +27,7 @@ st = [
       "categories of the scenario catalogue: <b>747 runs</b>, and a learning table of <b>1.2 million rows</b> for Categories 3–4. The data is ready for the "
       "forecast model (ANN/GNN) and the speed control (RL/MARL). The rule-based speed control does not shorten the trips: measured against the legal "
       "limit it saves no time in Categories 3–4 and often costs time. The bar for the MARL agents is therefore the road without control. "
-      "Next: revision of Weeks 1–4, Categories 5–10, the forecast model, the MARL environment and connecting the dashboard to the new data.", BOX),
+      "Next: revision of Categories 1–4, Categories 5–10, the forecast model, the MARL environment and connecting the dashboard to the new data.", BOX),
     P("<b>Update, 26 December 2026:</b> Category 5 (demand that changes over time, 236 runs, new road map) is finished and has its own paper. This "
       "document describes the state after Category 4; only the results of the speed control were corrected (sections 2 and 5).", SMALL),
     P("Aim of the project (from the SRS)", H1),
@@ -44,7 +44,7 @@ st += figure("The whole system: blue boxes are ready, orange ones are next", ST 
 ], max_h=7.4 * cm)
 
 st += [PageBreak(), P("1. What have we done so far?", H1),
-       table([["Week", "Category", "Runs", "What was added to the road?", "Main result"],
+       table([["No.", "Category", "Runs", "What was added to the road?", "Main result"],
               ["1", "1 · Main road, normal traffic (1.1–1.7)", "94", "main road, 5 vehicle classes, calm / normal / aggressive drivers, sudden braking",
                "The road does not jam without a trigger; sudden braking creates a stop-and-go wave (backwards at 18 km/h)"],
               ["2", "2 · Accidents and obstacles (2.1–2.6)", "210", "11 vehicle classes, lane closure, rubbernecking, late merging",
@@ -62,30 +62,30 @@ st += bullets([
     "<b>Twin method:</b> every scenario has a partner run with the same seed but without the event under study. The difference is the cost of that event.",
     "<b>Everything measured:</b> segments and 100 m cells × 10 s, every vehicle × 10 s, trip times, lane changes, near misses "
     "(< 1.5 s to a collision), collisions, event log, ramp queues, applied speed limits.",
-    "Every week has a README section, a results paper and figures; code and documents are in English.",
+    "Every category has a README section, a results paper and figures; code and documents are in English.",
 ])
-st += figure("Category 1 — how does the road jam?", ST / "week1_how_it_builds_up.png", [
+st += figure("Category 1 — how does the road jam?", ST / "category1_how_it_builds_up.png", [
     "Congestion forms only in the sudden-braking scenario (1.7), never in 1.1–1.4. The waves move backwards at a median of 18 km/h, in line with the literature (15–20).",
 ], max_h=7.5 * cm)
 st += [PageBreak()]
-st += figure("Category 2 — how does the queue grow and dissolve?", FIG / "week2" / "2_queue_over_time.png", [
+st += figure("Category 2 — how does the queue grow and dissolve?", FIG / "category2" / "2_queue_over_time.png", [
     "In heavy traffic the crash queue exceeds 7 km and lasts another 42–45 minutes after the clearance. With two lanes closed for 45 minutes (2.5) the queue "
     "has not dissolved when the simulation ends.",
 ], max_h=9 * cm)
-st += figure("Category 3 — what do the side roads cost the main road?", FIG / "week3" / "1_impact.png", [
+st += figure("Category 3 — what do the side roads cost the main road?", FIG / "category3" / "1_impact.png", [
     "Grey is the twin (no side-road traffic), blue the scenario. The side roads decide: in 3.3 the delay is 19 times higher with the same main-road traffic.",
 ], max_h=9.5 * cm)
 st += [PageBreak()]
-st += figure("Category 4 — what does one ramp, a weaving section or a lost lane cost?", FIG / "week4" / "1_impact.png", [
+st += figure("Category 4 — what does one ramp, a weaving section or a lost lane cost?", FIG / "category4" / "1_impact.png", [
     "The lane drop (4.5) costs most: delay 85 → 245 s, congested road 0.6 → 2.5 km. A busy ramp (4.2) more than doubles the delay; "
     "the vehicle on the ramp does not wait, the main road pays.",
 ], max_h=9.5 * cm)
-st += figure("Category 4 — when does one ramp jam the road?", FIG / "week4" / "4_ramp_limit.png", [
+st += figure("Category 4 — when does one ramp jam the road?", FIG / "category4" / "4_ramp_limit.png", [
     "Main road + ramp flow up to ~5,700 vehicles per hour in total (delay ≤ 35 s); above 6,000 the delay rises fast. This is a concrete threshold "
     "for when the agents have to act.",
 ], max_h=5.6 * cm)
 
-st += [PageBreak(), P("2. Common lessons of the four weeks", H1)] + bullets([
+st += [PageBreak(), P("2. Common lessons of the four categories", H1)] + bullets([
     "<b>There are two kinds of congestion with different solutions.</b> (1) Phantom wave: without a bottleneck a single braking grows backwards; speed control "
     "removes it completely (stopped vehicles 16 → 0). (2) Overloaded merge: more vehicles arrive than can pass; the rule-based speed control brings no "
     "saving in trip time there.",
@@ -96,12 +96,12 @@ st += [PageBreak(), P("2. Common lessons of the four weeks", H1)] + bullets([
     "<b>Safety and flow can conflict:</b> aggressive drivers keep the road flowing but near misses rise 4–10 times; at the lane drop the speed control "
     "raised the collisions by 34% without saving time. The reward function must contain both.",
 ])
-st += figure("How certain is the effect of the speed control? (Category 4)", FIG / "week4" / "6b_certainty.png", [
+st += figure("How certain is the effect of the speed control? (Category 4)", FIG / "category4" / "6b_certainty.png", [
     "Difference with and without control for the same seeds; blue = the 95% confidence interval does not cross zero.",
     "<b>Correction:</b> the delay in this figure is SUMO's timeLoss, which counts from the limit shown at that moment and hides the slowdown that the "
     "control itself causes. Against the legal limit the gain disappears (table in section 5). Collisions and near misses are not affected.",
 ], max_h=5.6 * cm)
-st += figure("General thesis: phantom braking", FIG / "week3" / "8_phantom_jam.png", [
+st += figure("General thesis: phantom braking", FIG / "category3" / "8_phantom_jam.png", [
     "120 vehicles, one lane, one light braking. At a spacing of 25 m 16 vehicles stop; with 20% autonomous vehicles or segment speed control none does.",
 ], max_h=8.2 * cm)
 
@@ -202,7 +202,7 @@ st += [PageBreak(), P("6. Demo and website", H1), P("What we have now", H2)] + b
     "A reader for this format must be added before the demo.",
 ])
 st += [P("What we suggest showing in the demo (about 8 minutes)", H2)] + bullets([
-    "<b>1. Road and twin (1 min):</b> map (figures/week3/0_map.png) and junctions; \"every parameter from real data, assumptions marked\".",
+    "<b>1. Road and twin (1 min):</b> map (figures/category3/0_map.png) and junctions; \"every parameter from real data, assumptions marked\".",
     "<b>2. Live replay (2 min):</b> vehicle animation of 3.3 or 4.5; congestion starts at the merge and grows backwards. The time–space heat map next to it.",
     "<b>3. Comparison (1.5 min):</b> a scenario and its twin side by side; no control and rule-based control side by side (Compare view, SRS UI-6).",
     "<b>4. Data (1.5 min):</b> one run folder, the first rows of the learning table, the split by seed; \"1.2 million rows, 747 runs\".",
@@ -210,7 +210,7 @@ st += [P("What we suggest showing in the demo (about 8 minutes)", H2)] + bullets
 ])
 st += [P("Data needed by the dashboard", H2),
        table([["View", "File to read", "Note"],
-              ["Catalogue", "manifest.json, run_summary.json", "mean of every scenario; figures/week*/summary.csv is ready"],
+              ["Catalogue", "manifest.json, run_summary.json", "mean of every scenario; figures/category*/summary.csv is ready"],
               ["Heat map", "cell_metrics.csv / segment_metrics.csv", "36 segments, separate per direction"],
               ["Vehicle animation", "fcd.xml.gz + network file", "in Category 4 the motorcycle strip appears as a lane of its own"],
               ["Ramp panel", "ramp_timeline.csv", "new: side-road queues"],
@@ -220,8 +220,8 @@ st += [P("Data needed by the dashboard", H2),
 st += [PageBreak(), P("7. The next days", H1)]
 st += figure("Proposed order", ST / "roadmap.png", [], max_h=8.8 * cm)
 st += bullets([
-    "<b>Now (this week):</b> push Weeks 3–4; reader for the new format in the dashboard; rehearsal of the demo.",
-    "<b>Revision of Weeks 1–4:</b> motorcycle filtering in all weeks; bus and dolmuş stops, traffic lights, accidents at junctions; "
+    "<b>Now:</b> push Categories 3–4; reader for the new format in the dashboard; rehearsal of the demo.",
+    "<b>Revision of Categories 1–4:</b> motorcycle filtering in all categories; bus and dolmuş stops, traffic lights, accidents at junctions; "
     "calibration with a real ramp count if possible (ABB, KGM).",
     "<b>Categories 5–10</b> (54 more scenarios in the catalogue): demand that changes with the time of day, heavy vehicles and rain, sensor failure and control delay, "
     "combined events, 18 speed-control variants (MARL included), 18 vehicle-diversity scenarios.",
@@ -237,7 +237,7 @@ st += [P("8. Points to watch", H1)] + bullets([
     "<b>Compliance:</b> all drivers are assumed to follow the limit. Scenario 9.16 of the catalogue (compliance rates) will test this.",
 ])
 st += [P("Documents and source code", H2), P(
-    "README.md (weekly sections) · results papers of Weeks 2, 3, 4 and 5 · docs/ (vehicle and driver model, accident model, junction model, ramp model, dataset, "
+    "README.md (one section per category) · results papers of Categories 2, 3, 4 and 5 · docs/ (vehicle and driver model, accident model, junction model, ramp model, dataset, "
     "tools and methods) · src/ (simulation, analysis, report code) · SRS, Literature Review, Dataset Description (repository root).", SMALL)]
 
 
