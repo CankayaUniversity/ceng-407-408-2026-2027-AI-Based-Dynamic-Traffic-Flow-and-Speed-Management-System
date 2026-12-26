@@ -13,7 +13,8 @@ Vehicle positions come from one of three sources, checked in this order:
   1. fcd.xml(.gz) that contains x/y (SUMO --fcd-output with x,y,angle; any network, incl. ramps/junctions)
   2. trajectories.csv.gz in Turkish or English, including Week 2 accident runs,
      mapped onto the lane geometry through the network's <name>.segments.json table
-  3. Week 3/4 FCD samples with a lane ID and position along that lane
+  3. Week 3/4 FCD samples with a lane ID and position along that lane. They are 10 s apart, so lane_paths.py
+     rebuilds the path driven in between and the chunks hold paths and distances (VFR2) instead of x/y (VFR1)
 
 Only the standard library is used. The run folder is read, never written.
 """
@@ -31,6 +32,8 @@ import struct
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
+import lane_paths
 
 CHUNK_FRAMES = 60
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -226,7 +229,7 @@ def fcd_has_xy(path: Path) -> bool:
     return bool(m and b' x="' in m.group(0))
 
 
-def frames_from_fcd(path: Path, geoms=None):
+def frames_from_fcd(path: Path):
     """Yield (time, [(vehicle id, type, x, y, angle, speed km/h), ...]) per timestep."""
     with open_binary(path) as f:
         t, rows = None, []
@@ -234,13 +237,7 @@ def frames_from_fcd(path: Path, geoms=None):
             if ev == "start" and el.tag == "timestep":
                 t, rows = float(el.get("time")), []
             elif ev == "end" and el.tag == "vehicle":
-                if geoms is None:
-                    x, y, angle = float(el.get("x")), float(el.get("y")), float(el.get("angle", 0))
-                else:
-                    lane = geoms.get(el.get("lane"))
-                    if lane is None or el.get("pos") is None:
-                        raise ValueError(f"Missing lane geometry or position for {el.get('lane')} at {t}s")
-                    x, y, angle = lane.at(float(el.get("pos")))
+                x, y, angle = float(el.get("x")), float(el.get("y")), float(el.get("angle", 0))
                 rows.append((el.get("id"), el.get("type", ""), x, y, angle, float(el.get("speed", 0)) * 3.6))
                 el.clear()
             elif ev == "end" and el.tag == "timestep":
@@ -336,6 +333,80 @@ def write_chunk(path: Path, first: int, frames: list[list[tuple]]):
     path.write_bytes(gzip.compress(buf.getvalue(), compresslevel=2))
 
 
+def write_path_chunks(out_dir: Path, times, tracks, ox, oy):
+    """Chunks for vehicles that follow a path (format VFR2). Returns the chunk list, vehicle ids and maximum on road.
+
+    header    "VFR2", first frame, frames, vehicles, path points
+    vehicles  index, first point (+1 entry), distance of the first point, entry time, exit time
+    points    x, y of the path pieces needed in this chunk
+    frames    offsets, then per record: vehicle index, distance along the path (m), speed (cm/s)
+
+    A vehicle also has a record in the frame before its entry and after its exit; those hold the position at the
+    entry / exit time, so it can appear and disappear at the recorded moment instead of at the next sample."""
+    t0, last = times[0], len(times) - 1
+    dt = round(times[1] - times[0], 6) if last else 1.0
+    if any(abs(t - (t0 + i * dt)) > 1e-3 for i, t in enumerate(times)):
+        fail("samples are not evenly spaced")
+    ids = [v for v, (_, tr) in tracks.items() if tr is not None and tr.times[0] < times[-1]]
+    ids.sort(key=lambda v: tracks[v][1].times[0])
+    frames = [[] for _ in times]
+    on_road = [0] * len(times)
+    for vi, vid in enumerate(ids):
+        tr = tracks[vid][1]
+        first = max(math.floor((tr.times[0] - t0) / dt + 1e-9), 0)
+        end = min(math.ceil((tr.times[-1] - t0) / dt - 1e-9), last)
+        i = 0
+        for k in range(first, end + 1):
+            t = min(max(times[k], tr.times[0]), tr.times[-1])
+            while i < len(tr.times) - 1 and tr.times[i + 1] <= t + 1e-9:
+                i += 1
+            s, v = tr.s[i], tr.speed[i]
+            if t > tr.times[i] + 1e-6:                       # no sample at this frame
+                f = (t - tr.times[i]) / (tr.times[i + 1] - tr.times[i])
+                s, v = s + (tr.s[i + 1] - s) * f, v + (tr.speed[i + 1] - v) * f
+            frames[k].append((vi, s, v))
+            on_road[k] += t == times[k]
+    chunks = []
+    for a in range(0, len(times), CHUNK_FRAMES):
+        part = frames[a:a + CHUNK_FRAMES]
+        span = {}                                            # vehicle -> first and last distance needed
+        for fr in part + frames[a + CHUNK_FRAMES:a + CHUNK_FRAMES + 1]:
+            for vi, s, _ in fr:
+                lo, hi = span.get(vi, (s, s))
+                span[vi] = (min(lo, s), max(hi, s))
+        here = {r[0] for fr in part for r in fr}
+        vehs = sorted(here)
+        starts, base, t_in, t_out, xy = [0], [], [], [], []
+        for vi in vehs:
+            tr = tracks[ids[vi]][1]
+            lo, hi = span[vi]
+            i = max(bisect.bisect_right(tr.cum, lo - 25.0) - 1, 0)      # 25 m behind: the longest vehicle
+            j = min(bisect.bisect_left(tr.cum, hi + 0.01), len(tr.cum) - 1)
+            i = min(i, max(j - 1, 0))
+            for k in range(2 * i, 2 * j + 2, 2):
+                xy += (tr.xy[k] - ox, tr.xy[k + 1] - oy)
+            starts.append(len(xy) // 2)
+            base.append(tr.cum[i])
+            t_in.append(tr.times[0])
+            t_out.append(tr.times[-1])
+        offsets = [0]
+        for fr in part:
+            offsets.append(offsets[-1] + len(fr))
+        recs = [r for fr in part for r in fr]
+        nv, n = len(vehs), len(recs)
+        body = b"".join((
+            b"VFR2", struct.pack("<4I", a, len(part), nv, len(xy) // 2),
+            struct.pack(f"<{nv}I", *vehs), struct.pack(f"<{nv + 1}I", *starts),
+            struct.pack(f"<{nv}f", *base), struct.pack(f"<{nv}f", *t_in), struct.pack(f"<{nv}f", *t_out),
+            struct.pack(f"<{len(xy)}f", *xy), struct.pack(f"<{len(offsets)}I", *offsets),
+            struct.pack(f"<{n}I", *(r[0] for r in recs)), struct.pack(f"<{n}f", *(r[1] for r in recs)),
+            struct.pack(f"<{n}H", *(min(max(int(round(r[2] * 100)), 0), 65535) for r in recs))))
+        name = f"chunk_{len(chunks):04d}.bin"
+        (out_dir / name).write_bytes(gzip.compress(body, compresslevel=2))
+        chunks.append({"file": name, "first": a, "frames": len(part)})
+    return chunks, ids, max(on_road), dt
+
+
 def read_events(run_dir: Path, geoms: dict[str, LaneGeom], ox, oy):
     p = run_dir / "events.csv"
     if not p.exists():
@@ -391,14 +462,14 @@ def main():
     ox, oy = math.floor(min(xs)) - 20, math.floor(min(ys)) - 20
     width, height = math.ceil(max(xs)) + 20 - ox, math.ceil(max(ys)) + 20 - oy
 
-    fcd = next((p for p in (run_dir / "fcd.xml.gz", run_dir / "fcd.xml") if p.exists()), None)
+    fcd = next((p for p in (run_dir / "fcd_1s.xml.gz", run_dir / "fcd.xml.gz", run_dir / "fcd.xml") if p.exists()), None)
     traj = run_dir / "trajectories.csv.gz"
     if fcd is not None and fcd_has_xy(fcd):
         source, frames = "fcd", frames_from_fcd(fcd)
     elif traj.exists():
         source, frames = "trajectories", frames_from_trajectories(traj, net_path, geoms)
     elif fcd is not None and (manifest or {}).get("scenario", {}).get("corridor"):
-        source, frames = "lane_positions", frames_from_fcd(fcd, geoms)
+        source, frames = "lane_positions", ()
     else:
         fail("this run has no vehicle positions. Re-run it with simulation.py --yorunge, or with SUMO "
              "--fcd-output and --fcd-output.attributes x,y,angle,speed,lane (period 1 s or less).")
@@ -425,6 +496,17 @@ def main():
     chunk_first = 0
     chunks = []
     max_on_road = 0
+
+    def type_of(vtype: str) -> int:
+        ti = type_index.get(vtype)
+        if ti is None:
+            info = vtypes.get(vtype)
+            if info is None:
+                cls = classify(vtype, None)
+                info = {"id": vtype, "cls": cls, "length": DEFAULT_DIMS[cls][0], "width": DEFAULT_DIMS[cls][1]}
+            ti = type_index[vtype] = len(type_list)
+            type_list.append(info)
+        return ti
 
     def flush():
         nonlocal chunk, chunk_first
@@ -455,18 +537,9 @@ def main():
         for vid, vtype, x, y, ang, spd in rows:
             vi = veh_index.get(vid)
             if vi is None:
-                ti = type_index.get(vtype)
-                if ti is None:
-                    info = vtypes.get(vtype)
-                    if info is None:
-                        cls = classify(vtype, None)
-                        info = {"id": vtype, "cls": cls, "length": DEFAULT_DIMS[cls][0],
-                                "width": DEFAULT_DIMS[cls][1]}
-                    ti = type_index[vtype] = len(type_list)
-                    type_list.append(info)
                 vi = veh_index[vid] = len(veh_ids)
                 veh_ids.append(vid)
-                veh_type.append(ti)
+                veh_type.append(type_of(vtype))
             recs.append((vi, x - ox, y - oy, ang, spd))
         recs.sort(key=lambda r: r[0])
         max_on_road = max(max_on_road, len(recs))
@@ -476,6 +549,15 @@ def main():
             print(f"  t={t:,.0f} s, {len(veh_ids):,} vehicles so far", end="\r")
         prev_t = t
     flush()
+    if source == "lane_positions":
+        times, tracks, counts = lane_paths.build_tracks(run_dir, net_path, geoms)
+        if not times:
+            fail("no timesteps found")
+        chunks, veh_ids, max_on_road, dt = write_path_chunks(out_dir, times, tracks, ox, oy)
+        veh_type = [type_of(tracks[v][0]) for v in veh_ids]
+        t0, frame_no = times[0], len(times) - 1
+        print(f"paths: {len(veh_ids):,} vehicles, {counts['changes']:,} recorded lane changes, "
+              f"{counts['assumed_changes']} assumed, {counts['unplaced']} vehicles without a path")
     print()
     if t0 is None:
         fail("no timesteps found")
@@ -494,7 +576,7 @@ def main():
     run_label = f"seed {m_seed.group(1)}" if m_seed else run_dir.name
     title = args.title or " · ".join(x for x in (info["code"], info["name"], run_label) if x)
     meta = {
-        "id": run_id, "title": title, "scenario": info, "source": source,
+        "format": 2 if source == "lane_positions" else 1, "id": run_id, "title": title, "scenario": info, "source": source,
         "t0": t0, "dt": dt or 1.0, "frames": frame_no + 1, "chunkFrames": CHUNK_FRAMES, "chunks": chunks,
         "maxOnRoad": max_on_road, "types": type_list, "vehicleIds": veh_ids, "vehicleType": veh_type,
         "events": read_events(run_dir, geoms, ox, oy),

@@ -32,6 +32,8 @@ The simulation environment is based on OpenStreetMap road geometry and developed
 | Data logging interval | 10 seconds |
 | Simulator | Eclipse SUMO 1.28.0 |
 
+Categories 3 and 4 use a network of the same corridor with 27 entries, 27 exits and 36 segments. Category 5 uses a new road map from Ümitköy to Konya Yolu: 10.3 km per direction, seven interchanges and four lanes per direction.
+
 The original 14-segment eastbound prototype described in the SRS is retained as a separate development configuration.
 
 ## Project Objectives
@@ -75,6 +77,7 @@ The project follows a simulation-first data strategy.
 | D1 | Accident and rule-based speed control prototype | Initial experiments conducted |
 | D2 | Detailed corridor including ramps and public transport | Exploratory simulation |
 | D3 | Bidirectional main-road traffic scenario dataset | Primary dataset; 94 supported run configurations (historical 106-run claim pending raw-archive verification) |
+| Categories 2–5 | Accidents, junctions and side roads, ramps, and demand that changes over time; 11 vehicle classes | 889 runs; learning tables of Categories 3–5 with 2.1 million rows (one segment, one minute) |
 
 The D3 dataset includes:
 
@@ -130,7 +133,8 @@ Final model selection will be refined during implementation and experimental eva
 ## Project Website and Simulation Dashboard
 
 The [website](website/) and [simulation dashboard](website/README.md) share one local address.
-The dashboard displays **747 recorded SUMO runs across 113 scenarios** from Weeks 1–4.
+The dashboard displays **983 recorded SUMO runs across 145 scenarios** from Categories 1–5.
+The archive on Google Drive contains Categories 1–4 (747 runs, 113 scenarios). Category 5 is not on Drive yet; without its folder the dashboard shows the first four categories. It can be [simulated again](website/outputs/README.md).
 Viewing the results requires Python and Node.js. SUMO is needed only to run new simulations.
 
 ### Run the dashboard on Windows
@@ -152,10 +156,10 @@ The [installation guide](website/README.md) covers other platforms, disk space a
 | Roads & Junctions | Segment and junction details on the map |
 | Scenario Comparison | Results of different scenarios and runs side by side |
 
-- **Vehicle playback** uses 1-second trajectories in 27 runs and 10-second lane positions in 443 runs. The other 277 runs show segment speeds. You can turn interpolation off to view only recorded positions.
+- **Vehicle playback** uses 1-second trajectories in 263 runs (all 236 of Category 5) and 10-second lane positions in 443 runs. The other 277 runs show segment speeds. You can turn interpolation off to view only recorded positions.
 - **Readable scenario names:** scenarios are named from their settings, e.g. *Busy traffic, mixed drivers (20% aggressive), sudden braking (1.7)*.
 - **Works offline:** the map (OpenStreetMap data around Eskişehir Road), the map libraries (MapLibre GL, deck.gl) and the fonts are part of the repository, so the website and the dashboard need no internet connection when they run.
-- **Storage** for the four-week ZIP is about 26.9 GB. Extracted files use about 36.9 GB. The locally generated vehicle replays use up to about 5 GB for this archive. Git excludes both the raw data and the replay cache.
+- **Storage** for the four-week ZIP is about 26.9 GB. Extracted files use about 36.9 GB. The locally generated vehicle replays use up to about 5 GB for this archive. Category 5 needs about 50 GB more with its replays. Git excludes both the raw data and the replay cache.
 
 ## Traffic Simulation
 
@@ -167,6 +171,12 @@ The [`simulation/sumo-eskisehir-road/`](simulation/sumo-eskisehir-road/) folder 
 | 2 | 2.1–2.6 | Accidents and blocked lanes | 210 |
 | 3 | 3.1–3.6 | Junctions and side roads | 205 |
 | 4 | 4.1–4.6 | Ramps, weaving and lane drop | 238 |
+| 5 | 5.1–5.5 | Demand that changes over time (new road map) | 236 |
+
+Main findings so far:
+
+- The same number of vehicles causes far more delay when it is concentrated in time or in one direction (Category 5: 15 → 68 s in the evening peak).
+- The rule-based speed control saves no travel time when the delay is measured against the legal limit. The planned MARL controller has to beat the road without control.
 
 Results, limitations and run instructions are in the [simulation README](simulation/sumo-eskisehir-road/README.md).
 
@@ -197,11 +207,14 @@ python -m pytest
 |---|---|---|
 | Literature & Related Work | Available | [PDF](Literature_Review.pdf) |
 | Software Requirements Specification | Available | [PDF](SRS.pdf) |
+| Software Design Description | Available — V1.0 | [PDF](Software_Design_Description.pdf) |
 | Dataset Description & Preprocessing | Available — V2.1 | [PDF](Dataset_Description_and_Preprocessing.pdf) |
 | Project Work Plan | Available — V1.0 | [PDF](Project_Work_Plan.pdf) |
 | Methodology | Available — V1.0 | [PDF](Methodology.pdf) |
 | Project Report Appendix A | Available | [PDF](Project_Report_Appendix_A.pdf) |
 | CENG 407 Final Project Report | Available — V1.0 | [PDF](Final_Project_Report.pdf) |
+| CENG 407 Project Presentation | Available — 24 slides | [Wiki](https://github.com/CankayaUniversity/ceng-407-408-2026-2027-AI-Based-Dynamic-Traffic-Flow-and-Speed-Management-System/wiki/Project-Presentation) |
+| Simulation Results, Categories 1–5 | Updated 26 December 2026 | [Wiki](https://github.com/CankayaUniversity/ceng-407-408-2026-2027-AI-Based-Dynamic-Traffic-Flow-and-Speed-Management-System/wiki/Simulation-Results) |
 
 Additional documentation will be maintained in the [Project Wiki](https://github.com/CankayaUniversity/ceng-407-408-2026-2027-AI-Based-Dynamic-Traffic-Flow-and-Speed-Management-System/wiki).
 
@@ -227,6 +240,7 @@ Additional documentation will be maintained in the [Project Wiki](https://github
 
 - [x] Literature review
 - [x] Software requirements specification
+- [x] Software Design Description (V1.0)
 - [x] Initial SUMO corridor prototype
 - [x] Initial rule-based speed control experiments
 - [x] Initial synthetic traffic dataset generation
@@ -235,6 +249,8 @@ Additional documentation will be maintained in the [Project Wiki](https://github
 - [x] Methodology (V1.0)
 - [x] Initial project website
 - [x] Recorded-results simulation dashboard with vehicle animation replay (works offline)
+- [x] Simulation of Categories 1–5 (30 of 78 scenarios, 983 runs)
+- [x] CENG 407 project presentation
 - [ ] Full simulation scenario catalogue implementation
 - [ ] Dataset verification and exploratory data analysis
 - [ ] Machine-learning-ready preprocessing pipeline

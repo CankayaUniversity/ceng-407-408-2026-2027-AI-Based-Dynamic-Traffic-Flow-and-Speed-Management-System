@@ -1,0 +1,17 @@
+without_control,with_control,definition,delay_without_s,delay_with_s,diff_s,low,high,seeds
+3.3,3.3_vsl,sumo_time_loss,557.7,509.0,-48.6,-70.9,-26.4,10
+3.3,3.3_vsl,against_legal_limit,557.4,554.1,-3.2,-25.6,19.1,10
+3.5_open,3.5_open_vsl,sumo_time_loss,352.8,334.8,-18.0,-28.8,-7.2,10
+3.5_open,3.5_open_vsl,against_legal_limit,350.9,383.2,32.3,21.3,43.4,10
+4.2,4.2_vsl,sumo_time_loss,116.7,95.7,-21.0,-27.2,-14.7,10
+4.2,4.2_vsl,against_legal_limit,114.7,136.5,21.8,13.4,30.2,10
+4.3,4.3_vsl,sumo_time_loss,109.6,85.3,-24.3,-37.3,-11.3,10
+4.3,4.3_vsl,against_legal_limit,107.6,127.6,20.1,5.5,34.6,10
+4.4,4.4_vsl,sumo_time_loss,20.6,20.3,-0.3,-0.7,0.1,10
+4.4,4.4_vsl,against_legal_limit,-10.4,-10.5,-0.1,-0.5,0.3,10
+4.5,4.5_vsl,sumo_time_loss,245.0,211.8,-33.2,-43.5,-23.0,10
+4.5,4.5_vsl,against_legal_limit,243.9,247.7,3.8,-7.3,14.8,10
+4.6,4.6_vsl,sumo_time_loss,44.8,40.5,-4.3,-8.2,-0.5,10
+4.6,4.6_vsl,against_legal_limit,43.0,56.9,13.9,8.5,19.4,10
+4.6,4.6_pred,sumo_time_loss,44.8,43.1,-1.7,-4.9,1.5,10
+4.6,4.6_pred,against_legal_limit,43.0,76.7,33.7,28.9,38.4,10

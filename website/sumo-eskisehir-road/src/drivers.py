@@ -1,51 +1,51 @@
 """
-KATMAN 3 — SÜRÜCÜ SİSTEMİ
+LAYER 3 — DRIVER SYSTEM
 
-Sürücü profilleri: araç takibi (Krauss) ve şerit değiştirme (LC2013 / alt şerit açıksa SL2015) parametreleri.
-Profil, aracın fiziksel özelliklerinden (arac.py) bağımsızdır; otomobil de motosiklet de "agresif" olabilir.
-Otobüs/kamyon/tır kendi sabit davranışıyla gider; onların "deli" payı arac.py'deki AGIR_DELI ile verilir.
+Driver profiles: parameters of car following (Krauss) and lane changing (LC2013 / SL2015 when the sublane model is on).
+The profile does not depend on the physical properties (vehicles.py); a car and a motorcycle can both be "agresif".
+Buses/trucks/semi-trailers have their own fixed behaviour; their "reckless" share comes from AGIR_DELI in vehicles.py.
 
-DELİLİK ORANI (KGM'nin "kaos" metriğine karşılık gelen bizim tanımımız)
-    Trafikteki kural dışı/sabırsız sürücülerin payı (0-1). Senaryodaki sürücü karışımındaki "agresif" payıdır;
-    ağır vasıtalarda aynı pay "sol şerit işgal eden ağır vasıta" olarak uygulanır.
-    1.1/1.3/1.5 = 0 · 1.4/1.7 (karma) = 0.2 · 1.2/1.6 = 1.0
-    Ölçülen karşılıkları (metrikler.py -> run_summary.json, "delilik_*" alanları): limit+%10 üstü hız payı,
-    1 sn'den kısa takip payı, sol şerit kullanım payı, sol şeritteki ağır vasıta payı, sağdan sollama payı.
+CHAOS RATIO (our definition for what KGM calls the "chaos" metric)
+    Share of rule-breaking/impatient drivers in the traffic (0-1). It is the "agresif" share of the scenario's driver mix;
+    the same share of heavy vehicles is applied as "heavy vehicles hogging the left lane".
+    1.1/1.3/1.5 = 0 · 1.4/1.7 (mixed) = 0.2 · 1.2/1.6 = 1.0
+    Measured counterparts (metrics.py -> run_summary.json, "delilik_*" fields): share faster than limit+10%,
+    share with a time gap below 1 s, left-lane share, share of heavy vehicles in the left lane, passing on the right.
 
-Delilik profiline eklenen davranışlar ve dayanakları (Türkiye verisi; sayılar parametreye birebir
-çevrilemez, yön ve büyüklük için kullanıldı — VARSAYIM):
-  1. Hız toleransı sömürüsü — KTK md. 51: limiti %10'a kadar aşana işlem yapılmaz. Sürücülerin çoğu bu
-     yüzden "limit + %10" ile gider: normal profil speedFactor 1.08 (cezanın hemen altı), agresif 1.20.
-     EGM 2023: ölümlü-yaralanmalı kazalardaki sürücü kusurlarının ~%37'si "hızı şartlara uydurmamak".
-  2. Hatalı / ani şerit değiştirme ("makas") — EGM 2023 ilk 5 ay: 8.817 yaralanmalı kazada kusur "hatalı
-     şerit değiştirme". Agresif: küçük boşluğa dalma (lcAssertive 3), yol vermeme (lcCooperative 0.2),
-     hızlı yanal manevra (maxSpeedLat 2.0 m/s; sakin 1.0), sağdan sollama (lcOvertakeRight 1,
-     lcSpeedGainRight 1 — SUMO varsayılanı 0.1).
-  3. Sol şerit işgali — KTK md. 46: sol şerit sollama içindir. Agresif lcKeepRight 0.
-  4. Yakın takip — agresif tau 0.6 sn (Krauss'ta tau >= tepki süresi olmalı, tepki 0.5 sn).
-  5. Dikkat dağınıklığı (telefon) — EGM özel denetimleri: kontrol edilen sürücülerin %6.9 (2019) ile
-     %15.5'i (2020) seyir halinde telefon kullanırken yakalandı. Profil başına "dikkatsiz" payı
-     (sakin %5, normal %10, agresif %20; karmada ortalama ~%10). Dikkatsiz sürücüye SUMO'nun
-     driverstate cihazı takılır: öndeki aracın mesafesini/hızını hatalı algılar, geç tepki verir.
-  6. Motosikletin şerit arasından geçmesi — arac.py (alt şerit modeli, yalnızca motosiklet).
-  7. Ağır vasıtanın sol şeridi kullanması — arac.py AGIR_DELI.
+Behaviours added to the reckless profile and their basis (Turkish data; the numbers do not translate one to one
+into parameters, they give direction and size — ASSUMPTION):
+  1. Using up the speed tolerance — KTK Art. 51: up to 10% over the limit is not fined. Most drivers therefore
+     drive at "limit + 10%": normal profile speedFactor 1.08 (just below the fine), aggressive 1.20.
+     EGM 2023: ~37% of the driver faults in fatal and injury accidents are "not adapting speed to the conditions".
+  2. Faulty / sudden lane changes ("weaving") — EGM, first 5 months of 2023: fault in 8,817 injury accidents was a
+     "faulty lane change". Aggressive: diving into small gaps (lcAssertive 3), not giving way (lcCooperative 0.2),
+     fast lateral move (maxSpeedLat 2.0 m/s; calm 1.0), passing on the right (lcOvertakeRight 1,
+     lcSpeedGainRight 1 — SUMO default 0.1).
+  3. Hogging the left lane — KTK Art. 46: the left lane is for overtaking. Aggressive lcKeepRight 0.
+  4. Tailgating — aggressive tau 0.6 s (in Krauss tau must be >= the reaction time, which is 0.5 s).
+  5. Distraction (phone) — special EGM controls: 6.9% (2019) and 15.5% (2020) of the drivers checked
+     were caught using a phone while driving. Distracted share per profile
+     (calm 5%, normal 10%, aggressive 20%; ~10% on average in the mix). A distracted driver gets SUMO's
+     driverstate device: misjudges distance/speed of the vehicle ahead and reacts late.
+  6. Motorcycles riding between lanes — vehicles.py (sublane model, motorcycles only).
+  7. Heavy vehicles using the left lane — vehicles.py AGIR_DELI.
 
-Parametrelerin anlamı:
-    sigma          sürücü kusuru / hız dalgalanması (0-1)
-    tau            öndeki araçla takip süresi (sn); küçük = yakın takip
-    minGap         dururken bırakılan mesafe (m)
-    speedFactor    limite göre istenen hız (1.20 = %20 fazlası); speedDev = sürücüler arası fark
-    decel/accel    en sert normal fren / ivme çarpanı (aracın değerine çarpılır)
-    lcSpeedGain    hız kazanmak için şerit değiştirme isteği (büyük = sürekli değiştirir)
-    lcSpeedGainRight sağa geçerek hız kazanma isteği (sağdan sollamanın sıklığı)
-    lcKeepRight    sağ şeride dönme isteği (0 = sol şeritte kalır)
-    lcAssertive    küçük boşluklara girme cesareti
-    lcCooperative  başkasına yol açma isteği (1 = çok yardımsever)
-    lcImpatience   beklerken sabırsızlaşma
-    lcOvertakeRight sağdan sollama (0 = kurala uyar)
-    maxSpeedLat    yanal hız (m/s); yalnızca alt şerit modeli açıkken etkili (şerit değiştirmenin sertliği)
-    actionStepLength TEPKİ SÜRESİ (sn). Gerçek sürücü tepkisi ~0.7-1.5 sn; fantom sıkışıklığı büyüten budur.
-    dikkatsiz_pay  bu profildeki sürücülerin dikkati dağınık (telefon) olanlarının payı
+Meaning of the parameters:
+    sigma          driver imperfection / speed fluctuation (0-1)
+    tau            time gap to the vehicle ahead (s); small = tailgating
+    minGap         gap when standing (m)
+    speedFactor    desired speed relative to the limit (1.20 = 20% above); speedDev = difference between drivers
+    decel/accel    factor for the hardest normal braking / acceleration (multiplied with the vehicle's value)
+    lcSpeedGain    wish to change lanes to gain speed (large = changes all the time)
+    lcSpeedGainRight wish to gain speed on the right (how often it passes on the right)
+    lcKeepRight    wish to return to the right lane (0 = stays in the left lane)
+    lcAssertive    courage to enter small gaps
+    lcCooperative  willingness to make room for others (1 = very helpful)
+    lcImpatience   growing impatience while waiting
+    lcOvertakeRight passing on the right (0 = follows the rule)
+    maxSpeedLat    lateral speed (m/s); only with the sublane model (how hard a lane change is)
+    actionStepLength REACTION TIME (s). Real drivers ~0.7-1.5 s; this is what makes phantom jams grow.
+    dikkatsiz_pay  share of drivers of this profile who are distracted (phone)
 """
 
 PROFILLER = {
@@ -67,7 +67,7 @@ PROFILLER = {
         lcSpeedGain=8.0, lcSpeedGainRight=1.0, lcKeepRight=0.0, lcAssertive=3.0, lcCooperative=0.2,
         lcImpatience=1.0, lcOvertakeRight=1.0, maxSpeedLat=2.0, dikkatsiz_pay=0.20,
     ),
-    # 6.3 yağış benzeri sürüş için hazır (Kategori 6)
+    # ready for driving as in rain, 6.3 (Category 6)
     "temkinli": dict(
         renk="0.5,0.8,0.8", actionStepLength=1.0, sigma=0.3, tau=1.8, minGap=3.5, ivme_carpani=0.8, fren_carpani=0.8,
         speedFactor=0.85, speedDev=0.05,
@@ -80,8 +80,8 @@ DAVRANIS_ALANLARI = ("actionStepLength", "sigma", "tau", "minGap", "speedFactor"
                      "lcSpeedGainRight", "lcKeepRight", "lcAssertive", "lcCooperative", "lcImpatience",
                      "lcOvertakeRight", "maxSpeedLat")
 
-# Dikkatsiz (telefonla oyalanan) sürücünün algı hataları: SUMO driverstate cihazı parametreleri.
-# initialAwareness 1 = tam dikkat; düşük değer algı hatasını büyütür. VARSAYIM.
+# Perception errors of a distracted driver (phone): parameters of SUMO's driverstate device.
+# initialAwareness 1 = full attention; a lower value makes the perception error larger. ASSUMPTION.
 DIKKATSIZ_PARAM = {
     "has.driverstate.device": "true",
     "device.driverstate.initialAwareness": "0.5",
@@ -94,9 +94,9 @@ DIKKATSIZ_PARAM = {
 
 
 def davranis(profil, accel, decel, takip_modeli="Krauss"):
-    """Profilin vType'a yazılacak davranış öznitelikleri; ivme/fren aracın değeriyle çarpılır.
-    takip_modeli: "Krauss" (SUMO varsayılanı) | "IDM" | "EIDM" (tepki gecikmesi ve algı hatası içeren IDM).
-    EIDM kendi tepki süresi modelini kullanır; actionStepLength yazılmaz."""
+    """Behaviour attributes of the profile for the vType; acceleration/braking are multiplied with the vehicle's value.
+    takip_modeli: "Krauss" (SUMO default) | "IDM" | "EIDM" (IDM with reaction delay and perception errors).
+    EIDM uses its own reaction-time model; actionStepLength is not written."""
     p = PROFILLER[profil]
     d = {k: p[k] for k in DAVRANIS_ALANLARI}
     d["carFollowModel"] = takip_modeli
@@ -109,5 +109,5 @@ def davranis(profil, accel, decel, takip_modeli="Krauss"):
 
 
 def delilik_orani(karisim):
-    """Sürücü karışımındaki agresif (deli) payı."""
+    """Share of aggressive (reckless) drivers in the driver mix."""
     return float(karisim.get("agresif", 0.0))

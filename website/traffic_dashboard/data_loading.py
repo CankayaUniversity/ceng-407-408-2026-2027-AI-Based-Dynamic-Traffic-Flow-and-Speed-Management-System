@@ -19,7 +19,7 @@ import streamlit as st
 
 import labels
 import weekly
-from paths import OUTPUT_ROOTS, SCENARIOS_DIR, network_files, week_of
+from paths import OUTPUT_ROOTS, PLAYBACK_DIR, SCENARIOS_DIR, network_files, week_of
 
 RUN_FOLDER = re.compile(r"^(?P<control>[a-z]+)_s(?P<seed>\d+)$")
 
@@ -27,7 +27,7 @@ RUN_FOLDER = re.compile(r"^(?P<control>[a-z]+)_s(?P<seed>\d+)$")
 # --------------------------------------------------------------------------- run discovery
 @st.cache_data(show_spinner=False)
 def discover_runs() -> pd.DataFrame:
-    """Every run folder outputs/<scenario>/<control>_s<seed>/ that contains a manifest.json."""
+    """Every run folder outputs/<scenario>/<control>_s<seed>/ that contains a manifest.json and its results."""
     rows = []
     for week, root in OUTPUT_ROOTS.items():
         for manifest in sorted(root.rglob("manifest.json")):
@@ -36,10 +36,10 @@ def discover_runs() -> pd.DataFrame:
             if not m:
                 continue
             group = folder.parent.relative_to(root).as_posix()
-            if week_of(group) != week:
+            if week_of(group) != week or not (folder / "run_summary.json").is_file():      # still being simulated
                 continue
-            position_s = 1 if (folder / "trajectories.csv.gz").is_file() else (
-                10 if week in (3, 4) and (folder / "fcd.xml.gz").is_file() else 0)
+            position_s = 1 if (folder / "trajectories.csv.gz").is_file() or (folder / "fcd_1s.xml.gz").is_file() else (
+                10 if week >= 3 and (folder / "fcd.xml.gz").is_file() else 0)
             rows.append({
                 "run_key": folder.relative_to(root).as_posix(),
                 "week": week,
@@ -114,6 +114,12 @@ def run_dir(run_key: str) -> Path:
     return OUTPUT_ROOTS[week_of(run_key)] / run_key
 
 
+def playback_run(group: str) -> str | None:
+    """Run key of the scenario's 1 s playback run (outputs/playback_1s/), written completely; None without one."""
+    done = sorted((PLAYBACK_DIR / group).glob("*/run_summary.json"))
+    return f"{group}/{done[0].parent.name}" if done else None
+
+
 def run_files(run_key: str) -> dict[str, bool]:
     d = run_dir(run_key)
     names = ["manifest.json", "run_summary.json", "segment_metrics.csv", "edgedata.xml", "cell_metrics.csv",
@@ -169,6 +175,7 @@ class RunConfig:
     drivers: object
     chaos_ratio: float | None
     vehicle_mix: dict
+    demand_curve: dict
     events: list
     car_following: str
     sublane: bool
@@ -218,6 +225,7 @@ def run_config(run_key: str) -> RunConfig:
         drivers=drivers,
         chaos_ratio=float(s.get("aggressive_share", mix.get("agresif", 0.0))) if isinstance(mix, dict) else None,
         vehicle_mix=s.get("araclar", {}),
+        demand_curve=(m.get("scenario") or {}).get("demand_curve") or {},
         events=s.get("olaylar", []),
         car_following=s.get("takip_modeli", ""),
         sublane=bool(s.get("alt_serit", {}).get("acik")),
@@ -553,7 +561,7 @@ def load_all_summaries() -> pd.DataFrame:
         rows.append({
             "run_key": r.run_key, "week": r.week, "scenario": r.group, "scenario_title": r.group_title, "seed": r.seed,
             "control": labels.CONTROL.get(c.control, c.control),
-            "demand": labels.demand_text(c.demand, c.demand_levels),
+            "demand": labels.demand_text(c.demand, c.demand_levels, c.demand_curve),
             "drivers": labels.driver_text(c.drivers),
             "chaos_ratio": c.chaos_ratio,
             "events": ", ".join(labels.EVENT_TYPE.get(e.get("tip"), e.get("tip")) for e in c.events) or "none",

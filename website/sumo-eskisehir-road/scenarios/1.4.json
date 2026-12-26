@@ -1,10 +1,10 @@
 {
   "kod": "1.4",
-  "ad": "Normal trafik, karışık sürücüler",
+  "ad": "Normal traffic, mixed drivers",
   "kategori": 1,
-  "kategori_adi": "Sadece ana yol – Normal trafik",
+  "kategori_adi": "Main road only – normal traffic",
   "oncelik": "P0",
-  "test_amaci": "Heterojen sürücü profili karşılaştırması",
+  "test_amaci": "Comparison of heterogeneous driver profiles",
   "talep": {
     "dogu": "orta",
     "bati": "orta"

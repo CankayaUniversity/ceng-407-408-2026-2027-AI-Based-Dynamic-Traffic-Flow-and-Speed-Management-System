@@ -19,7 +19,7 @@ import numpy as np  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-OUT, FIG = os.path.join(ROOT, "outputs"), os.path.join(ROOT, "figures", "week3")
+OUT, FIG = os.environ.get("SIM_OUTPUTS", os.path.join(ROOT, "outputs")), os.path.join(ROOT, "figures", "week3")
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED = ("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac",
                                                            "#008a17", "#6a4ce2", "#ec4647")
 GREY, INK, INK2 = "#b9b9b5", "#191919", "#666666"

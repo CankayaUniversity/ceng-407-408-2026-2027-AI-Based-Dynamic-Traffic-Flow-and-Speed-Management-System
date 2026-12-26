@@ -13,6 +13,7 @@ Nothing is loaded from the internet: the map libraries, the fonts and the basema
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -26,10 +27,11 @@ import streamlit.components.v1 as components
 import basemap
 from labels import EVENT_TYPE
 from geo import Georef, utm_to_lonlat
-from paths import ASSETS_DIR, REPO_ROOT
+from paths import ASSETS_DIR, PLAYBACK_DIR, REPO_ROOT
 
 ANIMATIONS_DIRS = [REPO_ROOT / "public" / "animations", REPO_ROOT / "dist" / "animations"]
 ANIMATIONS_URL = "/animations"
+PLAYBACK = "playback_1s/"      # key prefix of a run in outputs/playback_1s/
 
 # Copies of the unpkg builds, served by the website from public/vendor/ (licences next to them).
 MAPLIBRE = "/vendor/maplibre-gl-5.24.1/maplibre-gl"
@@ -57,9 +59,16 @@ def animation_id(run_key: str) -> str:
 def _anim_dir(run_key: str) -> Path | None:
     for root in ANIMATIONS_DIRS:
         d = root / animation_id(run_key)
-        if (d / "meta.json").exists() and (d / "network.json").exists():
+        if (d / "meta.json").exists() and (d / "network.json").exists() and not _outdated(d):
             return d
     return None
+
+
+def _outdated(directory: Path) -> bool:
+    """Week 3-4 replays built before the vehicles followed their lanes are built again."""
+    with open(directory / "meta.json", encoding="utf-8") as f:
+        head = f.read(4096)
+    return '"source":"lane_positions"' in head and '"format":2' not in head
 
 
 def has_animation(run_key: str) -> bool:
@@ -74,7 +83,9 @@ def prepare(run_key: str) -> None:
     import data_loading as dl
     from paths import network_files
 
-    net, _ = network_files(dl.run_config(run_key).network_settings)
+    recorded = run_key.removeprefix(PLAYBACK)
+    source = dl.run_dir(recorded) if recorded == run_key else PLAYBACK_DIR / recorded
+    net, _ = network_files(dl.run_config(recorded).network_settings)
     root = ANIMATIONS_DIRS[0]
     name = animation_id(run_key)
     with _build_lock:
@@ -83,11 +94,13 @@ def prepare(run_key: str) -> None:
         root.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=root) as tmp:
             result = subprocess.run(
-                [sys.executable, str(REPO_ROOT / "tools" / "build_animation.py"), str(dl.run_dir(run_key)),
+                [sys.executable, str(REPO_ROOT / "tools" / "build_animation.py"), str(source),
                  "--net", str(net), "--out", tmp, "--id", name, "--no-index"],
                 stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace")
             if result.returncode:
                 raise ValueError(result.stderr[-300:])
+            if (root / name).exists():
+                shutil.rmtree(root / name)
             (Path(tmp) / name).rename(root / name)
 
 

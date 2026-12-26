@@ -8,7 +8,7 @@ import sumolib  # noqa: E402
 import corridor_demand as cd  # noqa: E402
 
 bad = 0
-for name in [n for n in ("corridor", "corridor_drop", "corridor_moto", "corridor_drop_moto")
+for name in [n for n in ("corridor", "corridor_drop", "corridor_moto", "corridor_drop_moto", "corridor_v2", "corridor_v2_moto")
              if os.path.exists(os.path.join(common.SUMO_DIR, "network", n + ".net.xml"))]:
     base = os.path.join(common.SUMO_DIR, "network", name)
     net, cor = sumolib.net.readNet(base + ".net.xml"), common.read_json(base + ".json")
@@ -21,7 +21,7 @@ for name in [n for n in ("corridor", "corridor_drop", "corridor_moto", "corridor
                 print(name, "main lane leads nowhere:", l.getID(), "of", net.getEdge(e).getLaneNumber())
     for r in cor["ramps"]:
         if r["kind"] == "in":
-            for l in net.getEdge(r["id"]).getLanes():
+            for l in net.getEdge(r["path"][-1]).getLanes():
                 st = {c.getState() for c in l.getOutgoing()}
                 if not st or st & {"m", "s", "w"}:
                     bad += 1

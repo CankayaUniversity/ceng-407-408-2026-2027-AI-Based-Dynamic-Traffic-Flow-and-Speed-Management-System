@@ -1,6 +1,6 @@
 """
-One learning table from all runs of Category 3 or 4 (for the MARL state / an ANN that predicts the jam).
-    python3 src/export_dataset.py 3|4      -> outputs/dataset_category<n>.csv.gz (one row = one 500 m segment, one minute)
+One learning table from all runs of Category 3, 4 or 5 (for the MARL state / an ANN that predicts the jam).
+    python3 src/export_dataset.py 3|4|5      -> outputs/dataset_category<n>.csv.gz (one row = one 500 m segment, one minute)
 
 State: speed, flow, density of the segment, the one before and the one after; waiting on the roads that join here.
 Action: speed limit shown. Targets: speed 1 and 5 minutes later, jam (< 40 km/h) 5 minutes later.
@@ -28,18 +28,18 @@ def read(p):
         return list(csv.DictReader(f))
 
 
-def main(cat="3"):
-    cors = {n: json.load(open(f"{ROOT}/sumo/network/{n}.json")) for n in ("corridor", "corridor_drop")
+def main(cat="3", outputs=f"{ROOT}/outputs"):
+    cors = {n: json.load(open(f"{ROOT}/sumo/network/{n}.json", encoding="utf-8")) for n in ("corridor", "corridor_drop", "corridor_v2")
             if os.path.exists(f"{ROOT}/sumo/network/{n}.json")}
-    out, n, nrun = f"{ROOT}/outputs/dataset_category{cat}.csv.gz", 0, 0
+    out, n, nrun = f"{outputs}/dataset_category{cat}.csv.gz", 0, 0
     with gzip.open(out, "wt", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(COLS)
-        for man in sorted(glob.glob(f"{ROOT}/outputs/{cat}.*/*/manifest.json") + glob.glob(f"{ROOT}/outputs/sweep{cat}/*/*/manifest.json")):
+        for man in sorted(glob.glob(f"{outputs}/{cat}.*/*/manifest.json") + glob.glob(f"{outputs}/sweep{cat}/*/*/manifest.json")):
             d = os.path.dirname(man)
             if not os.path.exists(f"{d}/run_summary.json"):
                 continue
-            sc = json.load(open(man))["scenario"]
+            sc = json.load(open(man, encoding="utf-8"))["scenario"]
             seed, cor = int(d.rsplit("_s", 1)[1]), cors[sc.get("corridor", "corridor")]
             split = "test" if seed >= 9 else "validation" if seed == 8 else "train"
             segs = {s["segment_id"]: s for s in cor["segments"]}
@@ -82,4 +82,4 @@ def main(cat="3"):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:2])
+    main(*sys.argv[1:3])

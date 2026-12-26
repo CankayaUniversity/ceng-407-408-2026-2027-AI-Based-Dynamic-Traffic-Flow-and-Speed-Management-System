@@ -1,16 +1,16 @@
 """
-METRİKLER (SRS FR-20; Senaryo Planı "Performans ölçütleri")
+MEASURES (SRS FR-20; Scenario Plan "Performance measures")
 
-Bir koşunun ham SUMO çıktılarından şunları üretir (koşu klasörüne):
-    segment_metrics.csv   SRS Ek A.1 biçimi: run_id, sim_time_s, segment_id, yon, bas_km,
+Computes from the raw SUMO output of one run (into the run folder):
+    segment_metrics.csv   format of SRS Appendix A.1: run_id, sim_time_s, segment_id, yon, bas_km,
                           mean_speed_kmh, flow_veh_h, density_veh_km_lane, occupancy_pct, valid
-    waves.csv          dalga.py'nin bulduğu sıkışıklık / dur-kalk olayları
-    run_summary.json/csv  özet ölçütler (aşağıda)
+    waves.csv          congestion / stop-and-go events found by waves.py
+    run_summary.json/csv  summary measures (below)
 
-Ölçüm penceresi: [isinma, isinma + olcum] (ısınma dışı). Yolculuk ölçütleri bu pencerede YOLA ÇIKAN
-araçlar üzerinden hesaplanır; akış ölçütleri bu pencerede yoldan çıkan araçlar üzerinden.
+Measurement window: [isinma, isinma + olcum] (without the warm-up). Trip measures use the vehicles that DEPART in
+this window; flow measures use the vehicles that leave the road in this window.
 
-Saf Python (numpy yok): hem Flatpak SUMO Python'unda hem sistem Python'unda çalışır.
+Pure Python (no numpy): runs in the Python of Flatpak SUMO and in the system Python.
 """
 import csv
 import gzip
@@ -44,7 +44,7 @@ def _yuvarla(d, n=2):
     return {k: (round(v, n) if isinstance(v, float) else v) for k, v in d.items()}
 
 
-# ------------------------------------------------------------------ segment ölçümleri
+# ------------------------------------------------------------------ segment measurements
 def segment_metrikleri(edgedata, segmentler, run_id, cikti_csv):
     bilgi = {s["segment_id"]: s for s in segmentler}
     satirlar = []
@@ -78,8 +78,8 @@ def segment_metrikleri(edgedata, segmentler, run_id, cikti_csv):
 
 
 def hucre_metrikleri(e2_dosyasi, hucreler, periyot, cikti_csv):
-    """E2 alan dedektörlerinden (her şeritte ~100 m) hücre hızları. Şeritler örneklenen araç-saniyesiyle
-    ağırlıklandırılır; duran araçlar da dahildir (sıkışıklıkta hız 0'a iner, boş görünmez)."""
+    """Cell speeds from the E2 area detectors (~100 m on every lane). Lanes are weighted by the sampled
+    vehicle-seconds; standing vehicles are included (in a jam the speed falls to 0, it does not look empty)."""
     bilgi = {h["hucre_id"]: h for h in hucreler}
     top = {}
     for _, el in ET.iterparse(_ac(e2_dosyasi), events=("end",)):
@@ -132,20 +132,20 @@ def _izgara(satirlar, birimler, anahtar, t_bas, t_son):
 
 
 def izgara(satirlar, segmentler, yon, t_bas=None, t_son=None):
-    """Segment zaman–uzay hız ızgarası. Dönüş: (izgara[t][seg], zamanlar, baslangic_km, idler)"""
+    """Time–space speed grid of the segments. Returns: (izgara[t][seg], zamanlar, baslangic_km, idler)"""
     segs = sorted((s for s in segmentler if s["yon"] == yon), key=lambda s: s["sira"])
     g, zaman = _izgara(satirlar, segs, "segment_id", t_bas, t_son)
     return g, zaman, [s["bas_m"] / 1000 for s in segs], [s["segment_id"] for s in segs]
 
 
 def izgara_hucre(satirlar, hucreler, yon, t_bas=None, t_son=None):
-    """Hücre zaman–uzay hız ızgarası (akış yönünde sıralı)."""
+    """Time–space speed grid of the cells (ordered in driving direction)."""
     hs = sorted((h for h in hucreler if h["yon"] == yon), key=lambda h: h["km_bas"])
     g, zaman = _izgara(satirlar, hs, "hucre_id", t_bas, t_son)
     return g, zaman, [h["km_bas"] for h in hs], [h["hucre_id"] for h in hs]
 
 
-# ------------------------------------------------------------------ özet
+# ------------------------------------------------------------------ summary
 def ozet(kosu_dizini, senaryo, segmentler, run_id, satirlar=None):
     sure = senaryo["sure"]
     t_bas, t_son = sure["isinma_s"], sure["isinma_s"] + sure["olcum_s"]
@@ -155,7 +155,7 @@ def ozet(kosu_dizini, senaryo, segmentler, run_id, satirlar=None):
     if satirlar is None:
         satirlar = oku_segment_metrikleri(os.path.join(kosu_dizini, "segment_metrics.csv"))
 
-    # --- yolculuklar (tripinfo)
+    # --- trips (tripinfo)
     yol = {y: [] for y in yonler}
     bitmeyen = 0
     cikis_sayisi = {y: 0 for y in yonler}
@@ -193,13 +193,13 @@ def ozet(kosu_dizini, senaryo, segmentler, run_id, satirlar=None):
         d[f"{y}_ort_seyahat_suresi_s"] = _ort([a["sure"] for a in yol[y]])
         d[f"{y}_throughput_arac_saat"] = cikis_sayisi[y] / (sure["olcum_s"] / 3600)
     d["throughput_arac_saat"] = sum(cikis_sayisi.values()) / (sure["olcum_s"] / 3600)
-    for tur in sorted({a["tur"] for a in tum}):     # araç türüne göre (otomobil, motosiklet, otobus, kamyon, tir)
+    for tur in sorted({a["tur"] for a in tum}):     # per vehicle type (car, motorcycle, bus, truck, semi-trailer)
         ta = [a for a in tum if a["tur"] == tur]
         d[f"tur_{tur}_arac_sayisi"] = len(ta)
         d[f"tur_{tur}_ort_hiz_kmh"] = _ort([a["uzunluk"] / a["sure"] * 3.6 for a in ta if a["sure"] > 0])
         d[f"tur_{tur}_ort_zaman_kaybi_s"] = _ort([a["kayip"] for a in ta])
 
-    # --- hız varyansı, kuyruk, dalgalar (segment ölçümleri)
+    # --- speed variance, queue, waves (segment measurements)
     pencere = [r for r in satirlar if t_bas < r["sim_time_s"] <= t_son and r["mean_speed_kmh"] is not None]
     hizlar = [r["mean_speed_kmh"] for r in pencere]
     d["hiz_std_kmh"] = _std(hizlar)
@@ -209,7 +209,7 @@ def ozet(kosu_dizini, senaryo, segmentler, run_id, satirlar=None):
         if len(seri) > 2:
             zamansal.append(_std(seri))
     d["segment_ici_hiz_dalgalanmasi_kmh"] = _ort(zamansal)
-    # Kuyruk ve dalgalar ince hücre ölçümünden (varsa), yoksa segmentlerden
+    # Queue and waves from the finer cell measurement (if there is one), otherwise from the segments
     hucre_csv = os.path.join(kosu_dizini, "cell_metrics.csv")
     hucreler_json = os.path.join(kosu_dizini, "cells.json")
     if os.path.exists(hucre_csv) and os.path.exists(hucreler_json):
@@ -219,7 +219,7 @@ def ozet(kosu_dizini, senaryo, segmentler, run_id, satirlar=None):
         uzunluk = {h["hucre_id"]: h["uzunluk_m"] / 1000 for h in hucreler}
         kaynak, anahtar = hsat, "hucre_id"
         izgara_al = lambda y: izgara_hucre(hsat, hucreler, y, t_bas, t_son)  # noqa: E731
-        d["dalga_cozunurlugu"] = f"{senaryo['olcum'].get('hucre_m', 100)} m hücre"
+        d["dalga_cozunurlugu"] = f"{senaryo['olcum'].get('hucre_m', 100)} m cell"
     else:
         uzunluk = {s["segment_id"]: s["uzunluk_m"] / 1000 for s in segmentler}
         kaynak, anahtar = satirlar, "segment_id"
@@ -251,14 +251,14 @@ def ozet(kosu_dizini, senaryo, segmentler, run_id, satirlar=None):
     d["dalga_sayisi"] = sum(1 for o in tum_olaylar if o["tur"] == "geri_yayilan")
     d["ort_dalga_genligi_kmh"] = _ort([o["genlik_kmh"] for o in tum_olaylar])
 
-    # --- güvenlik (SSM: TTC; SUMO istatistikleri)
+    # --- safety (SSM: TTC; SUMO statistics)
     ssm = os.path.join(kosu_dizini, "ssm.xml.gz")
     ttc = 0
     if os.path.exists(ssm):
         for _, el in ET.iterparse(_ac(ssm), events=("end",)):
-            # tip 111 = SSM'nin "çarpışma" sandığı örtüşme. Alt şerit modelinde aynı şeridi yan yana paylaşan
-            # araçlar (motosiklet + otomobil) yanal konuma bakılmadan böyle sayılıyor; gerçek çarpışmayı
-            # SUMO'nun kendi sayacı veriyor (d["carpisma"]). Bu yüzden 111 TTC sayımına girmez.
+            # type 111 = an overlap that SSM takes for a "collision". With the sublane model, vehicles that share a lane
+            # side by side (motorcycle + car) are counted like this without looking at the lateral position; real collisions
+            # come from SUMO's own counter (d["carpisma"]). That is why 111 does not enter the TTC count.
             if el.tag == "minTTC" and el.get("value") not in (None, "NA") and el.get("type") != "111":
                 if float(el.get("value")) < olc["ttc_esigi_s"]:
                     ttc += 1
@@ -275,12 +275,12 @@ def ozet(kosu_dizini, senaryo, segmentler, run_id, satirlar=None):
         tp = k.find("teleports")
         d["teleport"] = int(tp.get("total", 0)) if tp is not None else None
 
-    # --- şerit değiştirme
+    # --- lane changes
     lc = os.path.join(kosu_dizini, "lanechanges.xml.gz")
     if os.path.exists(lc):
         n = 0
         for _, el in ET.iterparse(_ac(lc), events=("end",)):
-            if el.tag == "change" and el.get("reason") != "sublane":   # şerit içi yanal kayma sayılmaz
+            if el.tag == "change" and el.get("reason") != "sublane":   # sideways shifts inside a lane do not count
                 if t_bas <= float(el.get("time")) <= t_son:
                     n += 1
                 el.clear()
@@ -303,14 +303,14 @@ AGIR_ONEK = ("otobus", "kamyon", "tir")
 
 
 def delilik_metrikleri(kosu_dizini, senaryo, t_bas, t_son):
-    """Delilik oranının ÖLÇÜLEN karşılıkları (ölçüm penceresi, 10 sn'lik araç örnekleri: fcd.xml.gz).
-        delilik_orani                     girdi: sürücü karışımındaki agresif payı
-        delilik_hiz_tolerans_asim_payi    hızı yasal limit + %10'u aşan araç örneklerinin payı (KTK md. 51)
-        delilik_kisa_takip_payi           öndeki araca 1 sn'den kısa zaman aralığıyla gidenlerin payı
-                                          (hız > 18 km/sa ve 150 m içinde öncü olan örnekler)
-        delilik_sol_serit_payi            en sol şeritteki araç örneklerinin payı (3 şeritte eşit dağılım = 0.33)
-        delilik_sol_seritte_agir_payi     ağır vasıta (otobüs/kamyon/tır) örneklerinden en sol şeritte olanların payı
-        delilik_sagdan_sollama_payi       şerit değiştirmelerden "hız kazanmak için SAĞA geçme" olanların payı
+    """MEASURED counterparts of the chaos ratio (measurement window, vehicle samples every 10 s: fcd.xml.gz).
+        delilik_orani                     input: share of aggressive drivers in the driver mix
+        delilik_hiz_tolerans_asim_payi    share of vehicle samples faster than the legal limit + 10% (KTK Art. 51)
+        delilik_kisa_takip_payi           share following the vehicle ahead with a time gap below 1 s
+                                          (samples with speed > 18 km/h and a leader within 150 m)
+        delilik_sol_serit_payi            share of vehicle samples in the leftmost lane (even spread over 3 lanes = 0.33)
+        delilik_sol_seritte_agir_payi     share of heavy vehicle (bus/truck/semi-trailer) samples in the leftmost lane
+        delilik_sagdan_sollama_payi       share of lane changes that go to the RIGHT to gain speed
     """
     k = senaryo["suruculer"]
     if isinstance(k, str):

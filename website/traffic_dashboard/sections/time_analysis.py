@@ -25,7 +25,7 @@ def render() -> None:
         f"Data covers **{ctx.times.min() - ctx.dt:,.0f}–{ctx.times.max():,.0f} s elapsed** "
         f"({span / 3600:.2f} h of simulated time) in {ctx.dt:g} s intervals. "
         + ("Working day from 06:00 to 22:00." if ctx.run_key.startswith("3.7_day/") else
-           f"Main-road demand settings · {labels.demand_text(ctx.cfg.demand, ctx.cfg.demand_levels)}"))
+           f"Main-road demand settings · {labels.demand_text(ctx.cfg.demand, ctx.cfg.demand_levels, ctx.cfg.demand_curve)}"))
 
     c1, c2, c3 = st.columns(3)
     with c1:

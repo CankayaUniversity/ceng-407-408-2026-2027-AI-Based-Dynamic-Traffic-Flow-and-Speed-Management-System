@@ -42,7 +42,7 @@ if /i not "%~1"=="--no-pause" pause
 exit /b 0
 
 :data
-echo The software is installed. See outputs\README.md for the four-week download.
+echo The software is installed. See outputs\README.md for the download.
 echo After extracting the data you can open start-site.bat directly.
 if /i not "%~1"=="--no-pause" pause
 exit /b 2

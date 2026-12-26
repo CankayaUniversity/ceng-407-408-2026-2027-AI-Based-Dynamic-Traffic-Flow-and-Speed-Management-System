@@ -1,4 +1,4 @@
-"""Validate the four-week SUMO release from the website directory without starting SUMO."""
+"""Validate the recorded SUMO weeks from the website directory without starting SUMO."""
 from __future__ import annotations
 
 import argparse
@@ -12,7 +12,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "traffic_dashboard"))
 import data_loading as dl
 import vehicle_player
-from paths import EXPECTED_RUNS, network_files
+from paths import count_problem, network_files
 
 
 @lru_cache(None)
@@ -38,9 +38,11 @@ def main() -> None:
     args = parser.parse_args()
     runs = dl.discover_runs()
     assert runs.run_key.is_unique
-    assert runs.groupby("week").size().to_dict() == EXPECTED_RUNS
-    assert runs.position_s.value_counts().to_dict() == {1: 27, 10: 443, 0: 277}
-    assert runs.group.nunique() == 113
+    counts = runs.groupby("week").size().to_dict()
+    assert not count_problem(counts), count_problem(counts)
+    five = counts.get(5, 0)
+    assert runs.position_s.value_counts().to_dict() == {1: 27 + five, 10: 443, 0: 277}
+    assert runs.group.nunique() == (145 if five else 113)
     summaries = dl.load_all_summaries().set_index("run_key")
     rows = 0
     for r in runs.itertuples():

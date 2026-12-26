@@ -1,10 +1,10 @@
 {
   "kod": "1.7",
-  "ad": "Ani frenleme ile trafik dalgası",
+  "ad": "Sudden braking and traffic waves",
   "kategori": 1,
-  "kategori_adi": "Sadece ana yol – Normal trafik",
+  "kategori_adi": "Main road only – normal traffic",
   "oncelik": "P0",
-  "test_amaci": "Fantom sıkışıklık ve dalga sönümleme",
+  "test_amaci": "Phantom jams and wave damping",
   "talep": {
     "dogu": "orta_yuksek",
     "bati": "orta_yuksek"
@@ -13,7 +13,7 @@
   "olaylar": [
     {
       "tip": "ani_fren",
-      "_aciklama": "VARSAYIM: yolun ortasında (8-12. segment) rastgele bir noktada HER ŞERİTTE birer araç aniden 10 km/sa'e kadar frenler (2.5 sn), 4 sn yavaş gider, sonra normale döner (yola düşen cisim, radar, kaza merakı gibi). Tek araçlık fren 3 şeritte etrafından dolaşılıp hiç dalga üretmediği için kesit freni seçildi. Her yönde 1.5-2.5 dakikada bir.",
+      "_aciklama": "ASSUMPTION: in the middle of the road (segments 8-12), at a random point ONE vehicle in EVERY lane suddenly brakes to 10 km/h (2.5 s), drives slowly for 4 s, then returns to normal (object on the road, speed camera, curiosity). Single-vehicle braking is bypassed on 3 lanes and produced no waves, so a cross-section brake was chosen. Every 1.5-2.5 min per direction.",
       "yonler": [
         "dogu",
         "bati"

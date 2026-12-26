@@ -1,7 +1,7 @@
 {
   "ag": "anayol_3serit_500m",
   "kaynak": "eskisehir.net.xml",
-  "aciklama": "Sadece ana yol; her segment = 1 edge. Mesafeler yön başlangıcından (m).",
+  "aciklama": "Main road only; every segment = 1 edge. Distances from the start of the direction (m).",
   "segmentler": [
     {
       "segment_id": "dogu_S01",

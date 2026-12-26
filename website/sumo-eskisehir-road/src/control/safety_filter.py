@@ -1,17 +1,17 @@
 """
-GÜVENLİK FİLTRESİ (SRS FR-15, NFR-5..NFR-8)
+SAFETY FILTER (SRS FR-15, NFR-5..NFR-8)
 
-Hangi kontrolcü kullanılırsa kullanılsın ham hız önerileri buradan geçer. Uygulama sırası (SRS rehberi 9.4):
-    1) NFR-8 fallback : ölçümü geçersiz segmentin hedefi yasal limittir (alarm kaydedilir)
-    2) NFR-5 yasal    : öneri yasal sınırı aşamaz
-    3) NFR-6 adım     : bir segmentte ardışık iki kontrol arasında en çok ±10 km/sa değişim
-    4) NFR-7 komşu    : ardışık segmentler arasında en çok 20 km/sa fark; ihlalde YÜKSEK olan düşürülür
-                        (güvenli yön), ama adım kısıtının altına inilmez
-    5) ayrık küme     : tabelada görünebilecek değerlere yerleştirme (adım kısıtı içindeki en yakın değer)
+The raw speed proposals of any controller pass through here. Order (SRS guide 9.4):
+    1) NFR-8 fallback : the target of a segment with an invalid measurement is the legal limit (alarm recorded)
+    2) NFR-5 legal    : a proposal cannot exceed the legal limit
+    3) NFR-6 step     : at most ±10 km/h change between two consecutive decisions on a segment
+    4) NFR-7 neighbour: at most 20 km/h difference between consecutive segments; on a violation the HIGHER one is lowered
+                        (the safe direction), but not below the step constraint
+    5) discrete set   : placed on the values a sign can show (nearest value within the step constraint)
 
-Çatışma kuralı (SRS'de açık konu D-18; bizim seçimimiz): adım kısıtı (NFR-6) her zaman korunur.
-Fallback da adım kısıtıyla yasal limite döner. Komşu kısıtı adım kısıtı yüzünden sağlanamazsa
-durum "komsu_ihlal" olarak kaydedilir.
+Conflict rule (open issue D-18 in the SRS; our choice): the step constraint (NFR-6) always holds.
+The fallback also returns to the legal limit within the step constraint. If the neighbour constraint cannot be met
+because of the step constraint, the state is recorded as "komsu_ihlal".
 """
 
 
@@ -24,8 +24,8 @@ class GuvenlikFiltresi:
         self.kume = sorted(ayar["ayrik_limitler_kmh"])
 
     def uygula(self, ham, onceki, gecerli):
-        """ham, onceki: {segment_id: km/sa}; gecerli: {segment_id: bool}.
-        Dönüş: ({segment_id: güvenli km/sa}, {segment_id: durum})"""
+        """ham, onceki: {segment_id: km/h}; gecerli: {segment_id: bool}.
+        Returns: ({segment_id: safe km/h}, {segment_id: state})"""
         durum, v = {}, {}
         for s, h in ham.items():
             if not gecerli.get(s, True):
@@ -34,7 +34,7 @@ class GuvenlikFiltresi:
             alt, ust = onceki[s] - self.adim, onceki[s] + self.adim
             v[s] = max(alt, min(ust, v[s]))
 
-        for _ in range(100):                       # komşu kısıtı: sabitlenene kadar
+        for _ in range(100):                       # neighbour constraint: until it settles
             degisti = False
             for s, a in self.asagi.items():
                 if a is None or s not in v or a not in v:
@@ -47,7 +47,7 @@ class GuvenlikFiltresi:
             if not degisti:
                 break
 
-        for s in v:                                 # ayrık kümeye yerleştir
+        for s in v:                                 # place on the discrete set
             adaylar = [k for k in self.kume
                        if abs(k - onceki[s]) <= self.adim + 1e-9 and k <= self.yasal[s]]
             v[s] = min(adaylar, key=lambda k: (abs(k - v[s]), k)) if adaylar else onceki[s]

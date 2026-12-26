@@ -31,6 +31,9 @@
   "sublane": {
     "enabled": false
   },
+  "measurement": {
+    "position_s": 1
+  },
   "ssm_share": 0.1,
   "teleport_s": 300,
   "impatient_drivers": true,

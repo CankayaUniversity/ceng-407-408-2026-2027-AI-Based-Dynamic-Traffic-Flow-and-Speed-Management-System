@@ -31,7 +31,8 @@ PURPOSE = {
 RESULT_FIELDS = ["ort_hiz_kmh", "ort_seyahat_suresi_s", "ort_zaman_kaybi_s", "throughput_arac_saat",
                  "sikisiklik_olayi", "dalga_sayisi", "en_uzun_kuyruk_km", "ttc_olayi_100_arac",
                  "serit_degistirme_100_arac_km", "acil_fren", "mean_delay_s", "mean_speed_east_kmh",
-                 "mean_speed_west_kmh", "ramp_max_queue_m", "acc_max_queue_km", "served_share"]
+                 "mean_speed_west_kmh", "ramp_max_queue_m", "acc_max_queue_km", "served_share", "needless_limit_segmin",
+                 "limit_reversals"]
 
 
 def _event_text(e: dict) -> str:
@@ -56,6 +57,26 @@ def _drivers(senaryo: dict) -> str:
     return labels.driver_text(d) if d else "–"
 
 
+def demand_change(scenario: dict) -> str:
+    """Week 5: how the demand changes during the run, from the recorded demand_curve ([[second, factor], ...])."""
+    curve = scenario.get("demand_curve")
+    if not curve:
+        return "constant"
+    parts = []
+    for d in ("east", "west"):
+        level = scenario["demand"][d]
+        q = scenario["demand_levels_veh_h"].get(level, level)
+        pts = curve[d]
+        text = " → ".join(f"{q * k:,.0f} ({t / 60:.0f} min)" if len(pts) > 1 else f"{q * k:,.0f}" for t, k in pts)
+        parts.append((labels.DIRECTION_SHORT[d], text))
+    both = parts[0][1] == parts[1][1]
+    out = ("Both directions " + parts[0][1] if both else " · ".join(f"{d} {t}" for d, t in parts)) + " veh/h"
+    pulse = curve.get("pulse")
+    if pulse:
+        out += f"; platoons: {pulse['on_s']} of every {pulse['cycle_s']} s at {pulse['on']:g} times the mean"
+    return out
+
+
 def _demand_level(c: dl.RunConfig) -> str:
     lv = {c.demand.get(k) for k in ("dogu", "bati")} - {None}
     return " / ".join(str(labels.DEMAND.get(x, x)) for x in sorted(lv, key=str)) or "–"
@@ -69,7 +90,8 @@ def catalogue() -> pd.DataFrame:
     for group, g in runs.groupby("group", sort=False):
         first = g.iloc[0]["run_key"]
         c = dl.run_config(first)
-        s = dl.load_manifest(first).get("senaryo", {})
+        manifest = dl.load_manifest(first)
+        s = manifest.get("senaryo", {})
         mix = ", ".join(f"{labels.VEHICLE_CLASS.get(k, k)} {v * 100:.0f}%" for k, v in c.vehicle_mix.items()
                         if not str(k).startswith("_"))
         rows.append({
@@ -78,7 +100,8 @@ def catalogue() -> pd.DataFrame:
             "category": f"Week {week_of(group)} · {WEEKS[week_of(group)]}",
             "purpose": PURPOSE.get(group, PURPOSE["sweep"] if group.startswith("sweep/") else s.get("test_amaci", "")),
             "demand_level": _demand_level(c),
-            "Demand": labels.demand_text(c.demand, c.demand_levels),
+            "Demand": labels.demand_text(c.demand, c.demand_levels, c.demand_curve),
+            "Demand over time": demand_change(manifest.get("scenario", {})),
             "Drivers": _drivers(s),
             "Chaos ratio (aggressive share)": "–" if c.chaos_ratio is None else f"{c.chaos_ratio:.2f}",
             "Scripted events": " · ".join(_event_text(e) for e in c.events) or "none",
@@ -97,7 +120,7 @@ def catalogue() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-PARAM_ROWS = ["category", "Demand", "Drivers", "Chaos ratio (aggressive share)", "Scripted events", "Speed control",
+PARAM_ROWS = ["category", "Demand", "Demand over time", "Drivers", "Chaos ratio (aggressive share)", "Scripted events", "Speed control",
               "Vehicle mix", "Car-following model", "Sublane model (lane splitting, gradual lane change)",
               "Distracted drivers (phone use)", "Road", "Timing", "Recorded runs", "Runs with vehicle positions"]
 
@@ -196,6 +219,7 @@ def render(current_group: str) -> None:
             st.markdown(r["purpose"])
             st.markdown(
                 f"- **Demand:** {r['Demand']}\n"
+                + (f"- **Over time:** {r['Demand over time']}\n" if r["Demand over time"] != "constant" else "") +
                 f"- **Drivers:** {r['Drivers']}\n"
                 f"- **Events:** {r['Scripted events']}\n"
                 f"- **Vehicles:** {r['Vehicle mix']}\n"
