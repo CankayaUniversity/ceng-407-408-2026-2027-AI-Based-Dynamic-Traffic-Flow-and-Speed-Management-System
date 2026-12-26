@@ -1,6 +1,6 @@
 # Dataset Description and Preprocessing — SUMO Eskişehir Road Project (v2)
 
-*Last update: 20 Dec 2026 · Scope: Category 1 (1.1–1.7) and Category 2 (accidents), uncontrolled; Categories 3 (junctions) and 4 (ramps) in the
+*Last update: 26 Dec 2026 · Scope: Category 1 (1.1–1.7) and Category 2 (accidents), uncontrolled; Categories 3 (junctions), 4 (ramps) and 5 (changing demand) in the
 last sections.* Related: `vehicle_and_driver_model.md`, `accident_model.md`, `tools_and_methods.md`.
 
 ## 1. Summary
@@ -180,3 +180,16 @@ Category 3. 3.9% of the rows are jammed 5 minutes later (Category 3: 17%).
 **Baselines on the test seeds (9–10)**, mean absolute error of the speed: persistence 2.40 km/h after 1 minute and 3.28 after 5 minutes;
 damped trend 3.00 and 3.91 (Category 3: persistence 2.46 / 3.70, damped trend 3.03 / 4.27). A forecaster has to beat persistence.
 
+## Category 5 (demand that changes over time)
+
+Runs in `<outputs>/5.*` and `<outputs>/sweep5/*` (236). Same files as Categories 3–4, plus:
+
+- `fcd_1s.xml.gz`: position of every vehicle every second (`fcd.xml.gz` keeps the 10 s samples with speed and gap)
+- `trip_timeline.csv`: trips by start minute with their mean delay
+- in `run_summary.json`: `sumo_time_loss_s`, `limit_changes`, `limit_reversals`, `reduced_limit_segmin`, `needless_limit_segmin`,
+  `first_limit_min_east/west`. **`mean_delay_s` counts from the legal limit** (Categories 3–4: from the limit shown), see `time_varying_demand.md`.
+
+The segments belong to road map version 2 (`sumo/network/corridor_v2.json`, 21 per direction), so segment ids do not match Categories 3–4.
+
+**Learning table** `dataset_category5.csv.gz` (`python src/export_dataset.py 5`): 876,960 rows, same columns and split. 2.79% of the rows are jammed
+5 minutes later. **Baseline on the test seeds (9–10):** persistence has a mean absolute error of 3.72 km/h after 5 minutes.

@@ -166,7 +166,7 @@ See the source lists of `vehicle_and_driver_model.md` and `accident_model.md`; s
 ## 15. Category 4 additions
 
 - **Programs:** `build_lane_drop.py` (3 → 2 lane network), `build_filter_lane.py` (motorcycle strip), `filtering.py` (strip speed every 5 s),
-  `make_ramp_scenarios.py`, `run_week4.sh`, `analysis/week4.py` (summary figures), `analysis/run_figures.py` (eight figures per run, Weeks 3 and 4),
+  `make_ramp_scenarios.py`, `run_week4.sh`, `analysis/week4.py` (summary figures), `analysis/run_figures.py` (eight figures per run, Weeks 3 to 5),
   `control/controllers.py: Predictive`.
 - **Certainty of a difference:** `figures/week4/paired.csv`, difference per seed, mean of 10 seeds, 95% t-interval; a difference is called
   certain when the interval does not contain zero.
