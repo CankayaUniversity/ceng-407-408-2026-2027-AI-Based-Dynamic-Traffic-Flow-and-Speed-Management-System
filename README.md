@@ -206,7 +206,7 @@ python -m pytest
 | Document | Status | File |
 |---|---|---|
 | Literature & Related Work | Available | [PDF](Literature_Review.pdf) |
-| Software Requirements Specification | Available | [PDF](SRS.pdf) |
+| Software Requirements Specification | Available — V2.2 | [PDF](SRS.pdf) |
 | Software Design Description | Available — V1.0 | [PDF](Software_Design_Description.pdf) |
 | Dataset Description & Preprocessing | Available — V2.1 | [PDF](Dataset_Description_and_Preprocessing.pdf) |
 | Project Work Plan | Available — V1.0 | [PDF](Project_Work_Plan.pdf) |

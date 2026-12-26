@@ -87,7 +87,7 @@ direction everywhere. Weeks 1–4 stay on the old map. Model and assumptions: [`
 - **Directions are controlled separately, as intended:** the quiet direction of 5.5 never got a lower limit.
 - **Correction for Weeks 3–4:** their delay is SUMO's `timeLoss`, which counts from the limit shown at that moment, so the time lost through a lowered
   limit is missing. Against the legal limit the control saves no time in Weeks 3–4 and costs time in five of eight comparisons
-  ([table](docs/time_varying_demand.md#delay-is-measured-against-the-legal-limit)). The sections below still show the original numbers.
+  ([table](docs/time_varying_demand.md#delay-is-measured-against-the-legal-limit)). The speed-control tables below show both values.
 - No vehicle was removed by SUMO in any of the 236 runs, and no limit broke the safety rules.
 
 ## Week 5 scenarios
@@ -208,8 +208,9 @@ road of Week 3 and, new this week, **motorcycles that filter past the queue** (s
   aggressive drivers lose 3.5 s; with mixed drivers (calm ones wait for larger gaps) the ODTÜ loop lets only 91% of its demand in within the hour,
   drivers there wait 138 s on average (84 s over all joining roads) and have 5 times more near misses.
   This does not mean aggressive driving is better: it means small accepted gaps keep a short weaving section moving.
-- **Segment speed control reduces delay by 10–22% at ramps** (4.2, 4.3, 4.6, all certain). At the lane drop it reduces delay by 14% but
-  **raises moving collisions by 34% and near misses by 29%**. The predictive version (4.6) is not better than the simple rule.
+- **Segment speed control saves no time at ramps:** measured against the legal limit it raises the delay by 19–32% in 4.2, 4.3 and 4.6. At the
+  lane drop the delay does not change with certainty, but **moving collisions rise by 34% and near misses by 29%**. The predictive version (4.6)
+  costs more time than the simple rule. (Corrected on 26 Dec 2026, [why](docs/time_varying_demand.md#delay-is-measured-against-the-legal-limit).)
 - **Motorcycles filter:** inside queues they move at 16–19 km/h while cars move at 13–16 km/h.
 - No vehicle was removed by SUMO in any of the 238 runs.
 
@@ -279,18 +280,22 @@ the main road slows even with a small ramp, because of its own bottlenecks.
 
 ![Solutions](figures/week4/6_solutions.png)
 
-| Same seeds, with − without control | Delay | Moving collisions | Near misses |
-|---|---|---|---|
-| 4.2 busy on-ramp | **−21 s** [−27, −15], −18% | −2 [−5, +1], not certain | **−16%** |
-| 4.3 blocked off-ramp | **−24 s** [−37, −11], −22% | **−25%** | −8%, not certain |
-| 4.4 weaving | 0 | 0 | 0 |
-| 4.5 lane drop | **−33 s** [−44, −23], −14% | **+34% (worse)** | **+29% (worse)** |
-| 4.6 sudden wave | **−4 s** [−8, −0.4], −10% | −20%, not certain | **−16%** |
-| 4.6 predictive instead of none | −2 s, not certain | −20%, not certain | −4%, not certain |
+> **Correction (26 Dec 2026):** the first delay column is measured against the legal limit and is the valid one. The second column shows the
+> originally reported values from SUMO's `timeLoss`, which leaves out the time lost through a lowered limit. The figures of this section use the original values.
+> [Explanation](docs/time_varying_demand.md#delay-is-measured-against-the-legal-limit).
+
+| Same seeds, with − without control | Delay (legal limit) | Original value (`timeLoss`) | Moving collisions | Near misses |
+|---|---|---|---|---|
+| 4.2 busy on-ramp | **+22 s** [13, 30], +19% | −21 s [−27, −15], −18% | −2 [−5, +1], not certain | **−16%** |
+| 4.3 blocked off-ramp | **+20 s** [6, 35], +19% | −24 s [−37, −11], −22% | **−25%** | −8%, not certain |
+| 4.4 weaving | 0 | 0 | 0 | 0 |
+| 4.5 lane drop | +4 s [−7, +15], not certain | −33 s [−44, −23], −14% | **+34% (worse)** | **+29% (worse)** |
+| 4.6 sudden wave | **+14 s** [8, 19], +32% | −4 s [−8, −0.4], −10% | −20%, not certain | **−16%** |
+| 4.6 predictive instead of none | **+34 s** [29, 38], +78% | −2 s, not certain | −20%, not certain | −4%, not certain |
 
 ![Certainty](figures/week4/6b_certainty.png)
 
-**What this means.** At ramps the simple rule gives a small but certain gain in delay. At the lane drop it trades delay for safety; at the same
+**What this means.** At ramps the simple rule costs time; near misses fall in 4.2 and 4.6. At the lane drop it saves no time and safety gets worse; at the same
 time more drivers force their way into the next lane (254 → 297 per run). Why exactly is not yet analysed. The predictive rule looks
 at the flow at the ramp, but the westbound jam starts 2.8 km further at km 5.5, so it slows the wrong segments (eastbound speed 74 → 63 km/h
 without a gain). A learned controller must see neighbouring segments together and must be rewarded for safety too, not only for delay.
@@ -358,8 +363,9 @@ main-road and side-road volume × 3 seeds. Details of the model: [`docs/junction
   (km 5.9); westbound at Bilkent (km 4.3) and where the collector road comes back (km 5.5). From there it grows backwards.
 - **It lasts longer than the rush.** In the simulated day the morning peak ends at 09:00–09:30, but eastbound traffic moves freely
   again only at about 11:15.
-- **Segment speed control helps a little, it does not remove the jam:** 9% less delay in 3.3, 5% in the peak hour, and 20% and 15%
-  fewer moving collisions. In the peak hour it makes side-road drivers wait 8 s longer.
+- **Segment speed control does not remove the jam and saves no time:** measured against the legal limit the delay does not change with certainty
+  in 3.3 and rises by 9% in the peak hour. Moving collisions fall by 20% in 3.3; the 15% in the peak hour are not certain.
+  (Corrected on 26 Dec 2026, [why](docs/time_varying_demand.md#delay-is-measured-against-the-legal-limit).)
 - **A phantom jam needs no junction and no crash.** One car easing from 90 to 80 km/h stops on average 16 of the 120 cars behind it
   when gaps are 25 m, and none when gaps are 2 seconds.
 
@@ -431,15 +437,20 @@ traffic **before** it reaches the jam, so fewer vehicles arrive there and brake 
 
 Difference with control, same seeds (95% confidence interval in brackets):
 
+> **Correction (26 Dec 2026):** the first delay row is measured against the legal limit and is the valid one. The second row shows the
+> originally reported values from SUMO's `timeLoss`, which leaves out the time lost through a lowered limit. The figures and the side-road delay of this section use the original values.
+> [Explanation](docs/time_varying_demand.md#delay-is-measured-against-the-legal-limit).
+
 | | 3.3 heavy side inflow | Peak hour (3.5_open) |
 |---|---|---|
-| Delay | **−49 s** [−71, −26], −9% | **−18 s** [−29, −7], −5% |
+| Delay (legal limit) | −3 s [−26, +19], not certain | **+32 s** [21, 43], +9% (worse) |
+| Original value (`timeLoss`) | −49 s [−71, −26], −9% | −18 s [−29, −7], −5% |
 | Moving collisions | **−25** [−36, −13], −20% | −10 [−21, +1], −15%, not certain |
 | Near misses | **−7%** | **+4%** (worse) |
-| Side-road delay | **−9 s**, −7% | **+8 s**, +22% (worse) |
+| Side-road delay (`timeLoss`) | **−9 s**, −7% | **+8 s**, +22% (worse) |
 
 **What this means.** The simple rule used here cannot create space: when more vehicles arrive than the merges can pass, the jam stays.
-It also reacts only after speed has dropped. The measured gain is therefore the **baseline the MARL agents have to beat**. They can
+It also reacts only after speed has dropped. The **road without control is therefore the baseline the MARL agents have to beat**. They can
 act earlier, coordinate neighbouring segments and include the side roads in their reward, which this rule does not. Widening the road
 is construction work and outside the scope of the project.
 

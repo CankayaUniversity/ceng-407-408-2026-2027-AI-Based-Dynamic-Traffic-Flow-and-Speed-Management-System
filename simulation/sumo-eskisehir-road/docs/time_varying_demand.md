@@ -110,4 +110,4 @@ The same recorded trips of Weeks 3–4, counted both ways (`src/analysis/delay_d
 | 4.6_pred | 45 → 43 s [-5; +2] | 43 → 77 s [+29; +38] |
 
 So the gains of 1–22% shown for the speed control in Weeks 3–4 come from the definition: against the legal limit the control saves no
-time in any of them and costs time in five. Those reports have not been changed.
+time in any of them and costs time in five. The README shows both values and the result papers of Weeks 3–4 carry a correction.

@@ -6,7 +6,7 @@ This repository contains a parametric SUMO simulation of the Eskişehir Road in 
 
 > **Status (29 Nov 2026): simulation phase.** All runs use fixed speed limits (no speed control). The goal of this phase is to produce and measure the traffic problems — congestion, stop-and-go waves, risky interactions — that later phases will address.
 
-**Contents:** [Repository layout](#repository-layout) · [How to run](#how-to-run) · [Model](#model) · [Experiments](#experiments) · [Results: scenarios 1.1–1.7](#results-scenarios-11-17-10-seeds-each) · [Results: chaos sweep](#results-chaos-sweep) · [Worst-case runs](#worst-case-runs-trajectories) · [Limitations](#limitations) · [Documentation](#documentation)
+**Contents:** [Repository layout](#repository-layout) · [How to run](#how-to-run) · [Model](#model) · [Experiments](#experiments) · [Results: scenarios 1.1–1.7](#results-scenarios-1117-10-seeds-each) · [Results: chaos sweep](#results-chaos-sweep) · [Worst-case runs](#worst-case-runs-trajectories) · [Limitations](#limitations) · [Documentation](#documentation)
 
 ---
 
