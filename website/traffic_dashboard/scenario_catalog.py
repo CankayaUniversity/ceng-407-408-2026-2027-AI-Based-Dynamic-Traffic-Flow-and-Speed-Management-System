@@ -199,8 +199,10 @@ def render(current_group: str) -> None:
     # A selection hidden by the filters stays selected; the widget only offers what the filters allow.
     kept = [s for s in ss.cat_selected if s not in options]
     widget_options = options + kept
-    chosen = st.multiselect(f"Scenarios to compare ({len(options)} match the filters)", widget_options,
-                            default=[s for s in ss.cat_selected if s in widget_options], key="cat_pick",
+    # Set the value here, not with default=: after a change of run the browser would keep showing the old choice.
+    if "cat_pick" not in ss:
+        ss.cat_pick = [s for s in ss.cat_selected if s in widget_options]
+    chosen = st.multiselect(f"Scenarios to compare ({len(options)} match the filters)", widget_options, key="cat_pick",
                             format_func=dl.scenario_label, max_selections=6)
     chosen = list(dict.fromkeys(chosen))
     ss.cat_selected = chosen
