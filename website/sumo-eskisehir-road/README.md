@@ -40,7 +40,7 @@ src/                all Python code
 sumo/               SUMO inputs: network/ (generated network + segment table), textures/, gui_settings.xml
 outputs/            raw run outputs: outputs/<scenario>/uncontrolled_s<seed>/   (~2.9 GB, not needed in git)
 figures/            all figures (this README embeds them)
-docs/               driver definitions, tools and methods, dataset and preprocessing (Turkish)
+docs/               driver definitions, tools and methods, dataset and preprocessing
 ```
 
 ## How to run
@@ -72,7 +72,7 @@ Runs are deterministic: the same scenario and seed reproduce the same result, an
 | Events | sudden braking: every 1.5–2.5 min per direction, one vehicle in every lane brakes to 10 km/h in mid-corridor (km ~3.5–6) |
 | Measurement | 600 s warm-up, 3,600 s measurement; 500 m segments and 100 m per-lane cells every 10 s; trips, lane changes, SSM conflicts (TTC, DRAC), collisions |
 
-Parameter tables and data sources: [`docs/driver_definitions_TR.md`](docs/driver_definitions_TR.md).
+Parameter tables and data sources: [`docs/driver_definitions.md`](docs/driver_definitions.md).
 
 ## Experiments
 
@@ -241,11 +241,11 @@ Per-run figures for seed 1 of every scenario and for these worst seeds are in `f
 
 ## Documentation
 
-- [`docs/driver_definitions_TR.md`](docs/driver_definitions_TR.md) — every driver type, its parameters and the Turkish data behind them (Turkish)
-- [`docs/tools_and_methods_TR.md`](docs/tools_and_methods_TR.md) — software, models, metrics, experiment design, data sources (Turkish)
-- [`docs/dataset_and_preprocessing_TR.md`](docs/dataset_and_preprocessing_TR.md) — dataset description and preprocessing (Turkish)
+- [`docs/driver_definitions.md`](docs/driver_definitions.md) — every driver type, its parameters and the Turkish data behind them
+- [`docs/tools_and_methods.md`](docs/tools_and_methods.md) — software, models, metrics, experiment design, data sources
+- [`docs/dataset_and_preprocessing.md`](docs/dataset_and_preprocessing.md) — dataset description and preprocessing
 - Scenario catalogue: `SUMO_Ankara_Eskisehir_Tum_Senaryolar.docx` (78 scenarios, 10 categories)
 
 ## Data sources
 
-EGM monthly traffic statistics 2023 · KGM Traffic Accident Summary 2023 · KGM Road Transport Statistics 2024 · TÜİK motor-vehicle statistics 2024 · Highway Traffic Law (KTK) Art. 46 and 51 · EGM phone-use controls 2019/2020 · Özkan & Lajunen, Turkish Driver Behaviour Questionnaire. Full links in `docs/tools_and_methods_TR.md`.
+EGM monthly traffic statistics 2023 · KGM Traffic Accident Summary 2023 · KGM Road Transport Statistics 2024 · TÜİK motor-vehicle statistics 2024 · Highway Traffic Law (KTK) Art. 46 and 51 · EGM phone-use controls 2019/2020 · Özkan & Lajunen, Turkish Driver Behaviour Questionnaire. Full links in `docs/tools_and_methods.md`.

@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# SUMO Eskişehir Yolu projesi — tek giriş noktası.
+# SUMO Eskişehir Road project — single entry point.
 #
-#   ./run.sh ag [--serit 3 --segment 500 --limit 82]   yol ağını üret (sumo/network/)
+#   ./run.sh ag [--serit 3 --segment 500 --limit 82]   build the road network (sumo/network/)
 #   ./run.sh sim 1.3 [--kontrol uncontrolled] [--seed 1] [--gui]
-#                                                            senaryoyu çalıştır (outputs/), sonra grafikleri çiz
-#   ./run.sh grafik 1.3 [--kontrol ...] [--seed ...]    bir koşunun grafiklerini yeniden çiz (figures/)
-#   ./run.sh karsilastir 1.1 1.3 1.5 ...                senaryoları yan yana karşılaştır (figures/karsilastirma/)
-#   ./run.sh seri 1.1 1.2 ... [--seed 1]                senaryoları SIRAYLA çalıştır (paralel değil: RAM)
-#   ./run.sh coklu 1.1 1.7 --seedler "2 3 4"            çok seed, yalnız simülasyon (çok seed analizi için)
+#                                                            run a scenario (outputs/), then draw its figures
+#   ./run.sh grafik 1.3 [--kontrol ...] [--seed ...]    redraw the figures of a run (figures/)
+#   ./run.sh karsilastir 1.1 1.3 1.5 ...                compare scenarios side by side (figures/comparison/)
+#   ./run.sh seri 1.1 1.2 ... [--seed 1]                run scenarios ONE AFTER ANOTHER (not in parallel: RAM)
+#   ./run.sh coklu 1.1 1.7 --seedler "2 3 4"            many seeds, simulation only (for the multi-seed analysis)
 #
-# Simülasyon Flatpak SUMO'nun Python'uyla (sumolib/traci), grafikler sistem Python'uyla (matplotlib) çalışır.
+# The simulation runs with the Python of Flatpak SUMO (sumolib/traci), the figures with the system Python (matplotlib).
 set -euo pipefail
 cd "$(dirname "$0")"
 SUMO_PY=(flatpak run --command=python3 --filesystem=home org.eclipse.sumo)
@@ -33,17 +33,17 @@ case "$komut" in
     done
     python3 src/analysis/compare.py "${senaryolar[@]}" "${secenek[@]}" ;;
   coklu)
-    # ./run.sh coklu 1.1 1.2 sweep/c040_high --seedler "2 3 4"   (yalnız simülasyon, grafik yok; SIRAYLA)
+    # ./run.sh coklu 1.1 1.2 sweep/c040_high --seedler "2 3 4"   (simulation only, no figures; ONE AFTER ANOTHER)
     senaryolar=(); seedler="1"
     while [[ $# -gt 0 ]]; do
       case "$1" in --seedler) seedler="$2"; shift 2 ;; *) senaryolar+=("$1"); shift ;; esac
     done
     for sd in $seedler; do
       for s in "${senaryolar[@]}"; do
-        if [[ -f "outputs/$s/uncontrolled_s$sd/run_summary.json" ]]; then echo "var, atlandı: $s s$sd"; continue; fi
+        if [[ -f "outputs/$s/uncontrolled_s$sd/run_summary.json" ]]; then echo "exists, skipped: $s s$sd"; continue; fi
         echo "================ $s  seed $sd  $(date +%H:%M:%S) ================"
-        "${SUMO_PY[@]}" src/simulation.py "$s" --seed "$sd" | grep -E "bitti|sikisiklik|dalga_sayisi|carpisma" \
-          || echo "HATA: $s seed $sd"
+        "${SUMO_PY[@]}" src/simulation.py "$s" --seed "$sd" | grep -E "finished|sikisiklik|dalga_sayisi|carpisma" \
+          || echo "ERROR: $s seed $sd"
       done
     done ;;
   *) sed -n '2,13p' "$0"; exit 1 ;;

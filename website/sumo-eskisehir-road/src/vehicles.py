@@ -1,24 +1,24 @@
 """
-KATMAN 2 — ARAÇ SİSTEMİ
+LAYER 2 — VEHICLE SYSTEM
 
-Araç türlerinin FİZİKSEL özellikleri: boy, genişlik, en yüksek hız, ivme, fren, görünüm.
-Sürüş davranışı (takip mesafesi, şerit değiştirme, limite göre hız) KATMAN 3'te (surucu.py).
+PHYSICAL properties of the vehicle types: length, width, top speed, acceleration, braking, look.
+Driving behaviour (following distance, lane changes, speed relative to the limit) is in LAYER 3 (drivers.py).
 
-Boyutlar Senaryo Planı'ndaki "temsili araç boyutları" görselinden alındı. İvme/fren değerleri
-SUMO varsayılanlarına yakın başlangıç değerleridir (VARSAYIM, kalibre edilmedi).
+Sizes come from the picture "representative vehicle sizes" in the Scenario Plan. Acceleration/braking are
+starting values close to the SUMO defaults (ASSUMPTION, not calibrated).
 
-Kategori 1'de (2026-11-29'dan beri) beş tür: otomobil, motosiklet, otobüs, kamyon, tır. Karışım
-defaults.json -> araclar (dayanağı orada). Diğer türler 6.x ve 10.x senaryoları için hazır.
+Category 1 (since 2026-11-29) has five types: car, motorcycle, bus, truck, semi-trailer. The mix is in
+defaults.json -> araclar (with its basis). The other types are ready for scenarios 6.x and 10.x.
 
-Yanal davranış (alt şerit modeli, defaults.json -> alt_serit): motosiklet şeridin herhangi bir yerinde
-gidebilir ve iki şerit arasındaki boşluktan geçebilir (Türkiye'de yaygın "şerit arası" sürüş). Diğer
-türler şerit ortasında kalır. Alt şerit modeli kapalıysa yanal alanlar etkisizdir.
+Lateral behaviour (sublane model, defaults.json -> alt_serit): a motorcycle can ride anywhere in the lane
+and pass through the gap between two lanes (lane splitting, common in Turkey). The other
+types stay in the middle of the lane. Without the sublane model the lateral fields have no effect.
 """
 import os
 
 GORSEL = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sumo", "textures")
 
-# surucu_etkiler: bu türde sürücü profili uygulanır mı? (otobüs/kamyon/tır kendi sabit davranışıyla gider)
+# surucu_etkiler: does this type get a driver profile? (buses/trucks/semi-trailers have their own fixed behaviour)
 TURLER = {
     "otomobil": dict(vClass="passenger", length=4.5, width=1.8, maxSpeed=50, accel=2.6, decel=4.5,
                      emergencyDecel=9, guiShape="passenger/sedan", img="car.png",
@@ -61,9 +61,9 @@ TURLER = {
 
 FIZIKSEL_ALANLAR = ("vClass", "length", "width", "maxSpeed", "accel", "decel", "emergencyDecel", "guiShape")
 
-# Ağır vasıtanın (otobüs, kamyon, tır) "deli" sürücüsü: KTK'ya göre ağır taşıt sağ şeritte gitmeli; deli
-# olan sol şeritlere çıkar, sollamak için zorlar, yakın takip eder. Payı = senaryonun delilik oranı.
-# Aracın kendi davranışının ÜSTÜNE yazılır. VARSAYIM.
+# "Reckless" driver of a heavy vehicle (bus, truck, semi-trailer): under the KTK heavy vehicles must keep right; the
+# reckless one moves to the left lanes, pushes to overtake and tailgates. Share = chaos ratio of the scenario.
+# Written ON TOP of the vehicle's own behaviour. ASSUMPTION.
 AGIR_DELI = dict(lcKeepRight=0.2, lcSpeedGain=2.0, lcAssertive=2.0, lcCooperative=0.3, tau=1.0, sigma=0.6,
                  speedFactor=1.08)
 AGIR_TURLER = ("otobus", "otobus_koruklu", "kamyon", "tir")
@@ -71,11 +71,11 @@ AGIR_DIKKATSIZ_PAY = 0.10
 
 
 def fiziksel_ozellikler(tur, alt_serit=False):
-    """vType'a yazılacak fiziksel öznitelikler (sözlük)."""
+    """Physical attributes for the vType (dictionary)."""
     t = TURLER[tur]
     d = {k: t[k] for k in FIZIKSEL_ALANLAR}
     if t.get("img"):
-        d["imgFile"] = os.path.join(GORSEL, t["img"])   # çıktı klasöründen okunduğu için mutlak yol
+        d["imgFile"] = os.path.join(GORSEL, t["img"])   # absolute path, because it is read from the output folder
     if alt_serit:
         d.update(t.get("yanal", {}))
     return d

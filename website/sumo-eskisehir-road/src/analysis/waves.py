@@ -1,22 +1,22 @@
 """
-ŞOK DALGASI / SIKIŞIKLIK OLAYI TESPİTİ (çevrimdışı, SRS FR-10, FR-11)
+DETECTION OF SHOCK WAVES / CONGESTION EVENTS (offline, SRS FR-10, FR-11)
 
-Girdi: zaman–uzay hız ızgarası (her yön için: zaman adımı × segment, km/sa).
-Yöntem:
-  1) Hızı `hiz_esigi` altında kalan hücreler "sıkışık" işaretlenir.
-  2) Birbirine değen (zaman ya da uzayda komşu, köşegen dahil) sıkışık hücreler tek OLAY sayılır.
-  3) `min_sure` saniyeden kısa olaylar gürültü sayılıp atılır.
-  4) Her olay için: başlangıç, süre, kapsadığı segmentler, en düşük hız, GENLİK (olay öncesi/çevresindeki
-     serbest hız − en düşük hız) ve YAYILIM: olayın başı (en aşağı akış segmenti) zamanla yukarı akışa
-     (geriye) kayıyorsa "geri_yayilan" (dur-kalk dalgası), yerinde kalıyorsa "sabit" (darboğaz kuyruğu).
+Input: time–space speed grid (per direction: time step × segment, km/h).
+Method:
+  1) Cells with a speed below `hiz_esigi` are marked "congested".
+  2) Congested cells that touch (neighbours in time or space, diagonals included) form one EVENT.
+  3) Events shorter than `min_sure` seconds are dropped as noise.
+  4) For every event: start, duration, segments covered, lowest speed, AMPLITUDE (free speed before/around the event
+     − lowest speed) and PROPAGATION: if the head of the event (most downstream segment) moves upstream (backwards)
+     over time it is "geri_yayilan" (stop-and-go wave), if it stays it is "sabit" (queue at a bottleneck).
 
-Bu tanım ve eşikler bizim seçimimizdir (SRS'de açık konu D-13); defaults.json → olcum içinden değiştirilir.
+This definition and the thresholds are our own choice (open issue D-13 in the SRS); change them in defaults.json → olcum.
 """
 
 
 def olaylari_bul(izgara, zamanlar, segment_baslari_km, hiz_esigi=50, min_sure=30, serbest_hiz=82):
-    """izgara[i][j]: zamanlar[i] anında j. segmentin hızı (km/sa) veya None (araç yok = serbest).
-    segmentler akış yönünde sıralı (j büyüdükçe aşağı akış). Dönüş: olay sözlükleri listesi."""
+    """izgara[i][j]: speed (km/h) of segment j at time zamanlar[i], or None (no vehicle = free).
+    segmentler are ordered in driving direction (larger j = downstream). Returns: list of event dictionaries."""
     nt = len(izgara)
     ns = len(izgara[0]) if nt else 0
     dt = (zamanlar[1] - zamanlar[0]) if nt > 1 else 10
@@ -49,14 +49,14 @@ def olaylari_bul(izgara, zamanlar, segment_baslari_km, hiz_esigi=50, min_sure=30
             continue
         sj = sorted({j for _, j in hucreler})
         en_dusuk = min(izgara[i][j] for i, j in hucreler)
-        # her zaman adımında olayın en aşağı akış (baş) ve en yukarı akış (kuyruk) segmenti
+        # most downstream (head) and most upstream (tail) segment of the event at every time step
         bas = {}
         kuyruk = {}
         for i, j in hucreler:
             bas[i] = max(bas.get(i, -1), j)
             kuyruk[i] = min(kuyruk.get(i, ns), j)
         ilk, son = ti[0], ti[-1]
-        bas_kayma = bas[son] - bas[ilk]            # negatif = baş geriye (yukarı akışa) kaymış
+        bas_kayma = bas[son] - bas[ilk]            # negative = the head moved backwards (upstream)
         kuyruk_kayma = kuyruk[son] - kuyruk[ilk]
         if bas_kayma < 0:
             tur = "geri_yayilan"
@@ -64,7 +64,7 @@ def olaylari_bul(izgara, zamanlar, segment_baslari_km, hiz_esigi=50, min_sure=30
             tur = "buyuyen_kuyruk"
         else:
             tur = "sabit"
-        # genlik: olay başlamadan hemen önce aynı segmentlerdeki hız (yoksa serbest hız)
+        # amplitude: speed on the same segments just before the event (free speed if there is none)
         onceki = [izgara[ilk - 1][j] for j in sj if ilk > 0 and izgara[ilk - 1][j] is not None]
         referans = max(onceki) if onceki else serbest_hiz
         km = [segment_baslari_km[j] for j in sj]

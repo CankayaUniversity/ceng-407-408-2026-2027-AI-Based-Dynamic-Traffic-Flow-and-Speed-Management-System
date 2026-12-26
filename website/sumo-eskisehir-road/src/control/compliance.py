@@ -1,12 +1,12 @@
 """
-SÜRÜCÜ UYUMU (Senaryo Planı: uyum oranı %25/%50/%75/%100; SRS A-05)
+DRIVER COMPLIANCE (Scenario Plan: compliance 25%/50%/75%/100%; SRS A-05)
 
-SUMO'da bir segmentin limiti düşürülünce o segmentteki HERKES yeni limite göre gider (%100 uyum).
-Uyum oranı u < 1 ise araçların (1-u) kadarı yola çıkarken "uymayan" olarak işaretlenir; bunlar dinamik
-limiti yok sayıp yasal limite göre gitmeye devam eder:
-    speedFactor = kendi_speedFactor * yasal_limit / segment_limiti
-Uymayan araçların bulunduğu segment TraCI aboneliğiyle izlenir; segment veya limit değişince güncellenir.
-Kontrolsüz senaryoda uyum uygulanmaz.
+When the limit of a segment is lowered in SUMO, EVERYBODY on it follows the new limit (100% compliance).
+With a compliance u < 1, a share (1-u) of the vehicles is marked as "not complying" on departure; they ignore the
+dynamic limit and keep driving by the legal limit:
+    speedFactor = own_speedFactor * legal_limit / segment_limit
+The segment of a non-complying vehicle is followed by a TraCI subscription and updated when segment or limit changes.
+Without control there is no compliance to apply.
 """
 import traci
 from traci import constants as tc
@@ -16,8 +16,8 @@ class Uyum:
     def __init__(self, oran, rng, yasal):
         self.oran = oran
         self.rng = rng
-        self.yasal = yasal               # {segment_id: km/sa}
-        self.uymayan = {}                # vid -> [kendi speedFactor, bulunduğu segment]
+        self.yasal = yasal               # {segment_id: km/h}
+        self.uymayan = {}                # vid -> [own speedFactor, current segment]
         self.toplam = 0
 
     @property

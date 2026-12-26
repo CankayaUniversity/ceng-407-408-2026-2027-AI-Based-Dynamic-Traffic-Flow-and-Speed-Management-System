@@ -1,10 +1,10 @@
 """
-KARŞILAŞTIRMA — birden çok senaryonun (veya kontrolcünün) özet ölçütlerini yan yana çizer.
+COMPARISON — draws the summary measures of several scenarios (or controllers) side by side.
 
     ./run.sh karsilastir 1.1 1.2 1.3 1.4 1.5 1.6 1.7 [--kontrol uncontrolled] [--seed 1]
-    ./run.sh karsilastir 1.7 --kontroller uncontrolled kural        (aynı senaryoda kontrolcüler)
+    ./run.sh karsilastir 1.7 --kontroller uncontrolled kural        (controllers on the same scenario)
 
-Çıktı: figures/comparison/<ad>.png ve <ad>.csv
+Output: figures/comparison/<name>.png and <name>.csv
 """
 import argparse
 import csv
@@ -56,7 +56,7 @@ TUR_RENK = {"otomobil": "#4292c6", "motosiklet": "#fd8d3c", "otobus": "#41ab5d",
 
 
 def delilik_grafigi(kayitlar, hedef, ad, kontroller, seed):
-    """Delilik oranı (girdi) ve ölçülen karşılıkları + araç türüne göre hız/zaman kaybı."""
+    """Chaos ratio (input) and its measured counterparts + speed/time loss per vehicle type."""
     if not any(d.get("delilik_hiz_tolerans_asim_payi") is not None for d in kayitlar):
         return
     fig, eksenler = plt.subplots(3, 3, figsize=(15.6, 10.5))
@@ -128,17 +128,17 @@ def main():
         for k in kontroller:
             yol = os.path.join(ortak.CIKTI_DIZIN, s, kosu_adi(k, a.seed, uyum), "run_summary.json")
             if not os.path.exists(yol):
-                print(f"  atlandı (koşu yok): {yol}")
+                print(f"  skipped (no run): {yol}")
                 continue
             d = json.load(open(yol, encoding="utf-8"))
             m = json.load(open(os.path.join(os.path.dirname(yol), "manifest.json"), encoding="utf-8"))["senaryo"]
             d["_etiket"] = s + (f"\n{k}" if len(kontroller) > 1 else "")
             d["_ad"] = m["ad"]
             d["_talep"] = m["talep"]["dogu"] if isinstance(m["talep"]["dogu"], str) else "orta"
-            d["_surucu"] = m["suruculer"] if isinstance(m["suruculer"], str) else "özel"
+            d["_surucu"] = m["suruculer"] if isinstance(m["suruculer"], str) else "custom"
             kayitlar.append(d)
     if not kayitlar:
-        raise SystemExit("Karşılaştırılacak koşu bulunamadı.")
+        raise SystemExit("No runs found to compare.")
 
     ad = "_".join(a.senaryolar) + ("__" + "-".join(kontroller) if len(kontroller) > 1 else f"__{kontroller[0]}") \
         + f"_s{a.seed}"
@@ -184,7 +184,7 @@ def main():
     delilik_grafigi(kayitlar, hedef, ad, kontroller, a.seed)
 
     alanlar = []
-    for d in kayitlar:                       # türler koşudan koşuya değişebilir: bütün alanların birleşimi
+    for d in kayitlar:                       # types can differ between runs: union of all fields
         alanlar += [k for k in d if not k.startswith("_") and k not in alanlar]
     with open(os.path.join(hedef, f"{ad}.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=alanlar, extrasaction="ignore")

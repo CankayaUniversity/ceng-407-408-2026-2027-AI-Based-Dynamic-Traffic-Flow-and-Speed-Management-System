@@ -1,16 +1,16 @@
 """
-KATMAN 4 — OLAY SİSTEMİ
+LAYER 4 — EVENT SYSTEM
 
-Senaryodaki "olaylar" listesini simülasyon sırasında TraCI ile uygular ve her olayı kaydeder.
+Applies the "olaylar" (events) list of the scenario through TraCI during the simulation and records every event.
 
-Şimdilik tanımlı olaylar:
-    ani_fren   (1.7) Belirli segmentlerdeki rastgele bir araç aniden frenler, kısa süre yavaş gider, normale
-               döner. Fantom sıkışıklığın (kaza/kavşak olmadan oluşan dur-kalk dalgası) tetikleyicisi.
-               Ayarlar: yonler, segmentler [ilk, son] (sıra no), aralik_s [en az, en çok], hedef_hiz_kmh,
+Events so far:
+    ani_fren   (1.7) sudden braking: a random vehicle on given segments brakes suddenly, drives slowly for a moment and
+               returns to normal. Trigger of phantom jams (stop-and-go waves without an accident or junction).
+               Settings: yonler, segmentler [first, last] (index), aralik_s [min, max], hedef_hiz_kmh,
                fren_suresi_s, yavas_kalma_s
 
-Yeni olay eklemek için: _OLAYLAR sözlüğüne bir sınıf ekle (baslat / adim metodları).
-Sonraki kategoriler için planlananlar: kaza (2.x), yan yol / rampa talep dalgası (3.6, 4.6), yavaş araç (6.4).
+To add an event: put a class into the _OLAYLAR dictionary (methods baslat / adim).
+Planned for later categories: accidents (2.x), demand surge from side roads / ramps (3.6, 4.6), slow vehicle (6.4).
 """
 import traci
 
@@ -27,7 +27,7 @@ class AniFren:
                               if s["yon"] == yon and ilk <= s["sira"] <= son]
                         for yon in ayar["yonler"]}
         self.siradaki = {}
-        self.bekleyen = []          # (zaman, fonksiyon) — ileri tarihli işlemler
+        self.bekleyen = []          # (time, function) — actions for later
 
     def baslat(self, t):
         for yon in self.adaylar:
@@ -40,7 +40,7 @@ class AniFren:
                 try:
                     is_()
                 except traci.TraCIException:
-                    pass            # araç bu arada yoldan çıkmış olabilir
+                    pass            # the vehicle may have left the road meanwhile
             else:
                 kalan.append((zaman, is_))
         self.bekleyen = kalan
@@ -52,10 +52,10 @@ class AniFren:
             seg = self.rng.choice(self.adaylar[yon])
             arac = [v for v in traci.edge.getLastStepVehicleIDs(seg) if traci.vehicle.getSpeed(v) > hedef + 20 / 3.6]
             if not arac:
-                self.siradaki[yon] = t + 1          # uygun araç yok, 1 sn sonra tekrar dene
+                self.siradaki[yon] = t + 1          # no suitable vehicle, try again 1 s later
                 continue
             if self.ayar.get("tum_seritler"):
-                # kesit freni: rastgele bir noktada her şeritte o noktaya en yakın araç
+                # braking across the road: on every lane the vehicle closest to a random point
                 nokta = traci.vehicle.getLanePosition(self.rng.choice(arac))
                 en_yakin = {}
                 for v in arac:
@@ -76,7 +76,7 @@ class AniFren:
                 self.bekleyen.append((t_birak, lambda v=vid, r=renk: (traci.vehicle.setSpeed(v, -1),
                                                                         traci.vehicle.setColor(v, r))))
             self.kaydet(t, seg, "ani_fren", " ".join(secilen),
-                        f"{len(secilen)} araç, ort. {v0:.0f} km/sa -> {self.ayar['hedef_hiz_kmh']} km/sa")
+                        f"{len(secilen)} vehicles, mean {v0:.0f} km/h -> {self.ayar['hedef_hiz_kmh']} km/h")
             self.siradaki[yon] = t + self.rng.uniform(*self.ayar["aralik_s"])
 
 
@@ -85,11 +85,11 @@ _OLAYLAR = {"ani_fren": AniFren}
 
 class OlayYoneticisi:
     def __init__(self, olay_listesi, segmentler, rng, kaydet):
-        """kaydet(t, segment_id, olay_tipi, arac_id, aciklama) -> events.csv'ye yazar."""
+        """kaydet(t, segment_id, olay_tipi, arac_id, aciklama) -> writes to events.csv."""
         self.olaylar = []
         for ayar in olay_listesi:
             if ayar["tip"] not in _OLAYLAR:
-                raise ValueError(f"Bilinmeyen olay tipi: {ayar['tip']} (tanımlılar: {list(_OLAYLAR)})")
+                raise ValueError(f"Unknown event type: {ayar['tip']} (available: {list(_OLAYLAR)})")
             self.olaylar.append(_OLAYLAR[ayar["tip"]](ayar, segmentler, rng, kaydet))
         self.basladi = False
 

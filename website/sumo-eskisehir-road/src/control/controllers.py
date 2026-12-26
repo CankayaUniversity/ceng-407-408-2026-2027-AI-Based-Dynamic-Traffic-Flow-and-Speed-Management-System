@@ -1,17 +1,17 @@
 """
-KATMAN 5 — HIZ KONTROL SİSTEMİ: kontrolcüler
+LAYER 5 — SPEED CONTROL SYSTEM: controllers
 
-Her kontrolcü aynı arayüzü uygular (SRS NFR-13: yeni yöntem eklemek diğer modülleri değiştirmez):
+Every controller has the same interface (SRS NFR-13: adding a method does not change other modules):
     k = Kontrolcu(segmentler, kontrol_ayari)
-    ham = k.karar(t, olcum, limitler)   -> {segment_id: ham öneri km/sa} veya None (müdahale yok)
-        olcum   : {segment_id: {"hiz": km/sa | None, "arac": n, "gecerli": bool}}  (periyot ortalaması)
-        limitler: şu an uygulanan limitler
-Ham öneri her zaman güvenlik filtresinden geçer (guvenlik.py), kontrolcü bunu bilmek zorunda değil.
+    ham = k.karar(t, olcum, limitler)   -> {segment_id: raw proposal km/h} or None (no action)
+        olcum   : {segment_id: {"hiz": km/h | None, "arac": n, "gecerli": bool}}  (mean of the period)
+        limitler: limits applied at the moment
+The raw proposal always passes the safety filter (safety_filter.py); the controller need not know about it.
 
-Tanımlı kontrolcüler:
-    kontrolsuz  sabit yasal limit (SRS FR-18 i)
-    kural       önceki demodaki kural tabanlı VSL: aşağı akıştaki 2 segmentin tahmini hızına göre
-                kademeli limit. (SPECIALIST-benzeri ve MTFC baseline'ları sonraki adımda eklenecek.)
+Controllers:
+    kontrolsuz  fixed legal limit (SRS FR-18 i)
+    kural       rule-based VSL of the earlier demo: stepwise limit from the predicted speed of the 2 segments
+                downstream. (SPECIALIST-like and MTFC baselines follow in the next step.)
 """
 import forecast as tahmin
 
@@ -28,10 +28,10 @@ class Kontrolsuz:
 
 class Kural:
     ad = "kural"
-    # aşağı akıştaki en düşük tahmini hız -> hedef limit (km/sa). VARSAYIM: demo değerleri.
+    # lowest predicted speed downstream -> target limit (km/h). ASSUMPTION: values of the demo.
     ESIKLER = [(35, 50), (55, 60), (70, 70)]
-    ARTIS_BEKLEME = 2            # limit artırmak için hedefin kaç periyot üst üste yüksek kalması gerekir
-    YUMUSATMA = 0.5              # periyot ölçümleri üstel yumuşatılır
+    ARTIS_BEKLEME = 2            # number of consecutive periods the target must stay higher before the limit is raised
+    YUMUSATMA = 0.5              # period measurements are smoothed exponentially
 
     def __init__(self, segmentler, ayar):
         self.yasal = {s["segment_id"]: s["yasal_limit_kmh"] for s in segmentler}
@@ -49,7 +49,7 @@ class Kural:
 
     def karar(self, t, olcum, limitler):
         for s, o in olcum.items():
-            v = o["hiz"] if o["hiz"] is not None else self.yasal[s]     # araç yok = serbest akış
+            v = o["hiz"] if o["hiz"] is not None else self.yasal[s]     # no vehicle = free flow
             g = self.gecmis[s]
             g.append(v if not g else self.YUMUSATMA * v + (1 - self.YUMUSATMA) * g[-1])
             del g[:-10]
@@ -66,7 +66,7 @@ class Kural:
             if h > limitler[s]:
                 self.artis[s] += 1
                 if self.artis[s] < self.ARTIS_BEKLEME:
-                    h = limitler[s]                  # titremeyi önle: hemen yükseltme
+                    h = limitler[s]                  # avoid flicker: do not raise at once
             else:
                 self.artis[s] = 0
             ham[s] = h
@@ -78,5 +78,5 @@ KONTROLCULER = {k.ad: k for k in (Kontrolsuz, Kural)}
 
 def olustur(ad, segmentler, ayar):
     if ad not in KONTROLCULER:
-        raise ValueError(f"Bilinmeyen kontrolcü: {ad} (tanımlılar: {list(KONTROLCULER)})")
+        raise ValueError(f"Unknown controller: {ad} (available: {list(KONTROLCULER)})")
     return KONTROLCULER[ad](segmentler, ayar)

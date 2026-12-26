@@ -1,10 +1,10 @@
 {
   "kod": "1.6",
-  "ad": "Yoğun trafik, agresif sürücüler",
+  "ad": "Heavy traffic, aggressive drivers",
   "kategori": 1,
-  "kategori_adi": "Sadece ana yol – Normal trafik",
+  "kategori_adi": "Main road only – normal traffic",
   "oncelik": "P0",
-  "test_amaci": "Hız farkı ve şerit değiştirmenin riski",
+  "test_amaci": "Risk of speed differences and lane changing",
   "talep": {
     "dogu": "yuksek",
     "bati": "yuksek"

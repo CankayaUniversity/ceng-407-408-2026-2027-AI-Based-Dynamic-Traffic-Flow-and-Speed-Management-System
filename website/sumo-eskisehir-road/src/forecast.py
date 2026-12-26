@@ -1,14 +1,14 @@
 """
-TAHMİN (SRS FR-6..FR-9)
+FORECAST (SRS FR-6..FR-9)
 
-Şimdilik basit kıyas tahmincileri (FR-8). GNN (FR-7, ör. STGCN) sonraki aşamada aynı arayüzle eklenecek:
-    tahminci.tahmin(gecmis) -> {segment_id: bir kontrol periyodu sonraki hız (km/sa)}
-gecmis: {segment_id: [periyot ortalama hızları, en yenisi sonda]}
+Only simple reference forecasts so far (FR-8). A GNN (FR-7, e.g. STGCN) will follow with the same interface:
+    tahminci.tahmin(gecmis) -> {segment_id: speed one control period ahead (km/h)}
+gecmis: {segment_id: [mean speeds of the periods, newest last]}
 """
 
 
 class Persistence:
-    """Yarın da bugün gibi: tahmin = son ölçüm."""
+    """Persistence: forecast = last measurement."""
     ad = "persistence"
 
     def tahmin(self, gecmis):
@@ -16,7 +16,7 @@ class Persistence:
 
 
 class SonumluTrend:
-    """Önceki demodaki tahminci: v = v_son + w * (v_son - v_onceki), [0, üst sınır] aralığında."""
+    """Forecast of the earlier demo: v = v_son + w * (v_son - v_onceki), within [0, upper limit]."""
     ad = "sonumlu_trend"
 
     def __init__(self, agirlik=0.5, ust=82):

@@ -1,10 +1,10 @@
 {
   "kod": "1.1",
-  "ad": "Sakin ve kurallara uyan sürücüler",
+  "ad": "Calm, rule-following drivers",
   "kategori": 1,
-  "kategori_adi": "Sadece ana yol – Normal trafik",
+  "kategori_adi": "Main road only – normal traffic",
   "oncelik": "P0",
-  "test_amaci": "Akışın doğru oluşması ve temel hız profili",
+  "test_amaci": "Correct flow and basic speed profile",
   "talep": {
     "dogu": "dusuk",
     "bati": "dusuk"

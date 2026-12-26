@@ -1,25 +1,25 @@
 """
-GRAFİKLER — bir koşunun sonuç figürleri (sistem Python'u: matplotlib + numpy).
+FIGURES — result figures of one run (system Python: matplotlib + numpy).
 
     ./run.sh grafik 1.3 [--kontrol uncontrolled] [--seed 1] [--uyum 0.75]
 
-Üretilen dosyalar: figures/<senaryo>/<koşu adı>/
-    1_zaman_uzay.png        Zaman–uzay hız diyagramı (100 m hücre). Dur-kalk dalgaları geriye (aşağıdan
-                            yukarı değil, yolun başına doğru) eğik kırmızı şeritler olarak görünür.
-                            Ani fren / kontrol olayları üzerine işaretlenir.
-    2_temel_diyagram.png    Akış–yoğunluk ve hız–yoğunluk (segment ölçümleri, her nokta 10 sn).
-    3_segment_hizlari.png   Segment hızlarının zamanla değişimi (her yön) + hız std.
-    4_yolculuk.png          Yolculuk süresi dağılımı ve kalkış zamanına göre ortalama yolculuk süresi.
-    5_limitler.png          (kontrollü koşularda) segment hız limitlerinin zamanla değişimi.
-    6_arac_turleri.png      Araç türüne göre şerit kullanımı, hız dağılımı ve takip zaman aralığı (fcd.xml.gz).
-    7_serit_zaman_uzay.png  Her şerit ayrı zaman–uzay hız diyagramı (sağ / orta / sol): yavaşlama hangi şeritte
-                            başlıyor, sağ şerit ağır vasıtalarla yavaş mı.
-    8_serit_degistirme.png  Şerit değiştirmelerin yol boyunca dağılımı (sebebe göre) ve sürücü sınıfına göre sıklığı.
-    9_ani_fren_etkisi.png   (ani fren olan koşularda) olaya hizalanmış ortalama: frenden sonra arkadaki hız
-                            düşüşü ne kadar geriye ve ne kadar süre yayılıyor.
-    10_yorunge.png          (--yorunge ile koşulmuşsa) en büyük sıkışıklık çevresinde araç yörüngeleri:
-                            üstte hıza göre, altta sürücü sınıfına göre renkli; ani fren ve çarpışmalar işaretli.
-    ozet.txt                run_summary.json'ın okunur hali.
+Files: figures/<scenario>/<run name>/
+    1_time_space.png        Time–space speed diagram (100 m cells). Stop-and-go waves appear as red bands that slope
+                            backwards (towards the start of the road).
+                            Sudden braking / control events are marked on it.
+    2_fundamental_diagram.png  Flow–density and speed–density (segment measurements, every dot 10 s).
+    3_segment_speeds.png    Segment speeds over time (both directions) + speed std.
+    4_travel_times.png      Distribution of the travel time and mean travel time by departure time.
+    5_limits.png            (controlled runs) segment speed limits over time.
+    6_vehicle_classes.png   Lane use, speed distribution and time gap per vehicle type (fcd.xml.gz).
+    7_lane_time_space.png   Time–space speed diagram of every lane (right / middle / left): in which lane does the
+                            slowdown start, is the right lane slow because of heavy vehicles.
+    8_lane_changes.png      Lane changes along the road (by reason) and their frequency per driver class.
+    9_sudden_braking_effect.png  (runs with sudden braking) mean aligned to the event: how far back and for how long
+                            the speed drop behind the braking spreads.
+    10_trajectories.png     (if run with --yorunge) vehicle trajectories around the largest congestion:
+                            coloured by speed (top) and by driver class (bottom); sudden braking and collisions marked.
+    summary.txt             readable version of run_summary.json.
 """
 import argparse
 import csv
@@ -40,7 +40,7 @@ sys.path.insert(0, os.path.dirname(BURASI))
 import common as ortak  # noqa: E402
 
 YON_ADI = {"dogu": "Eastbound (Ümitköy → Söğütözü)", "bati": "Westbound (Söğütözü → Ümitköy)"}
-# İngilizce görünen adlar (iç anahtarlar Türkçe kalır)
+# Displayed names in English (the internal keys stay Turkish)
 SENARYO_EN = {"1.1": "Calm, rule-following drivers", "1.2": "Aggressive drivers, frequent lane changes",
               "1.3": "Normal daily traffic", "1.4": "Normal traffic, mixed drivers",
               "1.5": "Heavy main-road traffic", "1.6": "Heavy traffic, aggressive drivers",
@@ -53,7 +53,7 @@ DALGA_EN = {"geri_yayilan": "backward wave", "buyuyen_kuyruk": "growing queue", 
 
 
 def senaryo_adi_en(k):
-    """Senaryonun İngilizce adı (tarama senaryoları kodundan türetilir)."""
+    """English name of the scenario (names of sweep scenarios are derived from their code)."""
     kod = k["kod"]
     if kod in SENARYO_EN:
         return SENARYO_EN[kod]
@@ -68,7 +68,7 @@ def surucu_en(sur):
     if isinstance(sur, str):
         return SURUCU_EN.get(sur, sur)
     return ", ".join(f"{SURUCU_EN.get(p, p)} {v * 100:.0f}%" for p, v in sur.items())
-# kırmızı (durma) -> sarı -> yeşil (serbest akış): trafik haritalarındaki alışılmış renkler
+# red (standing) -> yellow -> green (free flow): the usual colours of traffic maps
 HIZ_RENK = LinearSegmentedColormap.from_list("hiz", ["#7f0000", "#d7301f", "#fc8d59", "#fee08b",
                                                      "#d9ef8b", "#66bd63", "#1a9850"])
 plt.rcParams.update({"figure.dpi": 110, "savefig.dpi": 130, "font.size": 9, "axes.titlesize": 10,
@@ -93,7 +93,7 @@ def kosu_bul(senaryo, kontrol, seed, uyum):
 def baslik(m, ozet):
     k = m["senaryo"]
     kos = k["_kosu"]
-    kontrolsuz = kos["kontrol"] in ("uncontrolled", "kontrolsuz")      # eski koşular Türkçe adla kayıtlı
+    kontrolsuz = kos["kontrol"] in ("uncontrolled", "kontrolsuz")      # old runs are stored under the Turkish name
     uyum = f", compliance {kos['uyum'] * 100:.0f}%" if not kontrolsuz else ""
     kontrol = "uncontrolled (fixed limit)" if kontrolsuz else kos["kontrol"]
     talep = k["talep"]
@@ -103,7 +103,7 @@ def baslik(m, ozet):
             f"control: {kontrol}{uyum} · seed {kos['seed']} · demand: {talep} · drivers: {surucu_en(k['suruculer'])}")
 
 
-# ------------------------------------------------------------------ 1) zaman–uzay
+# ------------------------------------------------------------------ 1) time–space
 def zaman_uzay(kosu, m, hedef):
     sen = m["senaryo"]
     hucreler = json.load(open(os.path.join(kosu, "cells.json"), encoding="utf-8"))
@@ -156,7 +156,7 @@ def zaman_uzay(kosu, m, hedef):
     plt.close(fig)
 
 
-# ------------------------------------------------------------------ 2) temel diyagram
+# ------------------------------------------------------------------ 2) fundamental diagram
 def temel_diyagram(kosu, m, hedef):
     sen = m["senaryo"]
     t0, t1 = sen["sure"]["isinma_s"], sen["sure"]["isinma_s"] + sen["sure"]["olcum_s"]
@@ -182,7 +182,7 @@ def temel_diyagram(kosu, m, hedef):
     plt.close(fig)
 
 
-# ------------------------------------------------------------------ 3) segment hızları
+# ------------------------------------------------------------------ 3) segment speeds
 def segment_hizlari(kosu, m, hedef):
     sen = m["senaryo"]
     isinma = sen["sure"]["isinma_s"]
@@ -196,7 +196,7 @@ def segment_hizlari(kosu, m, hedef):
             rr = [r for r in satir if r["segment_id"] == s]
             t = np.array([float(r["sim_time_s"]) for r in rr]) / 60
             v = np.array([_f(r["mean_speed_kmh"]) for r in rr])
-            # 1 dakikalık hareketli ortalama: 10 sn ölçümler çok gürültülü
+            # 1-minute moving average: the 10 s measurements are very noisy
             if np.all(np.isnan(v)):
                 continue
             if len(v) > 6:
@@ -213,7 +213,7 @@ def segment_hizlari(kosu, m, hedef):
     plt.close(fig)
 
 
-# ------------------------------------------------------------------ 4) yolculuk
+# ------------------------------------------------------------------ 4) trips
 def yolculuk(kosu, m, hedef):
     sen = m["senaryo"]
     t0, t1 = sen["sure"]["isinma_s"], sen["sure"]["isinma_s"] + sen["sure"]["olcum_s"]
@@ -253,7 +253,7 @@ def yolculuk(kosu, m, hedef):
     plt.close(fig)
 
 
-# ------------------------------------------------------------------ 5) limitler
+# ------------------------------------------------------------------ 5) limits
 def limitler(kosu, m, hedef):
     satir = csv_oku(os.path.join(kosu, "control_log.csv"))
     if not satir or all(r["status"] == "kontrol_yok" for r in satir):
@@ -285,7 +285,7 @@ def limitler(kosu, m, hedef):
     plt.close(fig)
 
 
-# ------------------------------------------------------------------ 6) araç türleri / şerit kullanımı
+# ------------------------------------------------------------------ 6) vehicle types / lane use
 TURLER = [("otomobil", "#4292c6"), ("motosiklet", "#fd8d3c"), ("otobus", "#41ab5d"), ("kamyon", "#737373"),
           ("tir", "#807dba")]
 
@@ -354,15 +354,15 @@ def arac_turleri(kosu, m, hedef):
     plt.close(fig)
 
 
-# ------------------------------------------------------------------ ortak: sürücü sınıfı
+# ------------------------------------------------------------------ shared: driver class
 SINIF_RENK = {"calm": "#9e9e9e", "normal": "#3182bd", "aggressive": "#e31a1c", "motorcycle": "#fd8d3c",
               "heavy": "#6a51a3", "heavy-reckless": "#c51b8a"}
 PROFIL_EN = {"sakin": "calm", "normal": "normal", "agresif": "aggressive", "temkinli": "normal"}
 
 
 def sinif(tip):
-    """vType adından sürücü sınıfı: otomobil_agresif_dikkatsiz -> agresif; motosiklet_* -> motosiklet;
-    kamyon / tir / otobus -> ağır, *_deli -> ağır-deli."""
+    """Driver class from the vType name: otomobil_agresif_dikkatsiz -> aggressive; motosiklet_* -> motorcycle;
+    kamyon / tir / otobus -> heavy, *_deli -> reckless heavy."""
     p = tip.split("_")
     if p[0] == "motosiklet":
         return "motorcycle"
@@ -372,7 +372,7 @@ def sinif(tip):
 
 
 def _segment_km(kosu):
-    """segment_id -> başlangıç km (hücre tablosundan)."""
+    """segment_id -> start km (from the cell table)."""
     km = {}
     for h in json.load(open(os.path.join(kosu, "cells.json"), encoding="utf-8")):
         km[h["segment_id"]] = min(km.get(h["segment_id"], 1e9), h["km_bas"])
@@ -403,7 +403,7 @@ def _ani_frenler(kosu, seg_km):
             for r in csv_oku(yol) if r["event_type"] == "ani_fren" and r["segment_id"] in seg_km]
 
 
-# ------------------------------------------------------------------ 7) şerit bazlı zaman–uzay
+# ------------------------------------------------------------------ 7) time–space per lane
 def serit_zaman_uzay(kosu, m, hedef):
     import gzip
     yol = os.path.join(kosu, "cell.xml.gz")
@@ -438,7 +438,7 @@ def serit_zaman_uzay(kosu, m, hedef):
         km = [h["km_bas"] for h in hs] + [hs[-1]["km_bas"] + hs[-1]["uzunluk_m"] / 1000]
         tt = [t0 / 60] + [t / 60 for t in zaman]
         for ln in range(nserit):
-            ax = eksenler[nserit - 1 - ln, c]          # sol şerit üstte
+            ax = eksenler[nserit - 1 - ln, c]          # left lane on top
             g = np.full((len(hs), len(zaman)), np.nan)
             for (y, l, hid, t), v in veri.items():
                 if y == yon and l == ln:
@@ -460,7 +460,7 @@ def serit_zaman_uzay(kosu, m, hedef):
     plt.close(fig)
 
 
-# ------------------------------------------------------------------ 8) şerit değiştirme haritası
+# ------------------------------------------------------------------ 8) lane-change map
 LC_RENK = {"left, for speed (overtaking)": "#3182bd", "right, for speed (passing on the right)": "#e31a1c",
            "right, keep-right rule": "#74c476", "other (strategic / cooperative)": "#bdbdbd"}
 
@@ -532,7 +532,7 @@ def serit_degistirme(kosu, m, hedef):
     plt.close(fig)
 
 
-# ------------------------------------------------------------------ 9) ani fren etkisi (olaya hizalı ortalama)
+# ------------------------------------------------------------------ 9) effect of sudden braking (mean aligned to the event)
 def ani_fren_etkisi(kosu, m, hedef):
     seg_km = _segment_km(kosu)
     frenler = _ani_frenler(kosu, seg_km)
@@ -543,14 +543,14 @@ def ani_fren_etkisi(kosu, m, hedef):
     for r in hucre:
         v = _f(r["mean_speed_kmh"])
         tablo[(r["yon"], round(float(r["km_bas"]), 1), float(r["sim_time_s"]))] = 90.0 if np.isnan(v) else v
-    dkm = np.round(np.arange(-3.0, 0.81, 0.1), 1)       # olay noktasına göre konum (eksi = arkada)
+    dkm = np.round(np.arange(-3.0, 0.81, 0.1), 1)       # position relative to the event (minus = behind)
     dt = np.arange(-30, 301, 10)
     top = np.zeros((len(dkm), len(dt)))
     say = np.zeros_like(top)
     taban = []
     for f in frenler:
         t_ref = 10 * round(f["t"] / 10)
-        k0 = round(f["km"] - 0.25, 1)                    # segment başı (hücre ızgarası 0.1 km)
+        k0 = round(f["km"] - 0.25, 1)                    # start of the segment (cell grid 0.1 km)
         for i, a in enumerate(dkm):
             once = tablo.get((f["yon"], round(k0 + a, 1), t_ref - 30))
             for j, b in enumerate(dt):
@@ -584,7 +584,7 @@ def ani_fren_etkisi(kosu, m, hedef):
     plt.close(fig)
 
 
-# ------------------------------------------------------------------ 10) yörünge diyagramı
+# ------------------------------------------------------------------ 10) trajectory diagram
 def yorunge(kosu, m, hedef):
     import gzip
     from matplotlib.collections import LineCollection
@@ -710,7 +710,7 @@ def main():
     ap.add_argument("--kontrol", default="uncontrolled")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--uyum", type=float, default=None)
-    ap.add_argument("--gui", action="store_true")       # run.sh sim ile aynı argümanları alabilsin
+    ap.add_argument("--gui", action="store_true")       # so that it accepts the same arguments as run.sh sim
     ap.add_argument("--olcum-s", type=int, default=None)
     a = ap.parse_args()
     uyum = a.uyum
@@ -718,7 +718,7 @@ def main():
         uyum = json.load(open(os.path.join(ortak.SENARYO_DIZIN, "defaults.json")))["kontrol"]["uyum_orani"]
     kosu, hedef, _ = kosu_bul(a.senaryo, a.kontrol, a.seed, uyum)
     if not os.path.exists(os.path.join(kosu, "run_summary.json")):
-        raise SystemExit(f"Koşu bulunamadı ya da tamamlanmamış: {kosu}")
+        raise SystemExit(f"Run not found or not finished: {kosu}")
     ciz(kosu, hedef)
 
 

@@ -1,13 +1,13 @@
 """
-DELİLİK TARAMASI — senaryo dosyalarını üretir: scenarios/sweep/d<delilik×100>_<talep>.json
+CHAOS SWEEP — writes the scenario files: scenarios/sweep/c<chaos×100>_<demand>.json
 
-Soru: Trafik (sıkışıklık, dalga, kaza) delilikten mi doğuyor, yoksa kurallı sürüşte de oluşuyor mu?
-Tasarım: 1.7 ile aynı yol ve aynı ani fren olayı (sadece ana yol); yalnızca delilik oranı ve talep değişir.
-    delilik d: agresif payı d; geri kalan (1-d) karmadaki oranla (sakin 3 : normal 5) paylaşılır.
-               d = 0.2 tam olarak 1.4/1.7'deki "karma" karışımıdır.
-    talep:     orta_yuksek (1.7 ile aynı), yuksek (1.5/1.6 ile aynı)
+Question: does traffic (congestion, waves, accidents) come from chaos, or does it also form when everybody follows the rules?
+Design: same road and same sudden-braking event as 1.7 (main road only); only the chaos ratio and the demand change.
+    chaos d:   aggressive share d; the rest (1-d) is split as in the mix (calm 3 : normal 5).
+               d = 0.2 is exactly the mix "karma" of 1.4/1.7.
+    demand:    orta_yuksek (as in 1.7), yuksek (as in 1.5/1.6)
 
-    python3 src/make_sweep.py            # dosyaları yaz
+    python3 src/make_sweep.py            # write the files
     ./run.sh coklu sweep/c000_high ... --seedler "1 2 3"
 """
 import json
@@ -28,8 +28,9 @@ def uret():
             ad = f"c{round(d * 100):03d}_{ {'orta_yuksek': 'medium_high', 'yuksek': 'high'}[talep]}"
             sakin, normal = (1 - d) * 3 / 8, (1 - d) * 5 / 8
             karisim = {k: round(v, 4) for k, v in (("sakin", sakin), ("normal", normal), ("agresif", d)) if v > 0}
-            sen = {"kod": f"sweep/{ad}", "ad": f"Delilik {d:.1f}, talep {talep}, ani fren",
-                   "kategori": "deney", "test_amaci": "Delilik oranının trafiğe etkisi (tarama)",
+            sen = {"kod": f"sweep/{ad}", "ad": f"Chaos sweep: chaos ratio {d:.1f}, demand "
+                                                  f"{ {'orta_yuksek': 'medium-high', 'yuksek': 'high'}[talep]}, sudden braking",
+                   "kategori": "deney", "test_amaci": "Effect of the chaos ratio on traffic (sweep)",
                    "talep": {"dogu": talep, "bati": talep}, "suruculer": karisim, "olaylar": ani_fren}
             with open(os.path.join(hedef, f"{ad}.json"), "w", encoding="utf-8") as f:
                 json.dump(sen, f, ensure_ascii=False, indent=2)

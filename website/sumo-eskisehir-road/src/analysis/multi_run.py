@@ -1,19 +1,19 @@
 """
-ÇOK SEED / DELİLİK TARAMASI ANALİZİ (sistem Python'u: matplotlib + numpy)
+MANY SEEDS / CHAOS SWEEP ANALYSIS (system Python: matplotlib + numpy)
 
     python3 src/analysis/multi_run.py senaryo 1.1 1.2 1.3 1.4 1.5 1.6 1.7     -> figures/multi_seed/
     python3 src/analysis/multi_run.py tarama                                 -> figures/chaos_sweep/
 
-Bir "grup" = aynı senaryonun bütün seed'leri. Üretilenler:
-    1_seed_distribution.png      her ölçütün seed'lere göre dağılımı (nokta = seed, çubuk = ortalama, en kötü seed etiketli)
-    2_where_it_builds_up.png   yol boyunca sıkışık (<50) ve yavaş (<65 km/sa) hücre süresi; çarpışma ve dalga başları
-    3_how_it_builds_up.png    sıkışıklıkların tetikleyicisi (ani fren / çarpışma / kendiliğinden), türü, süre–derinlik
-    4_risk_matrix.png       kim kimi tehlikeye atıyor: sürücü sınıfı × sürücü sınıfı TTC ve DRAC olayları,
-                             çarpışmalar, telefonla dikkati dağınık sürücülerin farkı
-    5_chaos_effect.png     (tarama) delilik oranı -> trafik ve güvenlik ölçütleri, iki talep düzeyi
-    6_measured_chaos.png    (tarama) girdi delilik oranı -> yolda ölçülen davranış payları
-    worst_seeds.csv      her grubun en çok çarpışma / sıkışıklık / kuyruk üreten seed'i
-    summary.csv                 grup ortalamaları, std, min, max
+A "group" = all seeds of the same scenario. Output:
+    1_seed_distribution.png      spread of every measure over the seeds (dot = seed, bar = mean, worst seed labelled)
+    2_where_it_builds_up.png   time of congested (<50) and slow (<65 km/h) cells along the road; collisions and wave heads
+    3_how_it_builds_up.png    trigger of the congestion (sudden braking / collision / spontaneous), type, duration–depth
+    4_risk_matrix.png       who endangers whom: TTC and DRAC events driver class × driver class,
+                             collisions, difference made by drivers distracted by a phone
+    5_chaos_effect.png     (sweep) chaos ratio -> traffic and safety measures, two demand levels
+    6_measured_chaos.png    (sweep) chaos ratio as input -> shares of behaviour measured on the road
+    worst_seeds.csv      seed of each group with the most collisions / congestion / queue
+    summary.csv                 group means, std, min, max
 """
 import argparse
 import csv
@@ -55,9 +55,9 @@ OLCUTLER = [
 ]
 
 
-# ------------------------------------------------------------------ veri
+# ------------------------------------------------------------------ data
 def kosulari_yukle(kod):
-    """Bir senaryonun bütün kontrolsüz seed koşuları: [(seed, özet, klasör)]"""
+    """All uncontrolled seed runs of a scenario: [(seed, summary, folder)]"""
     sonuc = []
     for d in sorted(glob.glob(os.path.join(ortak.CIKTI_DIZIN, kod, "uncontrolled_s*"))):
         yol = os.path.join(d, "run_summary.json")
@@ -109,8 +109,8 @@ def dalgalar(d):
 
 
 def tetikleyici(o, frenler, carp):
-    """Sıkışıklık olayının sebebi: başlangıcından en çok 60 sn önce ve olayın 0.5 km önü ile 1 km ilerisi
-    arasında çarpışma ya da ani fren varsa o; yoksa kendiliğinden (yoğunluk, şerit değiştirme, ağır vasıta)."""
+    """Cause of a congestion event: a collision or sudden braking at most 60 s before its start and between 0.5 km ahead
+    and 1 km beyond it; otherwise spontaneous (density, lane changes, heavy vehicles)."""
     t, ka, kb, y = float(o["baslangic_s"]), float(o["bas_km"]) - 0.5, float(o["son_km"]) + 1.0, o["yon"]
     for c in carp:
         if c["yon"] == y and t - 90 <= c["t"] <= t + 10 and ka <= c["km"] <= kb:
@@ -122,7 +122,7 @@ def tetikleyici(o, frenler, carp):
 
 
 def yavas_profil(d, t0, t1, esik):
-    """Yol boyunca (0.1 km) hücre hızı eşik altındaki toplam süre (dakika / saat). Dönüş {yon: {km: dk}}"""
+    """Total time (minutes / hour) with a cell speed below the threshold along the road (0.1 km). Returns {yon: {km: min}}"""
     out = {"dogu": {}, "bati": {}}
     with open(os.path.join(d, "cell_metrics.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
@@ -138,7 +138,7 @@ def yavas_profil(d, t0, t1, esik):
     return out
 
 
-# ------------------------------------------------------------------ grafikler
+# ------------------------------------------------------------------ figures
 def seed_dagilimi(gruplar, hedef, baslik_ek):
     fig, eksenler = plt.subplots(4, 3, figsize=(16, 14))
     for ax, (k, ad) in zip(eksenler.flat, OLCUTLER):
@@ -289,7 +289,7 @@ def risk_matrisi(gruplar, hedef, baslik_ek, ssm_orani, ttc_esigi):
     drac = np.zeros_like(ttc)
     carp = np.zeros_like(ttc)
     arac = {c: 0 for c in RISK_SINIF}
-    dikkat = {}           # (profil, dikkatsiz?) -> [araç, ttc olayı, drac olayı]
+    dikkat = {}           # (profile, distracted?) -> [vehicles, ttc events, drac events]
     for _, kosular, _ in gruplar:
         for _, o, d in kosular:
             tip = {}
@@ -389,7 +389,7 @@ def ozet_yaz(gruplar, hedef):
                         q[1].get("en_uzun_kuyruk_km")])
 
 
-# ------------------------------------------------------------------ delilik taraması
+# ------------------------------------------------------------------ chaos sweep
 TARAMA_OLCUT = [k for k in OLCUTLER if k[0] not in ("throughput_arac_saat",)] + [
     ("delilik_hiz_tolerans_asim_payi", "Measured: share above limit + 10%"),
     ("delilik_kisa_takip_payi", "Measured: share of headways < 1 s"),
@@ -401,7 +401,7 @@ TALEP_DOSYA = {"orta_yuksek": "medium_high", "yuksek": "high"}
 
 
 def tarama_egrileri(veri, hedef):
-    """veri: {talep: [(delilik, kosular)]}"""
+    """veri: {demand: [(chaos, runs)]}"""
     for dosya, olcutler, baslik in (
             ("5_chaos_effect.png", TARAMA_OLCUT[:11], "Traffic and safety as the chaos ratio rises"),
             ("6_measured_chaos.png", TARAMA_OLCUT[11:] + [TARAMA_OLCUT[9], TARAMA_OLCUT[6]],
@@ -433,7 +433,7 @@ def tarama_egrileri(veri, hedef):
         plt.close(fig)
 
 
-# ------------------------------------------------------------------ ana
+# ------------------------------------------------------------------ main
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("mod", choices=["senaryo", "tarama"])
@@ -464,7 +464,7 @@ def main():
                     gruplar.append((f"{kisa} c{d:.1f}", ks, plt.get_cmap("Reds" if kisa == "H" else "Blues")(0.3 + 0.7 * d)))
         ek = " — chaos sweep (MH = medium-high, H = high demand; c = chaos ratio; with sudden braking)"
     if not gruplar:
-        raise SystemExit("Koşu bulunamadı.")
+        raise SystemExit("No runs found.")
     os.makedirs(hedef, exist_ok=True)
     seed_dagilimi(gruplar, hedef, ek)
     nerede_birikiyor(gruplar, hedef, ek, sure)
@@ -473,7 +473,7 @@ def main():
     ozet_yaz(gruplar, hedef)
     if a.mod == "tarama":
         tarama_egrileri(veri, hedef)
-    print(f"  çok seed analizi: {os.path.relpath(hedef, ortak.KOK)}/ ({len(os.listdir(hedef))} dosya)")
+    print(f"  multi-seed analysis: {os.path.relpath(hedef, ortak.KOK)}/ ({len(os.listdir(hedef))} files)")
 
 
 if __name__ == "__main__":

@@ -1,20 +1,20 @@
 """
-KATMAN 1 — YOL AĞI
+LAYER 1 — ROAD NETWORK
 
-Önceki demodaki Eskişehir Yolu haritasından (ortak.KAYNAK_AG) SADECE ANA YOL ağı üretir:
-  - Güzergâh, eğrilik ve uzunluk haritadakiyle aynı (iki yön: doğu = Ümitköy→Söğütözü, batı = tersi).
-  - Rampa, yan yol, kavşak YOK (Senaryo Planı, Kategori 1-2).
-  - Her yönde sabit şerit sayısı (varsayılan 3). Haritadaki çıkış/giriş yardımcı şeritleri alınmadı:
-    rampalar olmadan bu şeritler boşlukta biter ve her rampa yerinde yapay darboğaz oluşturur.
-    Şerit daralması ayrı bir senaryo (4.5) olarak sonra eklenecek.
-  - Yol segmentlere bölünür ve HER SEGMENT TEK BİR SUMO EDGE'İDİR: segment_id = edge_id
-    (ör. dogu_S01). Ölçüm ve hız limiti birebir aynı yere gider (SRS rehberi 18.1).
+Builds a network with ONLY THE MAIN ROAD from the Eskişehir Road map of the earlier demo (ortak.KAYNAK_AG):
+  - Route, curvature and length as on the map (two directions: dogu/east = Ümitköy→Söğütözü, bati/west = the reverse).
+  - NO ramps, side roads or junctions (Scenario Plan, Categories 1-2).
+  - Constant number of lanes per direction (default 3). The auxiliary entry/exit lanes of the map were left out:
+    without ramps they end in nothing and make an artificial bottleneck at every ramp.
+    A lane drop will be added later as its own scenario (4.5).
+  - The road is cut into segments and EVERY SEGMENT IS ONE SUMO EDGE: segment_id = edge_id
+    (e.g. dogu_S01). Measurement and speed limit apply to exactly the same place (SRS guide 18.1).
 
-Çıktılar (sumo/network/):
-  <ad>.net.xml            SUMO ağı
-  <ad>.segmentler.json    segment tablosu (DI-2: id, yön, başlangıç/bitiş km, uzunluk, şerit, limit, komşular)
+Output (sumo/network/):
+  <name>.net.xml            SUMO network
+  <name>.segments.json      segment table (DI-2: id, direction, start/end km, length, lanes, limit, neighbours)
 
-Çalıştırma (Flatpak SUMO Python'u ile; run.sh ag ... bunu yapar):
+How to run (with the Python of Flatpak SUMO; run.sh ag ... does this):
   python3 src/build_network.py --serit 3 --segment 500 --limit 82
 """
 import argparse
@@ -29,12 +29,12 @@ import common as ortak  # noqa: E402
 ortak.sumo_yolu_ekle()
 import sumolib  # noqa: E402
 
-YONLER = {"dogu": "dogu_ana", "bati": "bati_ana"}   # kaynak rotaların id'leri (KAYNAK_ROTALAR)
+YONLER = {"dogu": "dogu_ana", "bati": "bati_ana"}   # ids of the source routes (KAYNAK_ROTALAR)
 YON_ADI = {"dogu": "Ümitköy → Söğütözü", "bati": "Söğütözü → Ümitköy"}
 
 
 def rota_sekli(net, edge_idleri):
-    """Rotadaki edge'lerin merkez çizgilerini uç uca ekleyip tek bir çoklu çizgi yapar."""
+    """Joins the centre lines of the edges of a route into one polyline."""
     noktalar = []
     for eid in edge_idleri:
         for p in net.getEdge(eid).getShape():
@@ -48,7 +48,7 @@ def uzunluk(sekil):
 
 
 def kes(sekil, kesim_noktalari):
-    """Çizgiyi verilen metrelerden (artan) böler. Dönüş: parça şekilleri listesi."""
+    """Splits the line at the given metres (ascending). Returns: list of part shapes."""
     parcalar, mevcut, konum = [], [sekil[0]], 0.0
     kesimler = list(kesim_noktalari)
     for a, b in zip(sekil, sekil[1:]):
@@ -62,15 +62,15 @@ def kes(sekil, kesim_noktalari):
         mevcut.append(b)
         konum += d
     parcalar.append(mevcut)
-    # aynı noktalar (kesim tam köşeye denk gelirse) temizlenir
+    # identical points are removed (when a cut falls exactly on a corner)
     return [[p for i, p in enumerate(s) if i == 0 or math.dist(p, s[i - 1]) > 0.01] for s in parcalar]
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--serit", type=int, default=3)
-    ap.add_argument("--segment", type=int, default=500, help="segment uzunluğu (m)")
-    ap.add_argument("--limit", type=float, default=82, help="yasal hız sınırı (km/sa)")
+    ap.add_argument("--segment", type=int, default=500, help="segment length (m)")
+    ap.add_argument("--limit", type=float, default=82, help="legal speed limit (km/h)")
     args = ap.parse_args()
 
     ad = f"anayol_{args.serit}serit_{args.segment}m"
@@ -86,7 +86,7 @@ def main():
     for yon, rota_id in YONLER.items():
         sekil = rota_sekli(net, rotalar[rota_id])
         L = uzunluk(sekil)
-        n = max(1, round(L / args.segment))           # son parça 0.5–1.5 segment boyunda kalır
+        n = max(1, round(L / args.segment))           # the last part stays 0.5–1.5 segments long
         if L - (n - 1) * args.segment > 1.5 * args.segment:
             n += 1
         kesimler = [i * args.segment for i in range(1, n)]
@@ -126,16 +126,16 @@ def main():
     cikti = os.path.join(hedef, f"{ad}.net.xml")
     netconvert = "netconvert"
     subprocess.run([netconvert, "-n", nod, "-e", edg, "-o", cikti,
-                    "--offset.disable-normalization", "true",   # koordinatlar = UTM 36 (kaynak haritayla aynı)
+                    "--offset.disable-normalization", "true",   # coordinates = UTM 36 (as in the source map)
                     "--no-turnarounds", "true",
                     "--geometry.remove", "false",
                     "--junctions.limit-turn-speed", "-1",
                     "--no-warnings", "true"], check=True)
     ortak.json_yaz(os.path.join(hedef, f"{ad}.segments.json"), {
         "ag": ad, "kaynak": os.path.basename(ortak.KAYNAK_AG),
-        "aciklama": "Sadece ana yol; her segment = 1 edge. Mesafeler yön başlangıcından (m).",
+        "aciklama": "Main road only; every segment = 1 edge. Distances from the start of the direction (m).",
         "segmentler": segmentler})
-    print(f"Yazıldı: sumo/network/{ad}.net.xml ve {ad}.segmentler.json ({len(segmentler)} segment)")
+    print(f"Written: sumo/network/{ad}.net.xml and {ad}.segmentler.json ({len(segmentler)} segment)")
 
 
 if __name__ == "__main__":

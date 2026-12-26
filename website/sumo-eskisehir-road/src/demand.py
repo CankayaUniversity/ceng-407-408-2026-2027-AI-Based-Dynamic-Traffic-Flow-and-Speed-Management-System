@@ -1,11 +1,11 @@
 """
-Talep (araç üretimi): senaryodaki araç karışımı (KATMAN 2) × sürücü karışımı (KATMAN 3) × talep seviyesi
--> SUMO rota dosyası (vType dağılımı + rotalar + akışlar).
+Demand (vehicle generation): vehicle mix (LAYER 2) × driver mix (LAYER 3) × demand level of the scenario
+-> SUMO route file (vType distribution + routes + flows).
 
-Senaryoda talep[yon] şunlardan biri olabilir:
-    "orta"                                   seviye adı (defaults.json'daki talep_seviyeleri_arac_saat)
-    3600                                     araç/saat
-    [{"bas": 0, "son": 1200, "talep": "dusuk"}, ...]   zamanla değişen talep (Kategori 5 için)
+In the scenario, talep[yon] can be one of:
+    "orta"                                   name of a level (talep_seviyeleri_arac_saat in defaults.json)
+    3600                                     vehicles/hour
+    [{"bas": 0, "son": 1200, "talep": "dusuk"}, ...]   demand that changes over time (for Category 5)
 """
 from xml.sax.saxutils import quoteattr
 
@@ -34,10 +34,10 @@ def _param_xml(params):
 
 
 def tip_karisimi(senaryo):
-    """[(vtype_id, olasilik, {öznitelikler}, {param}), ...]
+    """[(vtype_id, probability, {attributes}, {param}), ...]
 
-    Sürücü profili alan türler (otomobil, motosiklet...): tür × profil × (dikkatli / dikkatsiz).
-    Ağır vasıtalar: tür × (kurala uyan / deli); deli payı = delilik oranı (sürücü karışımındaki agresif payı)."""
+    Types with a driver profile (car, motorcycle...): type × profile × (attentive / distracted).
+    Heavy vehicles: type × (law-abiding / reckless); reckless share = chaos ratio (aggressive share of the driver mix)."""
     surucu_karisimi = senaryo["suruculer"]
     if isinstance(surucu_karisimi, str):
         surucu_karisimi = senaryo["surucu_karisimlari"][surucu_karisimi]
@@ -71,7 +71,7 @@ def tip_karisimi(senaryo):
                 dd = dict(d)
                 dd.update(arac.AGIR_DELI)
                 alt = [(tur, 1 - deli, d), (f"{tur}_deli", deli, dd)]
-            # ağır vasıta şoförlerinde de telefon: EGM denetimleri ~%7-15 -> %10 (VARSAYIM)
+            # phones for heavy vehicle drivers too: EGM controls ~7-15% -> 10% (ASSUMPTION)
             pd = arac.AGIR_DIKKATSIZ_PAY if dikkat and tur in arac.AGIR_TURLER else 0.0
             for vid, p_alt, da in alt:
                 if p_alt <= 0:
@@ -88,7 +88,7 @@ def yaz(dosya, senaryo, segmentler):
         rotalar.setdefault(s["yon"], []).append(s["segment_id"])
 
     satirlar = ['<?xml version="1.0" encoding="UTF-8"?>',
-                f'<!-- talep.py ile üretildi: senaryo {senaryo["kod"]} - {senaryo["ad"]} -->',
+                f'<!-- written by demand.py: scenario {senaryo["kod"]} - {senaryo["ad"]} -->',
                 "<routes>",
                 '    <vTypeDistribution id="karisik">']
     for vid, p, d, prm in tip_karisimi(senaryo):
@@ -106,7 +106,7 @@ def yaz(dosya, senaryo, segmentler):
         for i, (bas, son, q) in enumerate(_dilimler(senaryo, yon)):
             if q > 0:
                 akislar.append((bas, f"{yon}_{i}", yon, son, q))
-    for bas, fid, yon, son, q in sorted(akislar):   # SUMO akışları başlangıca göre sıralı ister
+    for bas, fid, yon, son, q in sorted(akislar):   # SUMO wants the flows ordered by start time
         satirlar.append(f'    <flow id="{fid}" type="karisik" route="{yon}" begin="{bas}" end="{son}" '
                         f'vehsPerHour="{q:.0f}" departLane="best" departSpeed="max"/>')
     satirlar += ["</routes>", ""]
