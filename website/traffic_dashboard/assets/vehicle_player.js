@@ -90,6 +90,7 @@
   function parseChunk(buf) {
     const view = new DataView(buf)
     const magic = String.fromCharCode(view.getUint8(0), view.getUint8(1), view.getUint8(2), view.getUint8(3))
+    if (magic === 'VFR2') return parsePathChunk(buf, view)
     if (magic !== 'VFR1') throw new Error('unknown chunk format')
     const first = view.getUint32(4, true)
     const nFrames = view.getUint32(8, true)
@@ -114,6 +115,79 @@
       frames.push({ vid: vid.subarray(a, b), x: x.subarray(a, b), y: y.subarray(a, b), angle: angle.subarray(a, b), speed: speed.subarray(a, b) })
     }
     return { first, frames }
+  }
+
+  /** VFR2: every vehicle has a path and records say how far along it the front bumper is (build_animation.py). */
+  function parsePathChunk(buf, view) {
+    const [first, nFrames, nVeh, nPts] = [4, 8, 12, 16].map((o) => view.getUint32(o, true))
+    let p = 20
+    const take = (Type, n) => {
+      const arr = new Type(buf, p, n)
+      p += n * Type.BYTES_PER_ELEMENT
+      return arr
+    }
+    const veh = take(Uint32Array, nVeh)
+    const start = take(Uint32Array, nVeh + 1)
+    const base = take(Float32Array, nVeh)
+    const tIn = take(Float32Array, nVeh)
+    const tOut = take(Float32Array, nVeh)
+    const xy = take(Float32Array, 2 * nPts)
+    const offsets = take(Uint32Array, nFrames + 1)
+    const n = offsets[nFrames]
+    const vid = take(Uint32Array, n)
+    const s = take(Float32Array, n)
+    const v = take(Uint16Array, n)
+    const cum = new Float64Array(nPts)
+    for (let i = 0; i < nVeh; i++) {
+      cum[start[i]] = base[i]
+      for (let k = start[i] + 1; k < start[i + 1]; k++) {
+        cum[k] = cum[k - 1] + Math.hypot(xy[2 * k] - xy[2 * k - 2], xy[2 * k + 1] - xy[2 * k - 1])
+      }
+    }
+    const paths = { veh, start, tIn, tOut, xy, cum }
+    const frames = []
+    for (let f = 0; f < nFrames; f++) {
+      const a = offsets[f]
+      const b = offsets[f + 1]
+      frames.push({ paths, vid: vid.subarray(a, b), s: s.subarray(a, b), v: v.subarray(a, b) })
+    }
+    return { first, frames }
+  }
+
+  /** Point at distance s on path i; out = [x, y, unit direction x, y]. */
+  function pointOnPath({ start, xy, cum }, i, s, out) {
+    let lo = start[i]
+    let hi = start[i + 1] - 1
+    if (hi <= lo) {
+      out[0] = xy[2 * lo]
+      out[1] = xy[2 * lo + 1]
+      return
+    }
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1
+      if (cum[mid] <= s) lo = mid
+      else hi = mid
+    }
+    const len = cum[hi] - cum[lo] || 1
+    const f = Math.min(1, Math.max(0, (s - cum[lo]) / len))
+    const dx = xy[2 * hi] - xy[2 * lo]
+    const dy = xy[2 * hi + 1] - xy[2 * lo + 1]
+    out[0] = xy[2 * lo] + dx * f
+    out[1] = xy[2 * lo + 1] + dy * f
+    out[2] = dx / len
+    out[3] = dy / len
+  }
+
+  /** Distance travelled at fraction u of an interval of h seconds: cubic through both samples and speeds that never
+   *  runs backwards (slopes limited to three times the mean speed, Fritsch-Carlson). */
+  function travel(s0, s1, v0, v1, h, u) {
+    const d = s1 - s0
+    if (d <= 0 || h <= 0) return s0
+    const m0 = Math.min(v0 * h, 3 * d)
+    const m1 = Math.min(v1 * h, 3 * d)
+    const u2 = u * u
+    const u3 = u2 * u
+    return s0 + d * (3 * u2 - 2 * u3) + m0 * (u3 - 2 * u2 + u) + m1 * (u3 - u2)
   }
 
   /** Loads chunks on demand and keeps only a few in memory, so a one-hour run never sits in memory at once. */
@@ -260,15 +334,52 @@
     const glass = []
     let speedSum = 0
     let j = 0
+    let pi = 0
+    const paths = a.paths
+    const at = [0, 0, 0, 1]
+    const tail = [0, 0, 0, 1]
+    const ta = meta.t0 + i * meta.dt
     const n = a.vid.length
     const bn = b ? b.vid.length : 0
     for (let k = 0; k < n; k++) {
       const v = a.vid[k]
-      let x = a.x[k]
-      let y = a.y[k]
-      let ang = a.angle[k]
-      let spd = a.speed[k]
-      if (b) {
+      let x, y, ang, spd
+      if (paths) {
+        while (paths.veh[pi] !== v) pi++
+        const tIn = paths.tIn[pi]
+        const tOut = paths.tOut[pi]
+        const now = interpolate ? t : ta
+        if (now < tIn || now > tOut || (now === tOut && tOut < meta.t0 + (meta.frames - 1) * meta.dt)) continue
+        let s = a.s[k]
+        spd = a.v[k] / 100
+        if (b) {
+          while (j < bn && b.vid[j] < v) j++
+          if (j < bn && b.vid[j] === v) {
+            const from = Math.max(ta, tIn)
+            const h = Math.min(ta + meta.dt, tOut) - from
+            const u = h > 0 ? Math.min(1, Math.max(0, (t - from) / h)) : 0
+            const v1 = b.v[j] / 100
+            s = travel(s, b.s[j], spd, v1, h, u)
+            spd += (v1 - spd) * u
+          }
+        }
+        spd *= 3.6
+        pointOnPath(paths, pi, s, at)
+        x = at[0]
+        y = at[1]
+        // both bumpers are on the path, so long vehicles turn with the road
+        const real = (meta.types[meta.vehicleType[v]] || {}).length || 4.5
+        pointOnPath(paths, pi, s - real, tail)
+        const hx = x - tail[0]
+        const hy = y - tail[1]
+        ang = (Math.hypot(hx, hy) > 0.5 * real ? Math.atan2(hx, hy) : Math.atan2(at[2], at[3])) * (180 / Math.PI)
+      } else {
+        x = a.x[k]
+        y = a.y[k]
+        ang = a.angle[k]
+        spd = a.speed[k]
+      }
+      if (b && !paths) {
         while (j < bn && b.vid[j] < v) j++
         if (j < bn && b.vid[j] === v) {
           const dx = b.x[j] - x

@@ -18,14 +18,15 @@ import streamlit as st  # noqa: E402
 import data_loading as dl  # noqa: E402
 import labels  # noqa: E402
 import metrics as mt  # noqa: E402
-from paths import ASSETS_DIR, EXPECTED_RUNS, WEEKS, WEEKLY_ROOT  # noqa: E402
+from paths import ASSETS_DIR, WEEKS, WEEKLY_ROOT, count_problem  # noqa: E402
 from sections import comparison, heatmap, overview, replay, roads, time_analysis  # noqa: E402
 
 st.set_page_config(page_title="Eskişehir Road Simulation", page_icon=str(ASSETS_DIR / "emblem.svg"),
                    layout="wide", initial_sidebar_state="expanded")
 
 PREFERRED_RUNS = {1: "1.7/uncontrolled_s4", 2: "2.4_M/uncontrolled_s1",
-                  3: "3.3/uncontrolled_s1", 4: "4.6_pred/predictive_s1"}
+                  3: "3.3/uncontrolled_s1", 4: "4.6_pred/predictive_s1",
+                  5: "5.1/uncontrolled_s1"}
 
 PAGES = [
     st.Page(overview.render, title="1. Overview", icon=":material/dashboard:", url_path="overview", default=True),
@@ -91,6 +92,11 @@ def sidebar(runs) -> None:
             ss.run_key = pending
             _on_run_change()
         info = runs.set_index("run_key")
+        # Simulation Replay plays one 1 s run per Week 3-4 scenario: select that run, so all pages show the same one.
+        playback = dl.playback_run(info.at[ss.run_key, "group"]) if ss.get("_page") == "replay" else None
+        if playback in keys and playback != ss.run_key:
+            ss.run_key = playback
+            _on_run_change()
         counts = runs.groupby("week").size().to_dict()
         ss.week_defaults = {w: PREFERRED_RUNS[w] if PREFERRED_RUNS[w] in keys else
                             runs.loc[runs["week"] == w, "run_key"].iloc[0] for w in counts}
@@ -128,6 +134,8 @@ def sidebar(runs) -> None:
             _on_run_change()
 
         def on_run_change() -> None:
+            if ss.pick_run not in keys:      # leaving Simulation Replay: the browser still sends the label of its 1 s run
+                return
             ss.run_key = ss.pick_run
             _on_run_change()
 
@@ -136,9 +144,9 @@ def sidebar(runs) -> None:
             help="Select a scenario or demand sweep. Codes match the folders in the SUMO export.",
         )
         st.selectbox(
-            "Run", by_group[ss.pick_group], key="pick_run", on_change=on_run_change,
+            "Run", [playback] if playback else by_group[ss.pick_group], key="pick_run", on_change=on_run_change,
             format_func=lambda k: f"Run {info.at[k, 'seed']}"
-                                  + (f" · ▶ {info.at[k, 'position_s']} s positions" if info.at[k, "has_trajectories"] else " · Road speeds"),
+                                  + (" · ▶ 1 s positions" if playback else f" · ▶ {info.at[k, 'position_s']} s positions" if info.at[k, "has_trajectories"] else " · Road speeds"),
             help="Each run uses a different random seed. The interval indicates how often vehicle positions were saved.",
         )
         if not info.at[ss.run_key, "has_trajectories"]:
@@ -191,11 +199,11 @@ def main() -> None:
                  "Extract the archive into website/outputs/ and restart the dashboard.")
         st.stop()
     counts = runs.groupby("week").size().to_dict()
-    if WEEKLY_ROOT and counts != EXPECTED_RUNS:
-        st.warning(f"Found {len(runs)} runs. The December archive contains 747. "
-                   "Check the four week folders in website/outputs/ and restart after extraction.")
+    if WEEKLY_ROOT and count_problem(counts):
+        st.warning(f"Some runs are missing. {count_problem(counts)}. "
+                   "Check the week folders in website/outputs/ and restart after extraction.")
     elif not WEEKLY_ROOT:
-        st.caption("Standalone Week 1 data · See website/outputs/README.md to add Weeks 2–4.")
+        st.caption("Standalone Week 1 data · See website/outputs/README.md to add Weeks 2–5.")
     pg = st.navigation(PAGES, position="hidden")
     st.session_state._page = pg.url_path
     sidebar(runs)

@@ -97,7 +97,7 @@ def header(title: str, ctx: Ctx | None = None, subtitle: str | None = None) -> N
                 st.session_state._pending_run = st.session_state.week_defaults[w]
 
             for col, (w, n) in zip(st.columns(len(counts), gap="small"), counts.items()):
-                col.button(f"{w} · {WEEKS[w]}  ({n})", key=f"week_{w}", width="stretch",
+                col.button(f"{w} · {WEEKS[w]}", help=f"{n} runs", key=f"week_{w}", width="stretch",
                            type="primary" if week == w else "secondary", on_click=switch, args=(w,))
         group = ctx.run_key.rsplit("/", 1)[0]
         control = labels.CONTROL.get(c.control, c.control)

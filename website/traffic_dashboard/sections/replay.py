@@ -52,6 +52,9 @@ def render() -> None:
     ss = st.session_state
     ui.header("Simulation Replay", ctx)
     info = dl.discover_runs().set_index("run_key").loc[ctx.run_key]
+    if dl.playback_run(info.group):
+        _animated(ctx)
+        return
     if info.has_trajectories and not vp.has_animation(ctx.run_key):
         with st.spinner("Preparing vehicle playback from the saved SUMO samples…"):
             try:
@@ -118,14 +121,25 @@ def render() -> None:
 
 
 def _run_label(run_key: str) -> str:
-    return dl.run_label(run_key)
+    recorded = run_key.removeprefix(vp.PLAYBACK)
+    return dl.run_label(recorded) + (" (1 s replay)" if recorded != run_key else "")
+
+
+def _family(run_key: str) -> str:
+    return run_key.removeprefix(vp.PLAYBACK).split("/")[0].split("_")[0]
 
 
 def _animated(ctx: ui.Ctx) -> None:
     """Browser-side animation of the sidebar run, or of two freely chosen runs (Case 1 above, Case 2 below)."""
     ss = st.session_state
     runs = dl.discover_runs()
-    samples = runs.set_index("run_key")["position_s"].to_dict()
+    # Scenarios with a 1 s playback run show that one; the others show their recorded runs.
+    samples = {}
+    for r in runs.itertuples():
+        play = dl.playback_run(r.group)
+        samples[vp.PLAYBACK + play if play else r.run_key] = 1 if play else r.position_s
+    play = dl.playback_run(runs.set_index("run_key").at[ctx.run_key, "group"])
+    current = vp.PLAYBACK + play if play else ctx.run_key
     animated = [key for key, dt in samples.items() if dt]
     c1, c2, c3 = st.columns([1.55, 2, 2], vertical_alignment="bottom")
     with c1:
@@ -137,12 +151,16 @@ def _animated(ctx: ui.Ctx) -> None:
                                          "map view. Both runs are chosen here, independently of the sidebar.")
     if mode == "Compare two runs" and len(animated) >= 2:
         if ss.get("replay_case1") not in animated:
-            ss.replay_case1 = ctx.run_key
+            ss.replay_case1 = current
         if ss.get("replay_case2") not in animated:
             # default partner: another run of the same family (e.g. the other chaos-sweep run), else the next one
-            family = ss.replay_case1.split("/")[0].split("_")[0]
+            family = _family(ss.replay_case1)
             rest = [k for k in animated if k != ss.replay_case1]
-            ss.replay_case2 = next((k for k in rest if k.split("/")[0].split("_")[0] == family), rest[0])
+            # of these: another scenario with the same seed (its twin or the run with control), if possible already converted
+            group, folder = ss.replay_case1.rsplit("/", 1)
+            seed = folder.rsplit("_s", 1)[-1]
+            ss.replay_case2 = min(rest, key=lambda k: (_family(k) != family, k.rsplit("/", 1)[0] == group,
+                                                       not k.endswith(f"_s{seed}"), not vp.has_animation(k)))
         with c2:
             case1 = st.selectbox("Case 1 (top)", animated, key="replay_case1", format_func=_run_label)
         with c3:
@@ -154,7 +172,7 @@ def _animated(ctx: ui.Ctx) -> None:
             st.caption("Both runs use fixed limits. Differences can reflect demand, network and driver settings.")
         keys = [case1, case2]
     else:
-        keys = [ctx.run_key]
+        keys = [current]
     for key in keys:
         if not vp.has_animation(key):
             with st.spinner("Preparing the comparison from recorded vehicle positions…"):
@@ -166,10 +184,13 @@ def _animated(ctx: ui.Ctx) -> None:
     periods = " / ".join(f"{p} s" for p in dict.fromkeys(samples[k] for k in keys))
     exact = st.checkbox("Show recorded positions only", key="replay_exact",
                         help="Keep each sample on screen until the next recorded sample.")
-    note = "recorded frames" if exact else "interpolated motion between samples"
+    note = "recorded frames" if exact else "motion along the lanes between samples"
     st.caption(f"Sampling interval {periods} · {note} · Space to play or pause · Ctrl + scroll to zoom")
+    if any(k.startswith(vp.PLAYBACK) for k in keys):
+        st.caption("This replay is a new simulation of the scenario with the settings of its slowest run and a position "
+                   "every second. Individual vehicles differ from the recorded run that the other pages show.")
     # The player starts at the sidebar's selected time (start of that road interval).
-    vp.render(keys, ctx.geo, start_t=ctx.t - ctx.dt, dark=ctx.dark, labels=[dl.run_label(k) for k in keys],
+    vp.render(keys, ctx.geo, start_t=ctx.t - ctx.dt, dark=ctx.dark, labels=[_run_label(k) for k in keys],
               show_names=st.session_state.get("map_names", True), interpolate=not exact)
     st.caption("Vehicle colors indicate speed. Basemap © OpenStreetMap contributors.")
 

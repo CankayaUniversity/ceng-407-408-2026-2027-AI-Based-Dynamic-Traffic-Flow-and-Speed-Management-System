@@ -5,8 +5,8 @@ Internal keys stay unchanged; only what the user sees is translated. Proper name
 """
 
 DIRECTION = {
-    "dogu": "Eastbound (Ümitköy → Söğütözü)",
-    "bati": "Westbound (Söğütözü → Ümitköy)",
+    "dogu": "Eastbound (Ümitköy → city)",
+    "bati": "Westbound (city → Ümitköy)",
 }
 DIRECTION_SHORT = {"dogu": "Eastbound", "bati": "Westbound"}
 DIRECTION.update(east=DIRECTION["dogu"], west=DIRECTION["bati"])
@@ -92,6 +92,10 @@ SUMMARY_FIELDS.update({
     "acc_recovery_time_min": ("Accident recovery time", "min", "lower"),
     "acc_discharge_veh_h": ("Accident discharge flow", "veh/h", "higher"),
     "near_misses": ("Near misses", "events", "lower"),
+    "limit_changes": ("Speed limit changes", "changes", None),
+    "limit_reversals": ("Limit reversed within 5 min", "changes", "lower"),
+    "reduced_limit_segmin": ("Lowered limits", "segment-minutes", None),
+    "needless_limit_segmin": ("Lowered limits on a free road", "segment-minutes", "lower"),
 })
 
 SEGMENT_METRICS = {
@@ -122,13 +126,19 @@ def vehicle_class(vtype: str) -> str:
     return VEHICLE_CLASS.get((vtype or "").split("_")[0], "unknown")
 
 
-def demand_text(demand: dict, levels: dict) -> str:
+def demand_text(demand: dict, levels: dict, curve: dict | None = None) -> str:
+    """curve: Week 5, the demand_curve of the scenario ({east, west: [[second, factor], ...], pulse})."""
     parts = []
     for d in ("dogu", "bati"):
         lvl = demand.get(d)
         if lvl is None:
             continue
         vph = levels.get(lvl)
+        if curve:
+            steps = [f"{round((vph or lvl) * k, -2):,.0f}" for _, k in curve["east" if d == "dogu" else "west"]]
+            steps = [x for i, x in enumerate(steps) if i == 0 or x != steps[i - 1]]
+            parts.append(f"{DIRECTION_SHORT[d]} {' → '.join(steps)} veh/h" + (" in platoons" if curve.get("pulse") else ""))
+            continue
         if isinstance(lvl, (int, float)):
             parts.append(f"{DIRECTION_SHORT[d]} {lvl:,} veh/h")
             continue
