@@ -1,25 +1,24 @@
 import type { LucideIcon } from 'lucide-react'
 import { BrainCircuit, CarFront, Database, Network, Radar, ShieldCheck, Users, Waves, Workflow } from 'lucide-react'
+import { finishedScenarios, plannedScenarios, totalRuns } from './categoryData'
 import type { LinkAction, RichText, SectionCopy } from './types'
 
 export const heroContent: {
   eyebrow: string
   title: string
+  fullName: string
   subtitle: RichText
   facts: { label: string; value: string }[]
   primaryCta: LinkAction
   secondaryCta: LinkAction
 } = {
   eyebrow: 'Çankaya University · CENG 407/408 Graduation Project',
-  title: 'AI-Based Dynamic Traffic Flow & Speed Management',
+  title: 'ARTIS',
+  fullName: 'Adaptive Road Traffic Intelligence System',
   subtitle: [
-    'Proactive variable speed limit (VSL) control for Ankara’s eastbound ',
+    'AI-based dynamic traffic flow and speed management for Ankara’s ',
     { text: 'Eskişehir Yolu', strong: true },
-    ' (Ümitköy → Söğütözü, ',
-    { text: '8.84 km', mono: true },
-    ', ',
-    { text: '14 segments', mono: true },
-    '), coupling ',
+    '. The planned system couples ',
     { text: 'Graph Neural Network (GNN)', strong: true },
     ' short-term forecasting (',
     { text: '5–15 min', mono: true },
@@ -28,20 +27,27 @@ export const heroContent: {
     ' and a deterministic safety filter to dampen stop-and-go shock waves.',
   ],
   facts: [
-    { label: 'Sampling', value: '5 s' },
-    { label: 'Control step', value: '30 s' },
-    { label: 'VSL set (km/h)', value: '50 · 60 · 70 · 82' },
-    { label: 'Default incident', value: 'km 6.9' },
+    { label: 'Recorded SUMO runs', value: String(totalRuns) },
+    { label: 'Finished scenarios', value: `${finishedScenarios} of ${plannedScenarios}` },
+    { label: 'Road per direction', value: '10.3 km' },
+    { label: 'Speed limits (km/h)', value: '50 · 60 · 70 · 82' },
   ],
   primaryCta: { label: 'Explore Architecture', to: '/project' },
   secondaryCta: { label: 'Simulation Dashboard', to: '/simulation/', fullPageLoad: true },
+}
+
+export const categoriesSection: SectionCopy = {
+  eyebrow: 'Simulation status',
+  title: `Five categories simulated, ${totalRuns} runs`,
+  description:
+    'Each category studies one kind of problem on the road. The recorded runs can be explored in the simulation dashboard.',
 }
 
 export const metricsSection: SectionCopy = {
   eyebrow: 'Prototype results',
   title: 'Headline metrics from the SUMO prototype',
   description:
-    'The rule-based VSL prototype already smooths the corridor under a peak-hour incident while keeping travel time essentially unchanged.',
+    'In the first incident prototype the rule-based controller smoothed the traffic with almost no change in travel time. In the later ramp and changing-demand scenarios the same kind of rule raised the delay, so coordinated, learned control is the next step.',
 }
 
 export interface PipelineStep {

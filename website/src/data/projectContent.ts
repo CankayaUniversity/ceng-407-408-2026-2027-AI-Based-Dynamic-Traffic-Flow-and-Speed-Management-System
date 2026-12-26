@@ -1,3 +1,4 @@
+import { finishedScenarios, plannedScenarios, totalRuns } from './categoryData'
 import type { SectionCopy } from './types'
 
 export interface ProjectSectionLink {
@@ -17,6 +18,7 @@ export const projectSections: ProjectSectionLink[] = [
   { id: 'pipeline', label: 'AI Pipeline' },
   { id: 'safety', label: 'Modes & Safety' },
   { id: 'evaluation', label: 'Drivers & Evaluation' },
+  { id: 'scenarios', label: 'Scenarios' },
   { id: 'results', label: 'Prototype Results' },
   { id: 'data', label: 'Data & Docs' },
 ]
@@ -38,10 +40,12 @@ export interface SpecItem {
 }
 
 export const corridorSpecs: SpecItem[] = [
-  { label: 'Direction', value: 'Ümitköy → Söğütözü', detail: 'Eastbound · 8.84 km' },
+  { label: 'Road, Categories 1–4', value: 'Ümitköy – Söğütözü', detail: 'Both directions · about 9 km · 3 lanes each' },
+  { label: 'Road from Category 5 on', value: 'Ümitköy – Konya Yolu', detail: 'Both directions · 10.3 km · 4 lanes each · 7 interchanges' },
   { label: 'Network', value: 'SUMO 1.28', detail: 'Derived from OpenStreetMap' },
-  { label: 'Segmentation', value: '14 segments', detail: 'S01–S14 · 0.5–0.8 km, aligned with SUMO edges' },
+  { label: 'Segmentation', value: '14 segments', detail: 'Prototype and SRS · eastbound, 0.5–0.8 km each' },
   { label: 'Legal limit', value: '82 km/h', detail: 'Hard ceiling for every segment' },
+  { label: 'Vehicle classes', value: '11', detail: 'With calm, normal and aggressive drivers · from Category 2 on' },
   { label: 'Discrete VSL set', value: '{50, 60, 70, 82}', detail: 'km/h' },
   { label: 'Timing', value: '5 s / 10 s / 30 s', detail: 'Sampling · logging · control step' },
 ]
@@ -120,15 +124,21 @@ export const evaluationIntro: SectionCopy = {
     'The Kaos Ratio sets the share of impatient drivers in the simulated population, from 0.00 (fully compliant) to 1.00 (fully impatient).',
 }
 
+export const scenariosIntro: SectionCopy = {
+  eyebrow: '05 · Simulation categories',
+  title: `${finishedScenarios} of ${plannedScenarios} planned scenarios are finished`,
+  description: `Categories 1–5 have ${totalRuns} recorded SUMO runs. They can be compared in the simulation dashboard, and selected runs can be replayed vehicle by vehicle.`,
+}
+
 export const resultsIntro: SectionCopy = {
-  eyebrow: '05 · Prototype benchmark',
+  eyebrow: '06 · Prototype benchmark',
   title: 'Verified prototype results & CENG 408 targets',
   description:
-    'The rule-based prototype reduces speed variance, stops and fuel use under the incident scenario, but leaves clear room for the MARL controller to improve.',
+    'The rule-based prototype reduces speed variance, stops and fuel use under the incident scenario. In later runs the same kind of rule raised the delay by 19–32% at ramps (4.2, 4.3 and 4.6) and by 67–148% under changing demand (Category 5). The MARL controller has to do better.',
 }
 
 export const dataIntro: SectionCopy = {
-  eyebrow: '06 · Data strategy & documentation',
+  eyebrow: '07 · Data strategy & documentation',
   title: 'Simulation-first, real data when available',
 }
 

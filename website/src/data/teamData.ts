@@ -34,9 +34,9 @@ export interface Advisor {
 
 export const teamIntro = {
   eyebrow: 'The team',
-  title: 'Six engineers, three responsibility pairs',
+  title: 'The six people behind ARTIS',
   description:
-    'Final-year Computer Engineering students at Çankaya University, organised in pairs that own the simulation, the web platform and the requirements.',
+    'Final-year Computer Engineering students at Çankaya University, working in three pairs: simulation and data, website and dashboard, requirements and verification.',
 }
 
 export const advisorsIntro = {
@@ -49,53 +49,53 @@ const emptyLinks = (): ProfileLinks => ({ github: '', linkedin: '', email: '' })
 export const teamGroups: TeamGroup[] = [
   {
     id: 'simulation',
-    title: 'Simulation & Control',
-    scope: 'SUMO / TraCI · Network, Scenarios, Controllers',
+    title: 'Simulation and Data',
+    scope: 'SUMO / TraCI · scenarios, datasets, speed control',
     members: [
       {
         name: 'Enes Kaan Çağlar',
         role: 'Team Leader',
         isLead: true,
-        responsibility: 'Simulation (SUMO/TraCI): network, scenarios, controllers',
+        responsibility: 'Simulation and data (SUMO/TraCI)',
         blurb:
-          'Leads the team and coordinates the SUMO/TraCI simulation work: the Eskişehir Yolu network, incident scenarios and VSL controllers.',
+          'Leads the team and works on the SUMO model of Eskişehir Yolu, the recorded runs, the datasets and the vehicle replay in the dashboard.',
         links: emptyLinks(),
       },
       {
         name: 'Gökhan Güler',
-        role: 'Simulation & Control',
-        responsibility: 'Simulation (SUMO/TraCI): network, scenarios, controllers',
+        role: 'Simulation and Data',
+        responsibility: 'Simulation and data (SUMO/TraCI)',
         blurb:
-          'Builds the SUMO/TraCI simulation stack: corridor network, demand and incident scenarios, and controller integration.',
+          'Works on the SUMO road model, the scenarios of each category, the rule-based speed control experiments and the learning tables.',
         links: emptyLinks(),
       },
     ],
   },
   {
     id: 'web',
-    title: 'Web Platform & Visualization',
-    scope: 'Project Website & Web Dashboard',
+    title: 'Website and Dashboard',
+    scope: 'Project website · Streamlit dashboard',
     members: [
       {
         name: 'Ege Yüce',
-        role: 'Web Platform',
+        role: 'Website and Dashboard',
         responsibility: 'Project website and web dashboard',
-        blurb: 'Develops the project website and the web dashboard used to monitor, replay and compare controller runs.',
+        blurb: 'Develops the project website and the dashboard used to replay and compare the recorded simulation runs, with their data checks and setup.',
         links: emptyLinks(),
       },
       {
         name: 'Bora Kavuncu',
-        role: 'Web Platform',
+        role: 'Website and Dashboard',
         responsibility: 'Project website and web dashboard',
-        blurb: 'Develops the project website and the web dashboard used to monitor, replay and compare controller runs.',
+        blurb: 'Develops the project website and the dashboard used to replay and compare the recorded simulation runs, with their data checks and setup.',
         links: emptyLinks(),
       },
     ],
   },
   {
     id: 'requirements',
-    title: 'Systems & Requirements Engineering',
-    scope: 'SRS & Verification',
+    title: 'Requirements and Verification',
+    scope: 'SRS · safety filter tests',
     members: [
       {
         name: 'Şükrü Yavuz Yardımcı',

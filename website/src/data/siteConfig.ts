@@ -9,8 +9,10 @@ export interface NavItem {
 export const simulationDashboardPath = '/simulation/'
 
 export interface SiteConfig {
+  /** Official project title used in the course documents. */
   title: string
   shortTitle: string
+  fullName: string
   tagline: string
   institution: string
   department: string
@@ -28,7 +30,8 @@ export interface SiteConfig {
 
 export const siteConfig: SiteConfig = {
   title: 'AI-Based Dynamic Traffic Flow and Speed Management System',
-  shortTitle: 'AI Traffic Flow',
+  shortTitle: 'ARTIS',
+  fullName: 'Adaptive Road Traffic Intelligence System',
   tagline: 'Dynamic VSL · Eskişehir Yolu',
   institution: 'Çankaya University',
   department: 'Department of Computer Engineering',
@@ -104,6 +107,13 @@ export const documentationLinks: DocumentationLink[] = [
     label: 'CENG 407 Final Report',
     description: 'Combined report of the first term: problem definition, requirements, data, methodology and baseline results.',
     href: repoFile('Final_Project_Report.pdf'),
+    phase: 'CENG 407',
+  },
+  {
+    id: 'presentation',
+    label: 'CENG 407 Presentation',
+    description: 'Slides of the first term: problem, requirements, design, findings by category and the demo.',
+    href: `${siteConfig.githubWikiUrl}/Project-Presentation`,
     phase: 'CENG 407',
   },
   {

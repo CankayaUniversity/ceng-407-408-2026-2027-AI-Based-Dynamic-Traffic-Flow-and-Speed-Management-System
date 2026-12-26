@@ -4,7 +4,7 @@ import { siteConfig } from '../../data/siteConfig'
 export function DocumentTitle({ title }: { title?: string }) {
   const fullTitle = title
     ? `${title} · ${siteConfig.shortTitle}`
-    : `${siteConfig.shortTitle} · ${siteConfig.institution} ${siteConfig.courses}`
+    : `${siteConfig.shortTitle} · ${siteConfig.fullName}`
 
   useEffect(() => {
     document.title = fullTitle

@@ -17,7 +17,8 @@ export function Footer() {
       <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1.2fr_1.2fr]">
         <div className="max-w-sm">
           <Logo />
-          <p className="mt-4 text-sm leading-relaxed text-muted">{siteConfig.title}.</p>
+          <p className="mt-4 text-sm font-semibold text-ink">{siteConfig.fullName}</p>
+          <p className="mt-1 text-sm leading-relaxed text-muted">{siteConfig.title}</p>
         </div>
 
         <div>

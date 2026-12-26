@@ -21,7 +21,7 @@ import metrics as mt  # noqa: E402
 from paths import ASSETS_DIR, CATEGORIES, ARCHIVE_ROOT, count_problem  # noqa: E402
 from sections import comparison, heatmap, overview, replay, roads, time_analysis  # noqa: E402
 
-st.set_page_config(page_title="Eskişehir Road Simulation", page_icon=str(ASSETS_DIR / "emblem.svg"),
+st.set_page_config(page_title="ARTIS · Eskişehir Road Simulation", page_icon=str(ASSETS_DIR / "emblem.svg"),
                    layout="wide", initial_sidebar_state="expanded")
 
 PREFERRED_RUNS = {1: "1.7/uncontrolled_s4", 2: "2.4_M/uncontrolled_s1",
@@ -77,7 +77,7 @@ def sidebar(runs) -> None:
     # st.logo only accepts absolute links, so the logo is not a link; the relative "Back to website" anchor is below.
     st.logo(str(ASSETS_DIR / "emblem.svg"), size="large")
     with st.sidebar:
-        st.markdown("**Eskişehir Road Simulation**")
+        st.markdown("**ARTIS** · Eskişehir Road Simulation")
         st.html('<a href="/" target="_self" style="font-size:0.9rem;font-weight:600;text-decoration:none">'
                 '← Back to website</a>')
         for page in PAGES:

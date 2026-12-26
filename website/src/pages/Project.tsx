@@ -5,6 +5,7 @@ import { EvaluationSection } from '../components/project/EvaluationSection'
 import { PipelineSection } from '../components/project/PipelineSection'
 import { ProblemSection } from '../components/project/ProblemSection'
 import { ProjectSubnav } from '../components/project/ProjectSubnav'
+import { ScenariosSection } from '../components/project/ScenariosSection'
 import { ResultsSection } from '../components/project/ResultsSection'
 import { SafetySection } from '../components/project/SafetySection'
 import { SectionHeader } from '../components/SectionHeader'
@@ -24,6 +25,7 @@ export function Project() {
       <PipelineSection />
       <SafetySection />
       <EvaluationSection />
+      <ScenariosSection />
       <ResultsSection />
       <DataSection />
     </>

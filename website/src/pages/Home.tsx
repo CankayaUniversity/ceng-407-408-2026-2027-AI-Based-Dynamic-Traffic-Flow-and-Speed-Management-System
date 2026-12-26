@@ -1,12 +1,15 @@
 import { ArrowRight, MonitorPlay } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { AppLink } from '../components/AppLink'
+import { CategoryGrid } from '../components/CategoryGrid'
 import { Container } from '../components/Container'
 import { CorridorDiagram } from '../components/CorridorDiagram'
 import { DocumentTitle } from '../components/layout/DocumentTitle'
+import { Emblem } from '../components/layout/Logo'
 import { RichTextView } from '../components/RichTextView'
 import { SectionHeader } from '../components/SectionHeader'
 import {
+  categoriesSection,
   corridorSection,
   heroContent,
   metricsSection,
@@ -22,6 +25,7 @@ export function Home() {
     <>
       <DocumentTitle />
       <Hero />
+      <CategoriesSection />
       <MetricsStrip />
       <PipelineSection />
       <PillarsSection />
@@ -44,9 +48,15 @@ function Hero() {
             <span className="size-1.5 rounded-full bg-sky-400" aria-hidden="true" />
             {heroContent.eyebrow}
           </p>
-          <h1 className="mt-6 text-4xl leading-[1.08] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-            {heroContent.title}
-          </h1>
+          <div className="mt-6 flex items-center gap-5 sm:gap-6">
+            <Emblem className="size-20 shrink-0 rounded-2xl ring-1 ring-white/15 sm:size-28 sm:rounded-3xl" />
+            <h1>
+              <span className="block text-5xl leading-none font-extrabold tracking-tight sm:text-7xl">{heroContent.title}</span>
+              <span className="mt-2 block text-lg leading-snug font-semibold text-balance text-sky-300 sm:mt-3 sm:text-2xl">
+                {heroContent.fullName}
+              </span>
+            </h1>
+          </div>
           <p className="mt-6 max-w-3xl text-base leading-relaxed text-pretty text-slate-300 sm:text-lg">
             <RichTextView
               content={heroContent.subtitle}
@@ -98,9 +108,22 @@ function Hero() {
   )
 }
 
+function CategoriesSection() {
+  return (
+    <section className="py-16 sm:py-20" aria-labelledby="categories-heading">
+      <Container>
+        <SectionHeader {...categoriesSection} id="categories-heading" />
+        <div className="mt-10">
+          <CategoryGrid />
+        </div>
+      </Container>
+    </section>
+  )
+}
+
 function MetricsStrip() {
   return (
-    <section className="border-b border-line bg-white py-16 sm:py-20" aria-labelledby="metrics-heading">
+    <section className="border-y border-line bg-white py-16 sm:py-20" aria-labelledby="metrics-heading">
       <Container>
         <SectionHeader {...metricsSection} id="metrics-heading" />
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
