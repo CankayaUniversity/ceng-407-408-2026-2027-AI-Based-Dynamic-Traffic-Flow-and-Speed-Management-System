@@ -1,4 +1,4 @@
-"""Shared look of the Turkish result papers (reportlab, DejaVu fonts, A4)."""
+"""Shared look of the result papers (reportlab, DejaVu fonts, A4)."""
 import csv
 import os
 from collections import defaultdict

@@ -16,7 +16,7 @@ at a blocked lane.
 > - Week 5, changing demand (Category 5): 236 runs on the new road map.
 > - Week 1 (Category 1, normal traffic) results with the old 5-class mix are in the original project.
 > - Next: revision of weeks 1–4, Categories 6–10, calibration with KGM/ABB data.
-> - Status of the whole project and road map (Turkish PDF, shared separately with the weekly result papers): `src/analysis/make_status_report_tr.py`.
+> - Status of the whole project and road map (PDF, shared separately with the weekly result papers): `src/analysis/make_status_report.py`.
 
 **Contents, Week 5**
 - [Key findings](#week-5-key-findings)
@@ -175,7 +175,7 @@ python src/run_batch.py "sweep5/*" --seeds 1-3 --parallel 5    # 36 runs, about 
 python src/analysis/week5.py                 # all figures -> figures/week5/ (+ summary.csv, paired.csv, timing.csv, sweep.csv ...)
 python src/analysis/run_figures.py 5.1 5.5   # detailed figures of one run -> figures/<code>/<control>_s1/
 python src/export_dataset.py 5               # learning table -> outputs/dataset_category5.csv.gz
-python src/analysis/make_week5_report_tr.py  # Turkish results paper (PDF)
+python src/analysis/make_week5_report.py  # results paper (PDF)
 ```
 
 With another output folder: `--output-dir <folder>` for the runs, the environment variable `SIM_OUTPUTS=<folder>` for `week5.py` and `run_figures.py`, and the folder as second
@@ -329,7 +329,7 @@ JOBS=6 bash src/run_week4.sh                 # all 238 runs (about 1.5 hours wit
 python3 src/analysis/week4.py                # all figures -> figures/week4/ (+ summary.csv, paired.csv, sweep.csv)
 python3 src/analysis/run_figures.py 4.5      # detailed figures of one run -> figures/4.5/uncontrolled_s1/
 python3 src/export_dataset.py 4              # learning table -> outputs/dataset_category4.csv.gz
-python3 src/analysis/make_week4_report_tr.py # Turkish results paper (PDF)
+python3 src/analysis/make_week4_report.py # results paper (PDF)
 ```
 
 **Dataset:** `outputs/dataset_category4.csv.gz`, 616,680 rows from 238 runs, the same columns as Category 3 (one segment, one minute).
@@ -487,7 +487,7 @@ JOBS=5 bash src/run_week3.sh               # all 205 runs (about 3 hours), finis
 ./run.sh phantom --seeds 10                # phantom jam experiment
 python3 src/analysis/week3.py              # all figures -> figures/week3/
 python3 src/export_dataset.py 3            # learning table -> outputs/dataset_category3.csv.gz
-python3 src/analysis/make_week3_report_tr.py   # Turkish results paper (PDF)
+python3 src/analysis/make_week3_report.py   # results paper (PDF)
 ```
 
 **Dataset for MARL / ANN:** `outputs/dataset_category3.csv.gz`, 610,200 rows (one segment, one minute) with speed, flow, density, neighbours,
@@ -571,7 +571,8 @@ src/
   make_accident_scenarios.py   writes the Category 2 scenario files
   make_sweep.py                writes the chaos-sweep scenarios
   analysis/           metrics, wave detection, per-run figures, multi-seed analysis, reports
-    make_week2_report.py       -> Week2_results_summary.pdf (English, not in the repo)
+    make_week2_report.py       -> Week2_results_summary.pdf (not in the repo)
+    make_week2_report_extended.py -> Week2_accidents_extended_summary.pdf (longer version, not in the repo)
 sumo/               network/ (generated networks, segment tables, source/ = OSM extension data), textures/, gui_settings.xml
 outputs/            raw run outputs, outputs/<scenario>/uncontrolled_s<seed>/ (not in git: ~19 GB, shared as a zip)
 figures/            figures/<scenario>/uncontrolled_s1/ = per-run figures; figures/week2/ = 10-seed analysis + summary.csv
