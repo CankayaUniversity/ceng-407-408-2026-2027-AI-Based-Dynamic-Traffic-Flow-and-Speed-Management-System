@@ -7,6 +7,9 @@ METRICS of the corridor with junctions. Reads the raw SUMO files of one run, wri
     od_travel_times.csv   mean travel time / delay per origin-destination pair
     waves.csv             congestion events (waves.py)
     run_summary.json      summary measures
+Category 5 (map version 2) adds
+    trip_timeline.csv     direction x planned departure minute: trips, mean delay
+    and, in run_summary.json, how steady the speed control was (control_measures)
 Pure Python, runs in the Flatpak SUMO Python and in the system Python:
     python3 src/analysis/corridor_metrics.py outputs/3.3/uncontrolled_s1
 """
@@ -45,7 +48,64 @@ def _it(path, tag):
                 el.clear()
 
 
+def control_measures(path, segs, t0):
+    """How the speed control behaved, from control_log.csv (one row per segment and minute):
+        limit_changes          limits changed after the warm-up
+        limit_reversals        a limit that goes up again within 5 min after it went down, or the other way round
+        reduced_limit_segmin   segment-minutes with a limit below the legal one
+        needless_limit_segmin  ... of these, with free traffic (>= 70 km/h) here and in the next two segments
+        first_limit_min        minute of the first lowered limit after the warm-up, per direction"""
+    legal = {s["segment_id"]: s["legal_limit_kmh"] for s in segs}
+    down, way = {s["segment_id"]: s["downstream"] for s in segs}, {s["segment_id"]: s["direction"] for s in segs}
+    t_rows, last, prev = defaultdict(dict), {}, {}
+    with open(path, encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            v = float(r["measured_speed_kmh"]) if r["measured_speed_kmh"] else None
+            t_rows[float(r["sim_time_s"])][r["segment_id"]] = (v, float(r["safe_limit_kmh"]))
+    out = dict(limit_changes=0, limit_reversals=0, reduced_limit_segmin=0, needless_limit_segmin=0)
+    first = {}
+    for t in sorted(t_rows):
+        now = t_rows[t]
+        for k, (v, lim) in now.items():
+            step = lim - last.get(k, legal[k])
+            last[k] = lim
+            if step and t > t0:
+                out["limit_changes"] += 1
+                if k in prev and prev[k][0] * step < 0 and t - prev[k][1] <= 300:
+                    out["limit_reversals"] += 1
+            if step:
+                prev[k] = (step, t)
+            if t <= t0 or lim >= legal[k]:
+                continue
+            out["reduced_limit_segmin"] += 1
+            first.setdefault(way[k], round(t / 60))
+            near = [k, down[k], down.get(down[k])]
+            if all(now[x][0] is None or now[x][0] >= 70 for x in near if x):
+                out["needless_limit_segmin"] += 1
+    for d in sorted(set(way.values())):
+        out[f"first_limit_min_{d}"] = first.get(d)
+    return out
+
+
+def free_times(rdir, net):
+    """{flow id: (free travel time at the legal limits, route length)} from the routes of the run and the network file."""
+    size = {}
+    for _, el in ET.iterparse(net, events=("end",)):
+        if el.tag == "edge" and el.get("function") != "internal":
+            ln = el.find("lane")
+            size[el.get("id")] = (float(ln.get("length")), float(ln.get("speed")))
+        if el.tag in ("edge", "junction", "connection"):
+            el.clear()
+    root = ET.parse(os.path.join(rdir, "demand.rou.xml")).getroot()
+    route = {}
+    for x in root.findall("route"):
+        es = [size[e] for e in x.get("edges").split()]
+        route[x.get("id")] = sum(a / v for a, v in es), sum(a for a, _ in es)
+    return {f.get("id"): route[f.get("route")] for f in root.findall("flow")}
+
+
 def compute(rdir, sc, cor, flows):
+    v2 = cor.get("map_version", 1) >= 2         # Category 5 on; the measures of Categories 3-4 stay exactly as they were
     p = lambda n: os.path.join(rdir, n)
     t0, t1 = sc["time"]["warmup_s"], sc["time"]["warmup_s"] + sc["time"]["measure_s"]
     run_id = sc["code"] + "_" + os.path.basename(rdir)
@@ -80,14 +140,15 @@ def compute(rdir, sc, cor, flows):
 
     # ---- side roads: position of every path edge measured back from the merge
     ins = [r for r in cor["ramps"] if r["kind"] == "in" and not r.get("collector_end")]
-    path_pos, ramp_len = {}, {}
-    tn = {}
+    path_pos, ramp_len, ramp_free_s = {}, {}, {}
+    tn, tv = {}, {}
     net = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "sumo", "network",
                        sc["corridor"] + ".net.xml")
     need = {e for r in ins for e in r["path"]}
     for _, el in ET.iterparse(net, events=("end",)):
         if el.tag == "edge" and el.get("id") in need:
             tn[el.get("id")] = float(el.find("lane").get("length"))
+            tv[el.get("id")] = float(el.find("lane").get("speed"))
         if el.tag in ("edge", "junction", "connection"):
             el.clear()
     for r in ins:
@@ -96,6 +157,7 @@ def compute(rdir, sc, cor, flows):
             path_pos.setdefault(e, []).append((r["id"], d + tn[e]))    # distance of the edge start to the merge
             d += tn[e]
         ramp_len[r["id"]] = d
+        ramp_free_s[r["id"]] = sum(tn[e] / tv[e] for e in r["path"]) if v2 else d / (50 / 3.6)
 
     # ---- snapshots
     cell = defaultdict(lambda: [0, 0.0])
@@ -130,7 +192,7 @@ def compute(rdir, sc, cor, flows):
                     if rid != o:
                         continue
                     dist = start - float(v.get("pos"))
-                    present[rid] += 1
+                    present[rid] += not v2 or t >= t0
                     if s < SLOW:
                         slow_by_ramp[rid].append(dist)
                         if s < 0.3:
@@ -164,6 +226,10 @@ def compute(rdir, sc, cor, flows):
     dem, served, ins_delay = defaultdict(int), defaultdict(int), defaultdict(list)
     od = defaultdict(list)
     loss, waits, durs = [], [], []
+    by_min = defaultdict(lambda: [0, 0.0])
+    # SUMO's timeLoss counts from the limit that is shown at that moment: time lost because the control lowers the limit is
+    # missing from it. Category 5 measures against the legal limits, so runs with and without control are comparable.
+    free, sumo_loss = free_times(rdir, net) if v2 else {}, []
     flow_info = {f["id"]: f for f in flows}
     backlog = defaultdict(int)
     with open(p("events.csv"), encoding="utf-8") as fh:             # did not go where they wanted: not in the OD table
@@ -190,12 +256,23 @@ def compute(rdir, sc, cor, flows):
         served[f["origin"]] += 1
         arr = float(tr.get("arrival"))
         loss.append(float(tr.get("timeLoss")) + dly)
+        if v2:
+            t_free, m = free[f["id"]]
+            sumo_loss.append(loss[-1])
+            loss[-1] = float(tr.get("duration")) + dly - t_free * min(1.0, float(tr.get("routeLength")) / m)
+        b = by_min[(int(planned // 60), f["direction"])]
+        b[0] += 1
+        b[1] += loss[-1]
         if arr >= 0:
             durs.append(float(tr.get("duration")))
             if tr.get("id") in missed_set:
                 continue
             od[(f["direction"], f["origin"], f["dest"], f["via"])].append(
-                (float(tr.get("duration")) + dly, float(tr.get("timeLoss")) + dly, float(tr.get("routeLength"))))
+                (float(tr.get("duration")) + dly, loss[-1], float(tr.get("routeLength"))))
+
+    if v2:
+        _rows(p("trip_timeline.csv"), [{"minute": m, "direction": d, "trips": n, "mean_delay_s": round(x / n, 1)}
+                                       for (m, d), (n, x) in sorted(by_min.items())])
 
     rt = []
     info = {r["id"]: r for r in ins}
@@ -214,12 +291,12 @@ def compute(rdir, sc, cor, flows):
         n_all = max(1, sum(1 for _ in ins_delay[rid]))
         mine = [x for x in rt if x["ramp"] == rid and x["sim_time_s"] >= t0]
         q_h = dem[rid] / (t1 - t0) * 3600
-        mean_ramp_s = present[rid] * sc["measurement"]["interval_s"] / max(1, served[rid] * t1 / (t1 - t0))
+        mean_ramp_s = present[rid] * sc["measurement"]["interval_s"] / max(1, served[rid] * (1 if v2 else t1 / (t1 - t0)))
         rr.append({"ramp": rid, "direction": r["direction"], "area": r["area"], "km": r["km"], "lanes": r["lanes"],
                    "merge": r["merge"], "demand_veh_h": round(q_h), "entered_veh_h": round(served[rid] / (t1 - t0) * 3600),
                    "served_share": round(served[rid] / n_all, 3) if dem[rid] else None,
                    "mean_ramp_time_s": round(mean_ramp_s, 1),
-                   "mean_ramp_delay_s": round(max(0, mean_ramp_s - ramp_len[rid] / (50 / 3.6)), 1),
+                   "mean_ramp_delay_s": round(max(0, mean_ramp_s - ramp_free_s[rid]), 1),
                    "mean_wait_outside_map_s": round(sum(ins_delay[rid]) / n_all, 1),
                    "max_queue_m": max((x["queue_m"] for x in mine), default=0), "storage_m": round(ramp_len[rid]),
                    "longest_stop_s": longest[rid]})
@@ -248,6 +325,7 @@ def compute(rdir, sc, cor, flows):
             w.writerows(ev)
 
     win = [r for r in rows if t0 < r["sim_time_s"] <= t1]
+    seg_km = {x["segment_id"]: x["length_m"] / 1000 for x in segs}
     s = {"run_id": run_id, "scenario": sc["code"], "vehicles": sum(dem.values()),
          "served_share": round(sum(served.values()) / max(1, sum(dem.values())), 4),
          "mean_delay_s": round(sum(loss) / max(1, len(loss)), 1),
@@ -261,7 +339,7 @@ def compute(rdir, sc, cor, flows):
         s[f"mean_speed_{d}_kmh"] = round(sum(r["vehicles"] * r["mean_speed_kmh"] for r in w) / vh, 1)
         s[f"jam_share_{d}"] = round(sum(r["mean_speed_kmh"] < JAM_KMH for r in w) / max(1, len(w)), 4)
         s[f"max_jam_km_{d}"], s[f"mean_jam_km_{d}"] = (round(x, 2) for x in grid_stats[d])
-        s[f"vkt_{d}"] = round(sum(r["flow_veh_h"] * 10 / 3600 * 0.5 for r in w))
+        s[f"vkt_{d}"] = round(sum(r["flow_veh_h"] * 10 / 3600 * (seg_km[r["segment_id"]] if v2 else 0.5) for r in w))
         thr = [x for k, v in od.items() if k[0] == d and k[1] == f"{d}_main" and k[2] == "end" and k[3] == "" for x in v]
         s[f"through_time_{d}_min"] = round(sum(x[0] for x in thr) / len(thr) / 60, 2) if thr else None
         s[f"through_trips_{d}"] = len(thr)
@@ -290,6 +368,9 @@ def compute(rdir, sc, cor, flows):
         if m is not None and m.get("value") not in (None, "NA") and float(m.get("value")) < 1.5:
             ttc += 1
     s["near_misses"] = ttc
+    if v2:
+        s["sumo_time_loss_s"] = round(sum(sumo_loss) / max(1, len(sumo_loss)), 1)
+        s.update(control_measures(p("control_log.csv"), segs, t0))
     with open(p("run_summary.json"), "w") as f:
         json.dump(s, f, indent=2, ensure_ascii=False)
     keys = ("served_share", "mean_delay_s", "speed_east_kmh", "speed_west_kmh", "max_jam_km_east", "max_jam_km_west",
@@ -306,6 +387,6 @@ if __name__ == "__main__":
     import corridor_demand
     for d in sys.argv[1:]:
         m = json.load(open(os.path.join(d, "manifest.json")))["scenario"]
-        c = json.load(open(os.path.join(root, "sumo", "network", m["corridor"] + ".json")))
+        c = json.load(open(os.path.join(root, "sumo", "network", m["corridor"] + ".json"), encoding="utf-8"))
         corridor_demand.prepare(c)
         compute(d, m, c, json.load(open(os.path.join(d, "flows.json"))))

@@ -63,8 +63,8 @@ def rl_loop():
     ax.set_xlim(0, 14)
     ax.set_ylim(0, 5.2)
     ax.axis("off")
-    box(ax, 3.0, 2.6, 4.2, 2.6, "Ortam: corridor_sim.py", "reset(senaryo, tohum)\nstep(sınırlar) → 60 sn SUMO\n\nhazır senaryolar: 1.x – 4.x\n"
-        "+ ileride 5–10. kategoriler", DONE)
+    box(ax, 3.0, 2.6, 4.2, 2.6, "Ortam: corridor_sim.py", "reset(senaryo, tohum)\nstep(sınırlar) → 60 sn SUMO\n\nhazır senaryolar: 1.x – 5.x\n"
+        "+ ileride 6–10. kategoriler", DONE)
     box(ax, 11.0, 2.6, 4.2, 2.6, "Ajanlar: 36 segment", "eğitim merkezi (CTDE, ör. MAPPO)\nuygulama yerel: her ajan\n"
         "kendi + komşu gözlemine bakar\n\naksiyon: {50, 60, 70, 82} km/sa", NEXT)
     arrow(ax, (5.15, 3.5), (8.85, 3.5), "", rad=-0.25)
@@ -80,8 +80,8 @@ def rl_loop():
 
 def roadmap():
     rows = [("Kat. 1 ana yol, normal trafik", 0, 1, DONE), ("Kat. 2 kazalar", 1, 2, DONE), ("Kat. 3 kavşaklar, yan yollar", 2, 3, DONE),
-            ("Kat. 4 rampalar, şerit daralması", 3, 4, DONE), ("Hafta 1–4 revizyonu (motosiklet, durak, ışık …)", 4, 5.5, NEXT),
-            ("Kat. 5 saate göre değişen talep", 5, 6, NEXT), ("Kat. 6 ağır taşıt, yağmur", 6, 7, NEXT),
+            ("Kat. 4 rampalar, şerit daralması", 3, 4, DONE), ("Hafta 1–4 revizyonu (motosiklet, durak, ışık …)", 6, 7.5, NEXT),
+            ("Kat. 5 saate göre değişen talep", 5, 6, DONE), ("Kat. 6 ağır taşıt, yağmur", 6, 7, NEXT),
             ("Kat. 7 sensör arızası, gecikme", 7, 8, NEXT), ("Kat. 8 birleşik olaylar", 8, 9, NEXT),
             ("Kat. 9 hız kontrolü varyantları (18)", 9, 11, NEXT), ("Kat. 10 araç çeşitliliği (18)", 11, 13, NEXT),
             ("Dashboard: yeni veri biçimi + demo", 4, 7, GREY), ("ANN / GNN tahmin modeli", 5, 10, GREY), ("MARL ortamı ve eğitim", 7, 14, GREY),
@@ -90,8 +90,8 @@ def roadmap():
     for i, (l, a, b, c) in enumerate(rows):
         ax.barh(i, b - a, left=a, height=0.62, color=c, alpha=0.85 if c != GREY else 1, lw=0)
         ax.text(-0.3, i, l, ha="right", va="center", fontsize=9)
-    ax.axvline(4, color=INK, lw=1.2, ls=(0, (3, 3)))
-    ax.text(4.05, -0.9, "bugün", fontsize=9, fontweight="bold")
+    ax.axvline(6, color=INK, lw=1.2, ls=(0, (3, 3)))
+    ax.text(6.05, -0.9, "bugün", fontsize=9, fontweight="bold")
     ax.set_ylim(len(rows) - 0.4, -1.2)
     ax.set_xlim(-7.2, 15.2)
     ax.set_xticks(range(0, 16), [str(i + 1) for i in range(16)], fontsize=8.5)

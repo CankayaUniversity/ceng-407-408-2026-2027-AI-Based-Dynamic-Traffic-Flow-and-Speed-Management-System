@@ -1,0 +1,58 @@
+{
+  "code": "5.1_even",
+  "name": "5.1 spread evenly over the time",
+  "purpose": "Twin of 5.1: the same number of vehicles spread evenly over the time.",
+  "category": 5,
+  "category_name": "Demand that changes over time",
+  "corridor": "corridor_v2",
+  "network": {
+    "lanes": 4
+  },
+  "demand_levels_veh_h": {
+    "low": 2100,
+    "medium": 4000,
+    "medium_high": 5000,
+    "high": 5900
+  },
+  "demand": {
+    "east": "high",
+    "west": "high"
+  },
+  "side_demand": {
+    "east": "high",
+    "west": "high"
+  },
+  "main_entry_share": {
+    "east": 1.0,
+    "west": 1.0
+  },
+  "end_flow": {
+    "east": 1.3,
+    "west": 1.3
+  },
+  "demand_curve": {
+    "east": [
+      [
+        0,
+        0.7137
+      ]
+    ],
+    "west": [
+      [
+        0,
+        0.7137
+      ]
+    ]
+  },
+  "drivers": "mixed",
+  "events": [],
+  "filtering": {
+    "enabled": true,
+    "below_kmh": 40,
+    "extra_kmh": 15
+  },
+  "time": {
+    "warmup_s": 900,
+    "measure_s": 5400
+  }
+}

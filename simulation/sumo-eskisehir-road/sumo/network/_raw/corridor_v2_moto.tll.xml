@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2026-12-26T02:35:40.462606+03:00 by Eclipse SUMO netconvert 1.28.0
+<netconvertConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
+
+    <input>
+        <sumo-net-file value="sumo/network/corridor_v2.net.xml"/>
+    </input>
+
+    <output>
+        <plain-output-prefix value="sumo/network/_raw/corridor_v2_moto"/>
+    </output>
+
+    <processing>
+        <geometry.min-radius.fix.railways value="false"/>
+        <geometry.avoid-overlap value="false"/>
+        <geometry.max-grade.fix value="false"/>
+        <offset.disable-normalization value="true"/>
+    </processing>
+
+    <junctions>
+        <no-turnarounds value="true"/>
+        <junctions.limit-turn-speed value="-1.00"/>
+    </junctions>
+
+    <report>
+        <no-warnings value="true"/>
+    </report>
+
+</netconvertConfiguration>
+-->
+
+<tlLogics version="1.20" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/tllogic_file.xsd">
+    <tlLogic id="tl_1" type="actuated" programID="0" offset="0">
+        <phase duration="42" state="GGGrr" minDur="5" maxDur="50"/>
+        <phase duration="3"  state="yyyrr"/>
+        <phase duration="42" state="rrrGG" minDur="5" maxDur="50"/>
+        <phase duration="3"  state="rrryy"/>
+    </tlLogic>
+    <tlLogic id="tl_2" type="actuated" programID="0" offset="0">
+        <phase duration="41" state="GGrrr" minDur="7" maxDur="50"/>
+        <phase duration="4"  state="yyrrr"/>
+        <phase duration="41" state="rrGGG" minDur="5" maxDur="50"/>
+        <phase duration="4"  state="rryyy"/>
+    </tlLogic>
+    <tlLogic id="tl_3" type="actuated" programID="0" offset="0">
+        <phase duration="42" state="GGrrr" minDur="5" maxDur="50"/>
+        <phase duration="3"  state="yyrrr"/>
+        <phase duration="42" state="rrGGG" minDur="5" maxDur="50"/>
+        <phase duration="3"  state="rryyy"/>
+    </tlLogic>
+    <tlLogic id="tl_4" type="actuated" programID="0" offset="0">
+        <phase duration="41" state="GGrrr" minDur="7" maxDur="50"/>
+        <phase duration="4"  state="yyrrr"/>
+        <phase duration="41" state="rrGGG" minDur="5" maxDur="50"/>
+        <phase duration="4"  state="rryyy"/>
+    </tlLogic>
+
+    <connection from="sogutozu_1.1" to="sogutozu_4.3" fromLane="0" toLane="0" tl="tl_3" linkIndex="0"/>
+    <connection from="sogutozu_1.1" to="sogutozu_1.2" fromLane="0" toLane="0" tl="tl_3" linkIndex="1"/>
+    <connection from="sogutozu_1.2" to="sogutozu_1.3" fromLane="0" toLane="0" tl="tl_1" linkIndex="3"/>
+    <connection from="sogutozu_1.2" to="sogutozu_2.2" fromLane="0" toLane="1" tl="tl_1" linkIndex="4"/>
+    <connection from="sogutozu_2.1" to="sogutozu_1.3" fromLane="0" toLane="0" tl="tl_1" linkIndex="0"/>
+    <connection from="sogutozu_2.1" to="sogutozu_2.2" fromLane="0" toLane="0" tl="tl_1" linkIndex="1"/>
+    <connection from="sogutozu_2.1" to="sogutozu_2.2" fromLane="1" toLane="1" tl="tl_1" linkIndex="2"/>
+    <connection from="sogutozu_2.2" to="sogutozu_2.3" fromLane="0" toLane="0" tl="tl_2" linkIndex="2"/>
+    <connection from="sogutozu_2.2" to="sogutozu_2.3" fromLane="1" toLane="1" tl="tl_2" linkIndex="3"/>
+    <connection from="sogutozu_2.2" to="sogutozu_3.2" fromLane="1" toLane="0" tl="tl_2" linkIndex="4"/>
+    <connection from="sogutozu_3.1" to="sogutozu_2.3" fromLane="0" toLane="0" tl="tl_2" linkIndex="0"/>
+    <connection from="sogutozu_3.1" to="sogutozu_3.2" fromLane="0" toLane="0" tl="tl_2" linkIndex="1"/>
+    <connection from="sogutozu_3.2" to="sogutozu_3.3" fromLane="0" toLane="0" tl="tl_4" linkIndex="0"/>
+    <connection from="sogutozu_3.2" to="sogutozu_4.2" fromLane="0" toLane="1" tl="tl_4" linkIndex="1"/>
+    <connection from="sogutozu_4.1" to="sogutozu_3.3" fromLane="0" toLane="0" tl="tl_4" linkIndex="2"/>
+    <connection from="sogutozu_4.1" to="sogutozu_4.2" fromLane="0" toLane="0" tl="tl_4" linkIndex="3"/>
+    <connection from="sogutozu_4.1" to="sogutozu_4.2" fromLane="1" toLane="1" tl="tl_4" linkIndex="4"/>
+    <connection from="sogutozu_4.2" to="sogutozu_4.3" fromLane="0" toLane="0" tl="tl_3" linkIndex="2"/>
+    <connection from="sogutozu_4.2" to="sogutozu_4.3" fromLane="1" toLane="1" tl="tl_3" linkIndex="3"/>
+    <connection from="sogutozu_4.2" to="sogutozu_1.2" fromLane="1" toLane="0" tl="tl_3" linkIndex="4"/>
+</tlLogics>

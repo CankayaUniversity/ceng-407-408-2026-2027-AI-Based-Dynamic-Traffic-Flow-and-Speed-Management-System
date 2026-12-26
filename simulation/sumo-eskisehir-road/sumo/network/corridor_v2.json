@@ -1,0 +1,2140 @@
+{
+  "network": "corridor_v2",
+  "map_version": 2,
+  "main_feed": {
+    "east": [],
+    "west": []
+  },
+  "main_edges": {
+    "east": [
+      "east_01",
+      "east_02",
+      "east_03",
+      "east_04",
+      "east_05",
+      "east_06",
+      "east_07",
+      "east_08",
+      "east_09",
+      "east_10",
+      "east_11",
+      "east_12",
+      "east_13",
+      "east_14",
+      "east_15",
+      "east_16",
+      "east_17",
+      "east_18",
+      "east_19",
+      "east_20",
+      "east_21",
+      "east_22",
+      "east_23",
+      "east_24",
+      "east_25",
+      "east_26",
+      "east_27",
+      "east_28",
+      "east_29",
+      "east_30",
+      "east_31",
+      "east_32",
+      "east_33",
+      "east_34",
+      "east_35",
+      "east_36",
+      "east_37",
+      "east_38",
+      "east_39",
+      "east_40",
+      "east_41",
+      "east_42",
+      "east_43",
+      "east_44",
+      "east_45"
+    ],
+    "west": [
+      "west_01",
+      "west_02",
+      "west_03",
+      "west_04",
+      "west_05",
+      "west_06",
+      "west_07",
+      "west_08",
+      "west_09",
+      "west_10",
+      "west_11",
+      "west_12",
+      "west_13",
+      "west_14",
+      "west_15",
+      "west_16",
+      "west_17",
+      "west_18",
+      "west_19",
+      "west_20",
+      "west_21",
+      "west_22",
+      "west_23",
+      "west_24",
+      "west_25",
+      "west_26",
+      "west_27",
+      "west_28",
+      "west_29",
+      "west_30",
+      "west_31",
+      "west_32",
+      "west_33",
+      "west_34",
+      "west_35",
+      "west_36",
+      "west_37",
+      "west_38",
+      "west_39",
+      "west_40",
+      "west_41",
+      "west_42",
+      "west_43",
+      "west_44",
+      "west_45",
+      "west_46"
+    ]
+  },
+  "segments": [
+    {
+      "segment_id": "east_S01",
+      "direction": "east",
+      "index": 1,
+      "start_m": 0.0,
+      "edges": [
+        "east_01"
+      ],
+      "edge_start_m": [
+        0.0
+      ],
+      "edge_len_m": [
+        500.0
+      ],
+      "end_m": 500.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": null,
+      "downstream": "east_S02",
+      "lanes": [
+        4
+      ]
+    },
+    {
+      "segment_id": "east_S02",
+      "direction": "east",
+      "index": 2,
+      "start_m": 500.0,
+      "edges": [
+        "east_02"
+      ],
+      "edge_start_m": [
+        500.0
+      ],
+      "edge_len_m": [
+        523.1
+      ],
+      "end_m": 1023.1,
+      "length_m": 523.1,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S01",
+      "downstream": "east_S03",
+      "lanes": [
+        4
+      ]
+    },
+    {
+      "segment_id": "east_S03",
+      "direction": "east",
+      "index": 3,
+      "start_m": 1023.1,
+      "edges": [
+        "east_03",
+        "east_04",
+        "east_05"
+      ],
+      "edge_start_m": [
+        1023.1,
+        1215.3,
+        1362.1
+      ],
+      "edge_len_m": [
+        192.3,
+        146.8,
+        137.9
+      ],
+      "end_m": 1500.0,
+      "length_m": 476.9,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S02",
+      "downstream": "east_S04",
+      "lanes": [
+        5,
+        4,
+        5
+      ]
+    },
+    {
+      "segment_id": "east_S04",
+      "direction": "east",
+      "index": 4,
+      "start_m": 1500.0,
+      "edges": [
+        "east_06",
+        "east_07"
+      ],
+      "edge_start_m": [
+        1500.0,
+        1562.1
+      ],
+      "edge_len_m": [
+        62.1,
+        437.9
+      ],
+      "end_m": 2000.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S03",
+      "downstream": "east_S05",
+      "lanes": [
+        5,
+        4
+      ]
+    },
+    {
+      "segment_id": "east_S05",
+      "direction": "east",
+      "index": 5,
+      "start_m": 2000.0,
+      "edges": [
+        "east_08"
+      ],
+      "edge_start_m": [
+        2000.0
+      ],
+      "edge_len_m": [
+        500.0
+      ],
+      "end_m": 2500.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S04",
+      "downstream": "east_S06",
+      "lanes": [
+        4
+      ]
+    },
+    {
+      "segment_id": "east_S06",
+      "direction": "east",
+      "index": 6,
+      "start_m": 2500.0,
+      "edges": [
+        "east_09",
+        "east_10",
+        "east_11",
+        "east_12"
+      ],
+      "edge_start_m": [
+        2500.0,
+        2657.0,
+        2807.5,
+        2958.1
+      ],
+      "edge_len_m": [
+        157.0,
+        150.4,
+        150.6,
+        41.9
+      ],
+      "end_m": 3000.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S05",
+      "downstream": "east_S07",
+      "lanes": [
+        4,
+        4,
+        5,
+        4
+      ]
+    },
+    {
+      "segment_id": "east_S07",
+      "direction": "east",
+      "index": 7,
+      "start_m": 3000.0,
+      "edges": [
+        "east_13",
+        "east_14",
+        "east_15"
+      ],
+      "edge_start_m": [
+        3000.0,
+        3091.0,
+        3291.0
+      ],
+      "edge_len_m": [
+        91.0,
+        200.0,
+        209.0
+      ],
+      "end_m": 3500.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S06",
+      "downstream": "east_S08",
+      "lanes": [
+        4,
+        5,
+        4
+      ]
+    },
+    {
+      "segment_id": "east_S08",
+      "direction": "east",
+      "index": 8,
+      "start_m": 3500.0,
+      "edges": [
+        "east_16"
+      ],
+      "edge_start_m": [
+        3500.0
+      ],
+      "edge_len_m": [
+        500.0
+      ],
+      "end_m": 4000.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S07",
+      "downstream": "east_S09",
+      "lanes": [
+        4
+      ]
+    },
+    {
+      "segment_id": "east_S09",
+      "direction": "east",
+      "index": 9,
+      "start_m": 4000.0,
+      "edges": [
+        "east_17"
+      ],
+      "edge_start_m": [
+        4000.0
+      ],
+      "edge_len_m": [
+        519.4
+      ],
+      "end_m": 4519.4,
+      "length_m": 519.4,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S08",
+      "downstream": "east_S10",
+      "lanes": [
+        4
+      ]
+    },
+    {
+      "segment_id": "east_S10",
+      "direction": "east",
+      "index": 10,
+      "start_m": 4519.4,
+      "edges": [
+        "east_18",
+        "east_19"
+      ],
+      "edge_start_m": [
+        4519.4,
+        4941.7
+      ],
+      "edge_len_m": [
+        422.2,
+        58.3
+      ],
+      "end_m": 5000.0,
+      "length_m": 480.6,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S09",
+      "downstream": "east_S11",
+      "lanes": [
+        4,
+        5
+      ]
+    },
+    {
+      "segment_id": "east_S11",
+      "direction": "east",
+      "index": 11,
+      "start_m": 5000.0,
+      "edges": [
+        "east_20",
+        "east_21"
+      ],
+      "edge_start_m": [
+        5000.0,
+        5141.7
+      ],
+      "edge_len_m": [
+        141.7,
+        358.3
+      ],
+      "end_m": 5500.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S10",
+      "downstream": "east_S12",
+      "lanes": [
+        5,
+        4
+      ]
+    },
+    {
+      "segment_id": "east_S12",
+      "direction": "east",
+      "index": 12,
+      "start_m": 5500.0,
+      "edges": [
+        "east_22",
+        "east_23",
+        "east_24",
+        "east_25"
+      ],
+      "edge_start_m": [
+        5500.0,
+        5543.1,
+        5725.5,
+        5927.7
+      ],
+      "edge_len_m": [
+        43.1,
+        182.4,
+        202.2,
+        72.3
+      ],
+      "end_m": 6000.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S11",
+      "downstream": "east_S13",
+      "lanes": [
+        4,
+        4,
+        4,
+        5
+      ]
+    },
+    {
+      "segment_id": "east_S13",
+      "direction": "east",
+      "index": 13,
+      "start_m": 6000.0,
+      "edges": [
+        "east_26",
+        "east_27"
+      ],
+      "edge_start_m": [
+        6000.0,
+        6127.7
+      ],
+      "edge_len_m": [
+        127.7,
+        372.3
+      ],
+      "end_m": 6500.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S12",
+      "downstream": "east_S14",
+      "lanes": [
+        5,
+        4
+      ]
+    },
+    {
+      "segment_id": "east_S14",
+      "direction": "east",
+      "index": 14,
+      "start_m": 6500.0,
+      "edges": [
+        "east_28"
+      ],
+      "edge_start_m": [
+        6500.0
+      ],
+      "edge_len_m": [
+        500.0
+      ],
+      "end_m": 7000.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S13",
+      "downstream": "east_S15",
+      "lanes": [
+        4
+      ]
+    },
+    {
+      "segment_id": "east_S15",
+      "direction": "east",
+      "index": 15,
+      "start_m": 7000.0,
+      "edges": [
+        "east_29",
+        "east_30"
+      ],
+      "edge_start_m": [
+        7000.0,
+        7385.8
+      ],
+      "edge_len_m": [
+        385.8,
+        114.2
+      ],
+      "end_m": 7500.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S14",
+      "downstream": "east_S16",
+      "lanes": [
+        4,
+        4
+      ]
+    },
+    {
+      "segment_id": "east_S16",
+      "direction": "east",
+      "index": 16,
+      "start_m": 7500.0,
+      "edges": [
+        "east_31",
+        "east_32",
+        "east_33",
+        "east_34"
+      ],
+      "edge_start_m": [
+        7500.0,
+        7549.0,
+        7692.3,
+        7892.3
+      ],
+      "edge_len_m": [
+        49.0,
+        143.3,
+        200.0,
+        107.7
+      ],
+      "end_m": 8000.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S15",
+      "downstream": "east_S17",
+      "lanes": [
+        4,
+        4,
+        5,
+        4
+      ]
+    },
+    {
+      "segment_id": "east_S17",
+      "direction": "east",
+      "index": 17,
+      "start_m": 8000.0,
+      "edges": [
+        "east_35"
+      ],
+      "edge_start_m": [
+        8000.0
+      ],
+      "edge_len_m": [
+        500.0
+      ],
+      "end_m": 8500.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S16",
+      "downstream": "east_S18",
+      "lanes": [
+        4
+      ]
+    },
+    {
+      "segment_id": "east_S18",
+      "direction": "east",
+      "index": 18,
+      "start_m": 8500.0,
+      "edges": [
+        "east_36",
+        "east_37"
+      ],
+      "edge_start_m": [
+        8500.0,
+        8633.9
+      ],
+      "edge_len_m": [
+        133.9,
+        366.1
+      ],
+      "end_m": 9000.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S17",
+      "downstream": "east_S19",
+      "lanes": [
+        4,
+        4
+      ]
+    },
+    {
+      "segment_id": "east_S19",
+      "direction": "east",
+      "index": 19,
+      "start_m": 9000.0,
+      "edges": [
+        "east_38",
+        "east_39"
+      ],
+      "edge_start_m": [
+        9000.0,
+        9290.3
+      ],
+      "edge_len_m": [
+        290.3,
+        200.0
+      ],
+      "end_m": 9490.3,
+      "length_m": 490.3,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S18",
+      "downstream": "east_S20",
+      "lanes": [
+        4,
+        5
+      ]
+    },
+    {
+      "segment_id": "east_S20",
+      "direction": "east",
+      "index": 20,
+      "start_m": 9490.3,
+      "edges": [
+        "east_40",
+        "east_41",
+        "east_42"
+      ],
+      "edge_start_m": [
+        9490.3,
+        9724.6,
+        9927.0
+      ],
+      "edge_len_m": [
+        234.3,
+        202.4,
+        73.0
+      ],
+      "end_m": 10000.0,
+      "length_m": 509.7,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S19",
+      "downstream": "east_S21",
+      "lanes": [
+        4,
+        4,
+        5
+      ]
+    },
+    {
+      "segment_id": "east_S21",
+      "direction": "east",
+      "index": 21,
+      "start_m": 10000.0,
+      "edges": [
+        "east_43",
+        "east_44",
+        "east_45"
+      ],
+      "edge_start_m": [
+        10000.0,
+        10064.1,
+        10237.2
+      ],
+      "edge_len_m": [
+        64.1,
+        173.0,
+        90.4
+      ],
+      "end_m": 10327.5,
+      "length_m": 327.5,
+      "legal_limit_kmh": 82,
+      "upstream": "east_S20",
+      "downstream": null,
+      "lanes": [
+        5,
+        4,
+        5
+      ]
+    },
+    {
+      "segment_id": "west_S01",
+      "direction": "west",
+      "index": 1,
+      "start_m": 0.0,
+      "edges": [
+        "west_01",
+        "west_02",
+        "west_03",
+        "west_04"
+      ],
+      "edge_start_m": [
+        0.0,
+        102.3,
+        263.8,
+        383.7
+      ],
+      "edge_len_m": [
+        102.3,
+        161.5,
+        120.0,
+        116.3
+      ],
+      "end_m": 500.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": null,
+      "downstream": "west_S02",
+      "lanes": [
+        4,
+        4,
+        5,
+        4
+      ]
+    },
+    {
+      "segment_id": "west_S02",
+      "direction": "west",
+      "index": 2,
+      "start_m": 500.0,
+      "edges": [
+        "west_05",
+        "west_06",
+        "west_07"
+      ],
+      "edge_start_m": [
+        500.0,
+        736.2,
+        929.6
+      ],
+      "edge_len_m": [
+        236.2,
+        193.4,
+        70.4
+      ],
+      "end_m": 1000.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S01",
+      "downstream": "west_S03",
+      "lanes": [
+        4,
+        5,
+        4
+      ]
+    },
+    {
+      "segment_id": "west_S03",
+      "direction": "west",
+      "index": 3,
+      "start_m": 1000.0,
+      "edges": [
+        "west_08"
+      ],
+      "edge_start_m": [
+        1000.0
+      ],
+      "edge_len_m": [
+        500.0
+      ],
+      "end_m": 1500.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S02",
+      "downstream": "west_S04",
+      "lanes": [
+        4
+      ]
+    },
+    {
+      "segment_id": "west_S04",
+      "direction": "west",
+      "index": 4,
+      "start_m": 1500.0,
+      "edges": [
+        "west_09",
+        "west_10",
+        "west_11"
+      ],
+      "edge_start_m": [
+        1500.0,
+        1584.9,
+        1784.9
+      ],
+      "edge_len_m": [
+        84.9,
+        200.0,
+        215.1
+      ],
+      "end_m": 2000.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S03",
+      "downstream": "west_S05",
+      "lanes": [
+        4,
+        5,
+        4
+      ]
+    },
+    {
+      "segment_id": "west_S05",
+      "direction": "west",
+      "index": 5,
+      "start_m": 2000.0,
+      "edges": [
+        "west_12"
+      ],
+      "edge_start_m": [
+        2000.0
+      ],
+      "edge_len_m": [
+        500.0
+      ],
+      "end_m": 2500.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S04",
+      "downstream": "west_S06",
+      "lanes": [
+        4
+      ]
+    },
+    {
+      "segment_id": "west_S06",
+      "direction": "west",
+      "index": 6,
+      "start_m": 2500.0,
+      "edges": [
+        "west_13",
+        "west_14",
+        "west_15",
+        "west_16",
+        "west_17"
+      ],
+      "edge_start_m": [
+        2500.0,
+        2549.0,
+        2735.1,
+        2831.2,
+        2947.1
+      ],
+      "edge_len_m": [
+        49.0,
+        186.0,
+        96.1,
+        116.0,
+        52.9
+      ],
+      "end_m": 3000.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S05",
+      "downstream": "west_S07",
+      "lanes": [
+        4,
+        4,
+        5,
+        4,
+        5
+      ]
+    },
+    {
+      "segment_id": "west_S07",
+      "direction": "west",
+      "index": 7,
+      "start_m": 3000.0,
+      "edges": [
+        "west_18",
+        "west_19"
+      ],
+      "edge_start_m": [
+        3000.0,
+        3147.1
+      ],
+      "edge_len_m": [
+        147.1,
+        352.9
+      ],
+      "end_m": 3500.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S06",
+      "downstream": "west_S08",
+      "lanes": [
+        5,
+        4
+      ]
+    },
+    {
+      "segment_id": "west_S08",
+      "direction": "west",
+      "index": 8,
+      "start_m": 3500.0,
+      "edges": [
+        "west_20"
+      ],
+      "edge_start_m": [
+        3500.0
+      ],
+      "edge_len_m": [
+        500.0
+      ],
+      "end_m": 4000.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S07",
+      "downstream": "west_S09",
+      "lanes": [
+        4
+      ]
+    },
+    {
+      "segment_id": "west_S09",
+      "direction": "west",
+      "index": 9,
+      "start_m": 4000.0,
+      "edges": [
+        "west_21",
+        "west_22"
+      ],
+      "edge_start_m": [
+        4000.0,
+        4356.9
+      ],
+      "edge_len_m": [
+        356.9,
+        143.1
+      ],
+      "end_m": 4500.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S08",
+      "downstream": "west_S10",
+      "lanes": [
+        4,
+        4
+      ]
+    },
+    {
+      "segment_id": "west_S10",
+      "direction": "west",
+      "index": 10,
+      "start_m": 4500.0,
+      "edges": [
+        "west_23",
+        "west_24",
+        "west_25"
+      ],
+      "edge_start_m": [
+        4500.0,
+        4629.5,
+        4829.5
+      ],
+      "edge_len_m": [
+        129.5,
+        200.0,
+        170.5
+      ],
+      "end_m": 5000.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S09",
+      "downstream": "west_S11",
+      "lanes": [
+        4,
+        5,
+        4
+      ]
+    },
+    {
+      "segment_id": "west_S11",
+      "direction": "west",
+      "index": 11,
+      "start_m": 5000.0,
+      "edges": [
+        "west_26",
+        "west_27"
+      ],
+      "edge_start_m": [
+        5000.0,
+        5191.1
+      ],
+      "edge_len_m": [
+        191.1,
+        308.9
+      ],
+      "end_m": 5500.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S10",
+      "downstream": "west_S12",
+      "lanes": [
+        4,
+        4
+      ]
+    },
+    {
+      "segment_id": "west_S12",
+      "direction": "west",
+      "index": 12,
+      "start_m": 5500.0,
+      "edges": [
+        "west_28"
+      ],
+      "edge_start_m": [
+        5500.0
+      ],
+      "edge_len_m": [
+        500.0
+      ],
+      "end_m": 6000.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S11",
+      "downstream": "west_S13",
+      "lanes": [
+        4
+      ]
+    },
+    {
+      "segment_id": "west_S13",
+      "direction": "west",
+      "index": 13,
+      "start_m": 6000.0,
+      "edges": [
+        "west_29"
+      ],
+      "edge_start_m": [
+        6000.0
+      ],
+      "edge_len_m": [
+        500.0
+      ],
+      "end_m": 6500.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S12",
+      "downstream": "west_S14",
+      "lanes": [
+        4
+      ]
+    },
+    {
+      "segment_id": "west_S14",
+      "direction": "west",
+      "index": 14,
+      "start_m": 6500.0,
+      "edges": [
+        "west_30"
+      ],
+      "edge_start_m": [
+        6500.0
+      ],
+      "edge_len_m": [
+        500.0
+      ],
+      "end_m": 7000.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S13",
+      "downstream": "west_S15",
+      "lanes": [
+        4
+      ]
+    },
+    {
+      "segment_id": "west_S15",
+      "direction": "west",
+      "index": 15,
+      "start_m": 7000.0,
+      "edges": [
+        "west_31",
+        "west_32",
+        "west_33"
+      ],
+      "edge_start_m": [
+        7000.0,
+        7160.4,
+        7373.7
+      ],
+      "edge_len_m": [
+        160.4,
+        213.3,
+        120.0
+      ],
+      "end_m": 7493.8,
+      "length_m": 493.8,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S14",
+      "downstream": "west_S16",
+      "lanes": [
+        4,
+        4,
+        5
+      ]
+    },
+    {
+      "segment_id": "west_S16",
+      "direction": "west",
+      "index": 16,
+      "start_m": 7493.8,
+      "edges": [
+        "west_34",
+        "west_35",
+        "west_36"
+      ],
+      "edge_start_m": [
+        7493.8,
+        7618.3,
+        7818.3
+      ],
+      "edge_len_m": [
+        124.5,
+        200.0,
+        181.7
+      ],
+      "end_m": 8000.0,
+      "length_m": 506.2,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S15",
+      "downstream": "west_S17",
+      "lanes": [
+        4,
+        5,
+        4
+      ]
+    },
+    {
+      "segment_id": "west_S17",
+      "direction": "west",
+      "index": 17,
+      "start_m": 8000.0,
+      "edges": [
+        "west_37"
+      ],
+      "edge_start_m": [
+        8000.0
+      ],
+      "edge_len_m": [
+        500.0
+      ],
+      "end_m": 8500.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S16",
+      "downstream": "west_S18",
+      "lanes": [
+        4
+      ]
+    },
+    {
+      "segment_id": "west_S18",
+      "direction": "west",
+      "index": 18,
+      "start_m": 8500.0,
+      "edges": [
+        "west_38",
+        "west_39"
+      ],
+      "edge_start_m": [
+        8500.0,
+        8937.0
+      ],
+      "edge_len_m": [
+        437.0,
+        63.0
+      ],
+      "end_m": 9000.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S17",
+      "downstream": "west_S19",
+      "lanes": [
+        4,
+        4
+      ]
+    },
+    {
+      "segment_id": "west_S19",
+      "direction": "west",
+      "index": 19,
+      "start_m": 9000.0,
+      "edges": [
+        "west_40",
+        "west_41",
+        "west_42",
+        "west_43"
+      ],
+      "edge_start_m": [
+        9000.0,
+        9125.8,
+        9290.7,
+        9469.5
+      ],
+      "edge_len_m": [
+        125.8,
+        164.9,
+        178.8,
+        30.5
+      ],
+      "end_m": 9500.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S18",
+      "downstream": "west_S20",
+      "lanes": [
+        4,
+        5,
+        4,
+        5
+      ]
+    },
+    {
+      "segment_id": "west_S20",
+      "direction": "west",
+      "index": 20,
+      "start_m": 9500.0,
+      "edges": [
+        "west_44",
+        "west_45"
+      ],
+      "edge_start_m": [
+        9500.0,
+        9669.5
+      ],
+      "edge_len_m": [
+        169.5,
+        330.5
+      ],
+      "end_m": 10000.0,
+      "length_m": 500.0,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S19",
+      "downstream": "west_S21",
+      "lanes": [
+        5,
+        4
+      ]
+    },
+    {
+      "segment_id": "west_S21",
+      "direction": "west",
+      "index": 21,
+      "start_m": 10000.0,
+      "edges": [
+        "west_46"
+      ],
+      "edge_start_m": [
+        10000.0
+      ],
+      "edge_len_m": [
+        327.5
+      ],
+      "end_m": 10327.5,
+      "length_m": 327.5,
+      "legal_limit_kmh": 82,
+      "upstream": "west_S20",
+      "downstream": null,
+      "lanes": [
+        4
+      ]
+    }
+  ],
+  "ramps": [
+    {
+      "id": "umitkoy_2",
+      "kind": "in",
+      "direction": "east",
+      "main_edge": "east_03",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Ümitköy",
+      "path": [
+        "umitkoy_1.1",
+        "umitkoy_1.2",
+        "umitkoy_1.3",
+        "umitkoy_2"
+      ],
+      "storage_m": 690,
+      "merge": "acceleration lane",
+      "km": 1.023
+    },
+    {
+      "id": "umitkoy_3",
+      "kind": "out",
+      "direction": "east",
+      "main_edge": "east_04",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Ümitköy",
+      "path": [
+        "umitkoy_3",
+        "umitkoy_4.3",
+        "umitkoy_4.4",
+        "umitkoy_4.5"
+      ],
+      "storage_m": 658,
+      "merge": "exit",
+      "km": 1.215
+    },
+    {
+      "id": "umitkoy_5",
+      "kind": "in",
+      "direction": "east",
+      "main_edge": "east_05",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Ümitköy",
+      "path": [
+        "umitkoy_4.1",
+        "umitkoy_5"
+      ],
+      "storage_m": 573,
+      "merge": "acceleration lane",
+      "km": 1.362
+    },
+    {
+      "id": "beytepe_1",
+      "kind": "out",
+      "direction": "east",
+      "main_edge": "east_10",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Beytepe–Hacettepe",
+      "path": [
+        "beytepe_1",
+        "beytepe_2.5"
+      ],
+      "storage_m": 389,
+      "merge": "exit",
+      "km": 2.657
+    },
+    {
+      "id": "beytepe_3",
+      "kind": "in",
+      "direction": "east",
+      "main_edge": "east_11",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Beytepe–Hacettepe",
+      "path": [
+        "beytepe_2.1",
+        "beytepe_2.2",
+        "beytepe_2.3",
+        "beytepe_3"
+      ],
+      "storage_m": 643,
+      "merge": "acceleration lane",
+      "km": 2.807
+    },
+    {
+      "id": "beytepe_4",
+      "kind": "out",
+      "direction": "east",
+      "main_edge": "east_12",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Beytepe–Hacettepe",
+      "path": [
+        "beytepe_4",
+        "beytepe_5.3",
+        "beytepe_5.4",
+        "beytepe_5.5"
+      ],
+      "storage_m": 573,
+      "merge": "exit",
+      "km": 2.958
+    },
+    {
+      "id": "beytepe_6",
+      "kind": "in",
+      "direction": "east",
+      "main_edge": "east_14",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Beytepe–Hacettepe",
+      "path": [
+        "beytepe_5.1",
+        "beytepe_6"
+      ],
+      "storage_m": 349,
+      "merge": "acceleration lane",
+      "km": 3.091
+    },
+    {
+      "id": "saylan_1.1",
+      "kind": "out",
+      "direction": "east",
+      "main_edge": "east_18",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Türkan Saylan",
+      "path": [
+        "saylan_1.1",
+        "saylan_1.2"
+      ],
+      "storage_m": 372,
+      "merge": "exit",
+      "km": 4.519
+    },
+    {
+      "id": "saylan_2.2",
+      "kind": "in",
+      "direction": "east",
+      "main_edge": "east_19",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Türkan Saylan",
+      "path": [
+        "saylan_2.1",
+        "saylan_2.2"
+      ],
+      "storage_m": 559,
+      "merge": "acceleration lane",
+      "km": 4.942
+    },
+    {
+      "id": "bilkent_1",
+      "kind": "out",
+      "direction": "east",
+      "main_edge": "east_23",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Bilkent",
+      "path": [
+        "bilkent_1"
+      ],
+      "storage_m": 346,
+      "merge": "exit",
+      "km": 5.543
+    },
+    {
+      "id": "bilkent_4",
+      "kind": "in",
+      "direction": "east",
+      "main_edge": "east_25",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Bilkent",
+      "path": [
+        "bilkent_3.1",
+        "bilkent_4"
+      ],
+      "storage_m": 517,
+      "merge": "acceleration lane",
+      "km": 5.928
+    },
+    {
+      "id": "odtu_1",
+      "kind": "out",
+      "direction": "east",
+      "main_edge": "east_30",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "ODTÜ",
+      "path": [
+        "odtu_1"
+      ],
+      "storage_m": 368,
+      "merge": "exit",
+      "km": 7.386
+    },
+    {
+      "id": "odtu_2",
+      "kind": "out",
+      "direction": "east",
+      "main_edge": "east_32",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "ODTÜ",
+      "path": [
+        "odtu_2",
+        "odtu_3.3",
+        "odtu_3.4",
+        "odtu_3.5"
+      ],
+      "storage_m": 462,
+      "merge": "exit",
+      "km": 7.549
+    },
+    {
+      "id": "odtu_9",
+      "kind": "in",
+      "direction": "east",
+      "main_edge": "east_33",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "ODTÜ",
+      "path": [
+        "odtu_3.1",
+        "odtu_9"
+      ],
+      "storage_m": 380,
+      "merge": "acceleration lane",
+      "km": 7.692
+    },
+    {
+      "id": "sogutozu_1.1-sogutozu_2",
+      "kind": "out",
+      "direction": "east",
+      "main_edge": "east_37",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Söğütözü",
+      "path": [
+        "sogutozu_1.1",
+        "sogutozu_1.2",
+        "sogutozu_2.2",
+        "sogutozu_2.3"
+      ],
+      "storage_m": 890,
+      "merge": "exit",
+      "km": 8.634,
+      "share": 0.5
+    },
+    {
+      "id": "sogutozu_1.1-sogutozu_4",
+      "kind": "out",
+      "direction": "east",
+      "main_edge": "east_37",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Söğütözü",
+      "path": [
+        "sogutozu_1.1",
+        "sogutozu_4.3"
+      ],
+      "storage_m": 733,
+      "merge": "exit",
+      "km": 8.634,
+      "share": 0.5
+    },
+    {
+      "id": "sogutozu_1.3-sogutozu_2",
+      "kind": "in",
+      "direction": "east",
+      "main_edge": "east_39",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Söğütözü",
+      "path": [
+        "sogutozu_2.1",
+        "sogutozu_1.3"
+      ],
+      "storage_m": 377,
+      "merge": "acceleration lane",
+      "km": 9.29,
+      "share": 0.5
+    },
+    {
+      "id": "sogutozu_1.3-sogutozu_4",
+      "kind": "in",
+      "direction": "east",
+      "main_edge": "east_39",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Söğütözü",
+      "path": [
+        "sogutozu_4.1",
+        "sogutozu_4.2",
+        "sogutozu_1.2",
+        "sogutozu_1.3"
+      ],
+      "storage_m": 535,
+      "merge": "acceleration lane",
+      "km": 9.29,
+      "share": 0.5
+    },
+    {
+      "id": "konya_1",
+      "kind": "out",
+      "direction": "east",
+      "main_edge": "east_41",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Konya Yolu",
+      "path": [
+        "konya_1",
+        "konya_10.5"
+      ],
+      "storage_m": 414,
+      "merge": "exit",
+      "km": 9.725
+    },
+    {
+      "id": "konya_6",
+      "kind": "in",
+      "direction": "east",
+      "main_edge": "east_42",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Konya Yolu",
+      "path": [
+        "konya_10.1",
+        "konya_10.2",
+        "konya_10.3",
+        "konya_6"
+      ],
+      "storage_m": 581,
+      "merge": "acceleration lane",
+      "km": 9.927
+    },
+    {
+      "id": "konya_2",
+      "kind": "out",
+      "direction": "east",
+      "main_edge": "east_44",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Konya Yolu",
+      "path": [
+        "konya_2",
+        "konya_4.3",
+        "konya_4.4",
+        "konya_4.5"
+      ],
+      "storage_m": 522,
+      "merge": "exit",
+      "km": 10.064
+    },
+    {
+      "id": "konya_7",
+      "kind": "in",
+      "direction": "east",
+      "main_edge": "east_45",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Konya Yolu",
+      "path": [
+        "konya_4.1",
+        "konya_7"
+      ],
+      "storage_m": 525,
+      "merge": "acceleration lane",
+      "km": 10.237
+    },
+    {
+      "id": "konya_9",
+      "kind": "out",
+      "direction": "west",
+      "main_edge": "west_02",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Konya Yolu",
+      "path": [
+        "konya_9",
+        "konya_4.5"
+      ],
+      "storage_m": 379,
+      "merge": "exit",
+      "km": 0.102
+    },
+    {
+      "id": "konya_8",
+      "kind": "in",
+      "direction": "west",
+      "main_edge": "west_03",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Konya Yolu",
+      "path": [
+        "konya_4.1",
+        "konya_4.2",
+        "konya_4.3",
+        "konya_8"
+      ],
+      "storage_m": 617,
+      "merge": "acceleration lane",
+      "km": 0.264
+    },
+    {
+      "id": "konya_5",
+      "kind": "out",
+      "direction": "west",
+      "main_edge": "west_04",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Konya Yolu",
+      "path": [
+        "konya_5",
+        "konya_10.3",
+        "konya_10.4",
+        "konya_10.5"
+      ],
+      "storage_m": 570,
+      "merge": "exit",
+      "km": 0.384
+    },
+    {
+      "id": "konya_3",
+      "kind": "in",
+      "direction": "west",
+      "main_edge": "west_06",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Konya Yolu",
+      "path": [
+        "konya_10.1",
+        "konya_3"
+      ],
+      "storage_m": 622,
+      "merge": "acceleration lane",
+      "km": 0.736
+    },
+    {
+      "id": "sogutozu_3.1-sogutozu_2",
+      "kind": "out",
+      "direction": "west",
+      "main_edge": "west_07",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Söğütözü",
+      "path": [
+        "sogutozu_3.1",
+        "sogutozu_2.3"
+      ],
+      "storage_m": 500,
+      "merge": "exit",
+      "km": 0.93,
+      "share": 0.5
+    },
+    {
+      "id": "sogutozu_3.1-sogutozu_4",
+      "kind": "out",
+      "direction": "west",
+      "main_edge": "west_07",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Söğütözü",
+      "path": [
+        "sogutozu_3.1",
+        "sogutozu_3.2",
+        "sogutozu_4.2",
+        "sogutozu_4.3"
+      ],
+      "storage_m": 659,
+      "merge": "exit",
+      "km": 0.93,
+      "share": 0.5
+    },
+    {
+      "id": "sogutozu_3.3-sogutozu_2",
+      "kind": "in",
+      "direction": "west",
+      "main_edge": "west_10",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Söğütözü",
+      "path": [
+        "sogutozu_2.1",
+        "sogutozu_2.2",
+        "sogutozu_3.2",
+        "sogutozu_3.3"
+      ],
+      "storage_m": 760,
+      "merge": "acceleration lane",
+      "km": 1.585,
+      "share": 0.5
+    },
+    {
+      "id": "sogutozu_3.3-sogutozu_4",
+      "kind": "in",
+      "direction": "west",
+      "main_edge": "west_10",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Söğütözü",
+      "path": [
+        "sogutozu_4.1",
+        "sogutozu_3.3"
+      ],
+      "storage_m": 601,
+      "merge": "acceleration lane",
+      "km": 1.585,
+      "share": 0.5
+    },
+    {
+      "id": "odtu_5",
+      "kind": "out",
+      "direction": "west",
+      "main_edge": "west_14",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "ODTÜ",
+      "path": [
+        "odtu_5",
+        "odtu_3.5"
+      ],
+      "storage_m": 423,
+      "merge": "exit",
+      "km": 2.549
+    },
+    {
+      "id": "odtu_6",
+      "kind": "in",
+      "direction": "west",
+      "main_edge": "west_15",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "ODTÜ",
+      "path": [
+        "odtu_3.1",
+        "odtu_3.2",
+        "odtu_3.3",
+        "odtu_6"
+      ],
+      "storage_m": 556,
+      "merge": "acceleration lane",
+      "km": 2.735
+    },
+    {
+      "id": "odtu_7",
+      "kind": "out",
+      "direction": "west",
+      "main_edge": "west_16",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "ODTÜ",
+      "path": [
+        "odtu_7",
+        "odtu_4.3"
+      ],
+      "storage_m": 550,
+      "merge": "exit",
+      "km": 2.831
+    },
+    {
+      "id": "odtu_8",
+      "kind": "in",
+      "direction": "west",
+      "main_edge": "west_17",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "ODTÜ",
+      "path": [
+        "odtu_4.1",
+        "odtu_8"
+      ],
+      "storage_m": 347,
+      "merge": "acceleration lane",
+      "km": 2.947
+    },
+    {
+      "id": "bilkent_5.1",
+      "kind": "out",
+      "direction": "west",
+      "main_edge": "west_22",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Bilkent",
+      "path": [
+        "bilkent_5.1",
+        "bilkent_5.2"
+      ],
+      "storage_m": 713,
+      "merge": "exit",
+      "km": 4.357
+    },
+    {
+      "id": "bilkent_3.4",
+      "kind": "in",
+      "direction": "west",
+      "main_edge": "west_24",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Bilkent",
+      "path": [
+        "bilkent_3.1",
+        "bilkent_3.2",
+        "bilkent_3.3",
+        "bilkent_3.4"
+      ],
+      "storage_m": 573,
+      "merge": "acceleration lane",
+      "km": 4.629
+    },
+    {
+      "id": "saylan_3",
+      "kind": "out",
+      "direction": "west",
+      "main_edge": "west_27",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Türkan Saylan",
+      "path": [
+        "saylan_3",
+        "saylan_1.2"
+      ],
+      "storage_m": 811,
+      "merge": "exit",
+      "km": 5.191
+    },
+    {
+      "id": "beytepe_7",
+      "kind": "out",
+      "direction": "west",
+      "main_edge": "west_32",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Beytepe–Hacettepe",
+      "path": [
+        "beytepe_7",
+        "beytepe_5.5"
+      ],
+      "storage_m": 427,
+      "merge": "exit",
+      "km": 7.16
+    },
+    {
+      "id": "beytepe_8",
+      "kind": "in",
+      "direction": "west",
+      "main_edge": "west_33",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Beytepe–Hacettepe",
+      "path": [
+        "beytepe_5.1",
+        "beytepe_5.2",
+        "beytepe_5.3",
+        "beytepe_8"
+      ],
+      "storage_m": 525,
+      "merge": "acceleration lane",
+      "km": 7.374
+    },
+    {
+      "id": "beytepe_9",
+      "kind": "out",
+      "direction": "west",
+      "main_edge": "west_34",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Beytepe–Hacettepe",
+      "path": [
+        "beytepe_9",
+        "beytepe_2.3",
+        "beytepe_2.4",
+        "beytepe_2.5"
+      ],
+      "storage_m": 452,
+      "merge": "exit",
+      "km": 7.494
+    },
+    {
+      "id": "beytepe_10",
+      "kind": "in",
+      "direction": "west",
+      "main_edge": "west_35",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Beytepe–Hacettepe",
+      "path": [
+        "beytepe_2.1",
+        "beytepe_10"
+      ],
+      "storage_m": 538,
+      "merge": "acceleration lane",
+      "km": 7.618
+    },
+    {
+      "id": "umitkoy_6",
+      "kind": "out",
+      "direction": "west",
+      "main_edge": "west_39",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Ümitköy",
+      "path": [
+        "umitkoy_6",
+        "umitkoy_4.5"
+      ],
+      "storage_m": 429,
+      "merge": "exit",
+      "km": 8.937
+    },
+    {
+      "id": "umitkoy_7",
+      "kind": "in",
+      "direction": "west",
+      "main_edge": "west_41",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Ümitköy",
+      "path": [
+        "umitkoy_4.1",
+        "umitkoy_4.2",
+        "umitkoy_4.3",
+        "umitkoy_7"
+      ],
+      "storage_m": 731,
+      "merge": "acceleration lane",
+      "km": 9.126
+    },
+    {
+      "id": "umitkoy_8",
+      "kind": "out",
+      "direction": "west",
+      "main_edge": "west_42",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Ümitköy",
+      "path": [
+        "umitkoy_8",
+        "umitkoy_1.3",
+        "umitkoy_1.4"
+      ],
+      "storage_m": 736,
+      "merge": "exit",
+      "km": 9.291
+    },
+    {
+      "id": "umitkoy_9",
+      "kind": "in",
+      "direction": "west",
+      "main_edge": "west_43",
+      "lanes": 1,
+      "road_type": "trunk_link",
+      "area": "Ümitköy",
+      "path": [
+        "umitkoy_1.1",
+        "umitkoy_9"
+      ],
+      "storage_m": 513,
+      "merge": "acceleration lane",
+      "km": 9.469
+    }
+  ],
+  "extra_lanes": {
+    "east": [
+      [
+        1023,
+        1215,
+        "weaving"
+      ],
+      [
+        1362,
+        1562,
+        "acceleration"
+      ],
+      [
+        2807,
+        2958,
+        "weaving"
+      ],
+      [
+        3091,
+        3291,
+        "acceleration"
+      ],
+      [
+        4942,
+        5142,
+        "acceleration"
+      ],
+      [
+        5928,
+        6128,
+        "acceleration"
+      ],
+      [
+        7692,
+        7892,
+        "acceleration"
+      ],
+      [
+        9290,
+        9490,
+        "acceleration"
+      ],
+      [
+        9927,
+        10064,
+        "weaving"
+      ],
+      [
+        10237,
+        10328,
+        "acceleration"
+      ]
+    ],
+    "west": [
+      [
+        264,
+        384,
+        "weaving"
+      ],
+      [
+        736,
+        930,
+        "weaving"
+      ],
+      [
+        1585,
+        1785,
+        "acceleration"
+      ],
+      [
+        2735,
+        2831,
+        "weaving"
+      ],
+      [
+        2947,
+        3147,
+        "acceleration"
+      ],
+      [
+        4629,
+        4829,
+        "acceleration"
+      ],
+      [
+        7374,
+        7494,
+        "weaving"
+      ],
+      [
+        7618,
+        7818,
+        "acceleration"
+      ],
+      [
+        9126,
+        9291,
+        "weaving"
+      ],
+      [
+        9469,
+        9669,
+        "acceleration"
+      ]
+    ]
+  }
+}

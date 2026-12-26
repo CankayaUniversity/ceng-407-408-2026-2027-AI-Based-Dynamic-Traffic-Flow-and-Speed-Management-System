@@ -7,6 +7,7 @@ Balance       exits together take as many vehicles as the side roads bring in, s
               scenario's demand level along the corridor; the share of each exit follows its lane count and road type.
               No turning counts exist for these junctions: RAMP volumes are an ASSUMPTION (veh/h per ramp lane).
 Arrivals      Poisson (period = exp(rate)), so traffic enters in irregular bunches like on a real road.
+Over time     "demand_curve" (Category 5) multiplies the flows by a factor that changes during the run, in 1-minute slices.
 """
 import common
 import demand as base
@@ -47,11 +48,11 @@ def od_flows(sc, cor):
         src = [{"id": f"{d}_main", "km": 0.0, "q": main_level, "i": 0, "pre": cor["main_feed"][d]}]
         for r in origins:
             if r["direction"] == d:
-                q = RAMP[ramp_class(r)][side] * r["lanes"] * sc.get("ramp_factor", {}).get(r["id"], 1.0)
+                q = RAMP[ramp_class(r)][side] * r["lanes"] * r.get("share", 1) * sc.get("ramp_factor", {}).get(r["id"], 1.0)
                 q = sc.get("ramp_q", {}).get(r["id"], q)           # Category 4: veh/h set directly for the studied ramp
                 src.append({"id": r["id"], "km": r["km"], "q": q, "i": index[r["main_edge"]], "pre": r["path"]})
         ex = [r for r in exits if r["direction"] == d]
-        weight = {r["id"]: RAMP[ramp_class(r)]["high"] * r["lanes"] * sc.get("exit_factor", {}).get(r["id"], 1.0)
+        weight = {r["id"]: RAMP[ramp_class(r)]["high"] * r["lanes"] * r.get("share", 1) * sc.get("exit_factor", {}).get(r["id"], 1.0)
                   for r in ex}
         total_in = sum(s["q"] for s in src[1:])
         # the carriageway ends with fewer lanes than it starts with; the rest must have left by then
@@ -92,7 +93,58 @@ def od_flows(sc, cor):
                 k = sl[f["direction"]]
                 sliced.append(dict(f, id=f"{f['id']}_t{j}", q=f["q"] * k, begin=sl["begin"], end=sl["end"]))
         flows = sliced
+    if "demand_curve" in sc:                           # Category 5: demand that changes during the run
+        step = sc["demand_curve"].get("slice_s", 60)
+        sliced = []
+        for f in flows:
+            c = curve_of(sc["demand_curve"], f["origin"], f["direction"])
+            pulse = sc["demand_curve"].get("pulse") if f["origin"].endswith("_main") else None
+            for j, t in enumerate(range(0, t_end, step)):
+                b, e = max(t, f["begin"]), min(t + step, f["end"])
+                if b < e:
+                    k = curve_mean(c, b, e) * (pulse_mean(pulse, b, e, f["direction"]) if pulse else 1)
+                    sliced.append(dict(f, id=f"{f['id']}_t{j}", q=f["q"] * k, begin=b, end=e))
+        flows = sliced
     return flows
+
+
+def curve_of(dc, origin, direction):
+    """The curve of one origin: "east" / "west" for the main road, "side" (default: the same as the main road) for ramps."""
+    if origin.endswith("_main") or "side" not in dc:
+        return dc[direction]
+    return dc["side"]
+
+
+def curve_value(points, t):
+    """points: [[second, factor], ...]; straight line between two points, constant before the first and after the last.
+    Two points at the same second make a jump."""
+    if t < points[0][0]:
+        return points[0][1]
+    for (t0, k0), (t1, k1) in zip(points, points[1:]):
+        if t0 <= t < t1:
+            return k0 + (k1 - k0) * (t - t0) / (t1 - t0)
+    return points[-1][1]
+
+
+def pulse_mean(p, a, b, direction):
+    """Platoons on the main road, as behind a traffic light: during the first `on_s` seconds of every `cycle_s` the flow
+    is `on` times the mean, in the rest it is what keeps the mean unchanged. begin_s: no platoons before."""
+    if a < p.get("begin_s", 0):
+        return 1.0
+    off = (p["cycle_s"] - p["on"] * p["on_s"]) / (p["cycle_s"] - p["on_s"])
+    x = (a + p.get("shift_s", {}).get(direction, 0)) % p["cycle_s"]
+    n = max(1, int(b - a))
+    return sum(p["on"] if (x + i) % p["cycle_s"] < p["on_s"] else off for i in range(n)) / n
+
+
+def curve_mean(points, a, b):
+    """Mean factor between two seconds (exact: the curve is made of straight lines)."""
+    cuts = sorted({a, b} | {t for t, _ in points if a < t < b})
+    tot = 0.0
+    for x, y in zip(cuts, cuts[1:]):
+        e = (y - x) * 1e-6
+        tot += (y - x) * (curve_value(points, x + e) + curve_value(points, y - e)) / 2
+    return tot / (b - a)
 
 
 def _split(d, s, dest, q, main, post, coll, index):

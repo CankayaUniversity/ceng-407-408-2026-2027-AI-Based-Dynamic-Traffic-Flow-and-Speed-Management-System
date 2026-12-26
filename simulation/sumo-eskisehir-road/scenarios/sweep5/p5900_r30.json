@@ -1,0 +1,66 @@
+{
+  "code": "sweep5/p5900_r30",
+  "name": "rise to 5900 veh/h within 30 min",
+  "purpose": "How high and how fast may the demand rise?",
+  "category": 5,
+  "category_name": "Demand that changes over time",
+  "corridor": "corridor_v2",
+  "network": {
+    "lanes": 4
+  },
+  "demand_levels_veh_h": {
+    "low": 2100,
+    "medium": 4000,
+    "medium_high": 5000,
+    "high": 5900
+  },
+  "demand": {
+    "east": "high",
+    "west": "high"
+  },
+  "side_demand": {
+    "east": "high",
+    "west": "high"
+  },
+  "main_entry_share": {
+    "east": 1.0,
+    "west": 1.0
+  },
+  "end_flow": {
+    "east": 1.3,
+    "west": 1.3
+  },
+  "demand_curve": {
+    "east": [
+      [
+        1200,
+        0.3559
+      ],
+      [
+        3000,
+        1.0
+      ]
+    ],
+    "west": [
+      [
+        1200,
+        0.3559
+      ],
+      [
+        3000,
+        1.0
+      ]
+    ]
+  },
+  "drivers": "mixed",
+  "events": [],
+  "filtering": {
+    "enabled": true,
+    "below_kmh": 40,
+    "extra_kmh": 15
+  },
+  "time": {
+    "warmup_s": 900,
+    "measure_s": 3600
+  }
+}

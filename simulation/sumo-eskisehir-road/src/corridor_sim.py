@@ -4,9 +4,11 @@ of edges (the road keeps its real lane changes) and the side roads are part of t
 
     ./run.sh corridor 3.3 --seed 1 [--controller rule] [--gui]
 Output folder: outputs/<scenario>/<controller>_s<seed>/
+Vehicle positions: fcd_1s.xml.gz every second (animation), fcd.xml.gz every 10 s (the measurements read this one).
 """
 import argparse
 import csv
+import gzip
 import os
 import random
 import sys
@@ -163,18 +165,30 @@ def ramp_watch(cor, segs):
     return out
 
 
+def thin_positions(src, dst, every):
+    """Copies the timesteps at multiples of `every` seconds, so the measurements keep their sampling interval."""
+    keep = True
+    with gzip.open(src, "rt", encoding="utf-8") as fi, gzip.open(dst, "wt", encoding="utf-8", compresslevel=6) as fo:
+        for line in fi:
+            if "<timestep " in line:
+                keep = float(line.split('time="', 1)[1].split('"', 1)[0]) % every == 0
+            if keep or "</fcd-export>" in line:
+                fo.write(line)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("scenario")
     ap.add_argument("--controller", default=None, choices=list(controllers.CONTROLLERS))
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--gui", action="store_true")
+    ap.add_argument("--output-dir", default=common.OUTPUT_DIR, help="write the run folder somewhere else")
     a = ap.parse_args()
     sc = common.deep_merge(common.load_scenario("corridor_defaults"),
                            common.read_json(os.path.join(common.SCENARIO_DIR, f"{a.scenario}.json")))
     ctl = a.controller or sc.get("controller", "uncontrolled")
     run_id = f"{sc['code']}_{ctl}_s{a.seed}"
-    rdir = os.path.join(common.OUTPUT_DIR, sc["code"], f"{ctl}_s{a.seed}")
+    rdir = os.path.join(os.path.abspath(a.output_dir), sc["code"], f"{ctl}_s{a.seed}")
     os.makedirs(rdir, exist_ok=True)
 
     netdir = os.path.join(common.SUMO_DIR, "network")
@@ -186,6 +200,9 @@ def main():
     segs = cor["segments"]
     tm, meas = sc["time"], sc["measurement"]
     end = tm["warmup_s"] + tm["measure_s"]
+    every = meas.get("position_s", meas["interval_s"])       # seconds between two recorded vehicle positions
+    fine = every < meas["interval_s"]
+    fcd = os.path.join(rdir, f"fcd_{every}s.xml.gz" if fine else "fcd.xml.gz")
     with open(os.path.join(rdir, "measurement.add.xml"), "w") as f:
         f.write(f'<additional>\n  <edgeData id="e" period="{meas["interval_s"]}" file="edgedata.xml.gz" '
                 'excludeEmpty="true"/>\n</additional>\n')
@@ -196,7 +213,7 @@ def main():
            "--tripinfo-output.write-undeparted", "true", "--statistic-output", os.path.join(rdir, "statistics.xml"),
            "--lanechange-output", os.path.join(rdir, "lanechanges.xml.gz"),
            "--collision.action", "warn", "--collision-output", os.path.join(rdir, "collisions.xml"),
-           "--fcd-output", os.path.join(rdir, "fcd.xml.gz"), "--device.fcd.period", str(meas["interval_s"]),
+           "--fcd-output", fcd, "--device.fcd.period", str(every),
            "--fcd-output.attributes", "speed,lane,pos,type",
            "--device.ssm.probability", str(sc["ssm_share"]), "--device.ssm.measures", "TTC DRAC",
            "--device.ssm.thresholds", f"{meas['ttc_threshold_s']} 3.0", "--device.ssm.range", "50",
@@ -287,6 +304,8 @@ def main():
     fe.close()
     fc.close()
     print(f"{run_id}: simulated in {time.time() - wall:.0f} s, {nchg} limit changes", flush=True)
+    if fine:
+        thin_positions(fcd, os.path.join(rdir, "fcd.xml.gz"), meas["interval_s"])
     corridor_metrics.compute(rdir, sc, cor, flows)
 
 
