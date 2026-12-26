@@ -213,7 +213,7 @@ python -m pytest
 | Methodology | Available — V1.0 | [PDF](Methodology.pdf) |
 | Project Report Appendix A | Available | [PDF](Project_Report_Appendix_A.pdf) |
 | CENG 407 Final Project Report | Available — V1.0 | [PDF](Final_Project_Report.pdf) |
-| CENG 407 Project Presentation | Available — 23 slides | [Wiki](https://github.com/CankayaUniversity/ceng-407-408-2026-2027-AI-Based-Dynamic-Traffic-Flow-and-Speed-Management-System/wiki/Project-Presentation) |
+| CENG 407 Project Presentation | Available — 24 slides | [Wiki](https://github.com/CankayaUniversity/ceng-407-408-2026-2027-AI-Based-Dynamic-Traffic-Flow-and-Speed-Management-System/wiki/Project-Presentation) |
 | Simulation Results, Categories 1–5 | Updated 26 December 2026 | [Wiki](https://github.com/CankayaUniversity/ceng-407-408-2026-2027-AI-Based-Dynamic-Traffic-Flow-and-Speed-Management-System/wiki/Simulation-Results) |
 
 Additional documentation will be maintained in the [Project Wiki](https://github.com/CankayaUniversity/ceng-407-408-2026-2027-AI-Based-Dynamic-Traffic-Flow-and-Speed-Management-System/wiki).
